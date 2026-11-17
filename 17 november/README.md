@@ -33,17 +33,17 @@ Bisnis kecil dengan proses yang masih sederhana dapat memilih **QuickBooks Onlin
 
 ## Metode dan sumber
 
-Shortlist disusun dari 10 sumber review/analisis independen dengan membandingkan cakupan finance, order/inventory, otomasi/integrasi, kecocokan ukuran bisnis, dan kemunculan berulang. Ini **bukan** peringkat pangsa pasar; harga, fitur, dan ketersediaan bisa berbeda menurut negara dan paket.
+Shortlist disusun dari 10 sumber review/analisis dari 10 penerbit berbeda dengan membandingkan cakupan finance, order/inventory, otomasi/integrasi, kecocokan ukuran bisnis, dan kemunculan berulang. Ini **bukan** peringkat pangsa pasar; harga, fitur, dan ketersediaan bisa berbeda menurut negara dan paket.
 
 1. [G2 — Best ERP Systems for Small Business (2026)](https://www.g2.com/categories/erp-systems/small-business)
 2. [SoftwareConnect — Small Business ERP (2026)](https://softwareconnect.com/roundups/best-small-business-erp-software/)
 3. [Fit Small Business — Mid-sized ERP (2026)](https://fitsmallbusiness.com/best-erp-software-mid-sized-business/)
 4. [Rand Group — ERP systems for small businesses (2026)](https://www.randgroup.com/insights/microsoft/best-erp-systems-for-small-businesses/)
 5. [Flectic — ERP decision framework (2026)](https://flectic.com/learn/best-erp-for-small-business)
-6. [SoftwareConnect — Best ERP Software (2026)](https://softwareconnect.com/roundups/best-erp-software/)
-7. [CPAAdvisor — ERP for Small Business (2026)](https://cpaadvisor.us/articles/best-erp-for-small-business/)
-8. [Toolradar — ERP for Small Business (2026)](https://toolradar.com/guides/best-erp-for-small-business)
-9. [TechRadar — Best ERP Software (2026)](https://www.techradar.com/best/best-erp-software)
-10. [SelectHub — 10 Best ERP Software (2026)](https://www.selecthub.com/c/erp-software/)
+6. [CPAAdvisor — ERP for Small Business (2026)](https://cpaadvisor.us/articles/best-erp-for-small-business/)
+7. [Toolradar — ERP for Small Business (2026)](https://toolradar.com/guides/best-erp-for-small-business)
+8. [TechRadar — Best ERP Software (2026)](https://www.techradar.com/best/best-erp-software)
+9. [SelectHub — 10 Best ERP Software (2026)](https://www.selecthub.com/c/erp-software/)
+10. [Forbes Advisor — Best ERP Systems](https://www.forbes.com/advisor/business/what-is-erp/)
 
 **Validasi tambahan:** [Oracle NetSuite ERP documentation](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_N129046.html) · [Business News Daily — Accounting Software (2026)](https://www.businessnewsdaily.com/7543-best-accounting-software.html) · [Cin7 Core accounting integration docs](https://help.core.cin7.com/hc/en-us/articles/9034527490063-QuickBooks-Online-integration) · [Zoho Books inventory overview](https://www.zoho.com/us/books/accounting-software/inventory-accounting/)
