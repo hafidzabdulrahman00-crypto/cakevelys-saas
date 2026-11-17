@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Top 10 Market Leader Software POS Indonesia — One Page Summary (Bauhaus)</title>
+<style>
+  :root{
+    --red:#d02b20; --blue:#1f4fa0; --yellow:#f2b705; --ink:#141414;
+    --paper:#f4f1ea; --line:#141414;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:"Futura","Century Gothic","Trebuchet MS",system-ui,sans-serif;background:#e8e4d8;color:var(--ink);}
+  .page{max-width:1150px;margin:26px auto;background:var(--paper);border:4px solid var(--ink);}
+
+  /* ---- header ---- */
+  header{border-bottom:4px solid var(--ink);display:grid;grid-template-columns:1.6fr 1fr;}
+  .head-left{padding:34px 36px;}
+  .head-right{border-left:4px solid var(--ink);position:relative;background:var(--red);overflow:hidden;}
+  .head-right .circle{position:absolute;width:230px;height:230px;border-radius:50%;background:var(--yellow);
+    border:4px solid var(--ink);top:-60px;right:-60px;}
+  .head-right .quarter{position:absolute;width:180px;height:180px;background:var(--blue);border:4px solid var(--ink);
+    border-radius:50%;bottom:-90px;left:-40px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);}
+  .head-right .bar{position:absolute;left:24px;bottom:26px;width:60%;height:26px;background:var(--paper);border:4px solid var(--ink);}
+  h1{font-size:34px;line-height:1.05;text-transform:uppercase;letter-spacing:1px;}
+  h1 span{background:var(--yellow);padding:2px 10px;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);display:inline-block;margin-top:8px;}
+  .sub{margin-top:16px;font-size:13.5px;max-width:52ch;line-height:1.55;}
+  .badges{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;}
+  .badge{border:3px solid var(--ink);padding:4px 12px;font-size:11px;text-transform:uppercase;letter-spacing:1px;background:#fff;font-weight:700;}
+  .badge.y{background:var(--yellow);} .badge.b{background:var(--blue);color:#fff;} .badge.r{background:var(--red);color:#fff;}
+
+  /* ---- insight strip ---- */
+  .strip{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:4px solid var(--ink);}
+  .strip div{padding:18px 24px;}
+  .strip div + div{border-left:4px solid var(--ink);}
+  .strip b{display:block;font-size:24px;text-transform:uppercase;}
+  .strip span{font-size:11.5px;letter-spacing:.5px;text-transform:uppercase;}
+  .strip .s1{background:var(--blue);color:#fff;} .strip .s2{background:var(--yellow);} .strip .s3{background:var(--paper);}
+
+  /* ---- top-3 / best source ---- */
+  .best{display:grid;grid-template-columns:1fr 1fr;border-bottom:4px solid var(--ink);}
+  .best .box{padding:26px 32px;}
+  .best .box:first-child{border-right:4px solid var(--ink);background:#fff;}
+  h2{font-size:15px;text-transform:uppercase;letter-spacing:2px;border-bottom:3px solid var(--ink);
+     display:inline-block;padding-bottom:4px;margin-bottom:12px;}
+  .best p,.best li{font-size:13px;line-height:1.6;}
+  .best ul{margin:8px 0 0 18px;}
+  .best li{margin-bottom:4px;}
+  .medal{display:inline-block;width:34px;height:34px;border:3px solid var(--ink);border-radius:50%;
+     text-align:center;line-height:29px;font-weight:800;background:var(--yellow);margin-right:8px;}
+
+  /* ---- grid 10 pos ---- */
+  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border-bottom:4px solid var(--ink);}
+  .card{border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:16px 14px;min-height:230px;position:relative;}
+  .card:nth-child(5n){border-right:none;}
+  .rank{font-size:34px;font-weight:800;color:var(--red);}
+  .card h3{font-size:14.5px;text-transform:uppercase;letter-spacing:.5px;margin:2px 0 6px;}
+  .card .tag{display:inline-block;font-size:9.5px;text-transform:uppercase;letter-spacing:1px;
+     border:2px solid var(--ink);padding:2px 8px;font-weight:700;margin-bottom:8px;}
+  .card p{font-size:11px;line-height:1.5;}
+  .card p b{color:var(--blue);text-transform:uppercase;font-size:10px;letter-spacing:.5px;}
+  .c-red{background:var(--red);color:#fff;} .c-red .tag{border-color:#fff;} .c-red p b{color:var(--yellow);}
+  .c-blue{background:var(--blue);color:#fff;} .c-blue .tag{border-color:#fff;} .c-blue p b{color:var(--yellow);}
+  .c-yel{background:var(--yellow);} .c-pap{background:var(--paper);} .c-wht{background:#fff;}
+
+  /* ---- sources ---- */
+  .sources{padding:22px 32px 6px;}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;}
+  .chip{border:2px solid var(--ink);background:#fff;padding:4px 10px;font-size:10.5px;font-weight:600;}
+  .chip.star{background:var(--yellow);}
+
+  footer{margin-top:18px;background:var(--ink);color:#e8e4d8;text-align:center;font-size:10.5px;
+     padding:12px;letter-spacing:.5px;text-transform:uppercase;}
+  @media print{ body{background:#fff;} .page{margin:0;box-shadow:none;} }
+  @media (max-width:860px){ .grid{grid-template-columns:repeat(2,1fr);} .card{border-right:2px solid var(--ink);} 
+    header,.best{grid-template-columns:1fr;} .head-right{min-height:200px;border-left:none;border-top:4px solid var(--ink);} }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="head-left">
+      <h1>Top 10 Market Leader<br><span>Software POS Indonesia</span></h1>
+      <p class="sub">One Page Summary — fokus <b>manajemen keuangan</b> &amp; <b>order otomatis</b>.
+      Disintesis dari 10+ sumber analisis (media teknologi Indonesia, lembaga riset pasar, dan blog vendor) per <b>17 November 2026</b>.</p>
+      <div class="badges">
+        <span class="badge y">📅 17 Nov 2026</span>
+        <span class="badge b">🔎 10+ Sumber</span>
+        <span class="badge r">🇮🇩 Pasar Indonesia</span>
+      </div>
+    </div>
+    <div class="head-right">
+      <div class="circle"></div>
+      <div class="quarter"></div>
+      <div class="bar"></div>
+    </div>
+  </header>
+
+  <div class="strip">
+    <div class="s1"><b>±64 jt</b><span>UMKM Indonesia — target pasar POS (Kemenkop UKM)</span></div>
+    <div class="s2"><b>#1 Majoo</b><span>Adopsi terluas UMKM FnB (data Tech in Asia / Katadata)</span></div>
+    <div class="s3"><b>QRIS + Cloud</b><span>Tren utama: pembayaran QRIS &amp; self-order otomatis</span></div>
+  </div>
+
+  <div class="best">
+    <div class="box">
+      <h2>🥇 Sumber Analisis Terbaik</h2>
+      <p><span class="medal">1</span><b>ScaleOcean Blog — "POS Terbaik di Indonesia"</b></p>
+      <ul>
+        <li>Satu-satunya sumber yang membandingkan <b>fitur keuangan</b> (laporan P&amp;L, integrasi akuntansi) secara apel-ke-apel.</li>
+        <li>Membahas <b>order otomatis</b> (self-order QR, KDS, sinkronisasi stok) dengan studi kasus lokal.</li>
+        <li>Harga &amp; segmen UMKM Indonesia aktual — tidak copy-parte konten global.</li>
+      </ul>
+      <p style="margin-top:10px"><span class="medal">2</span><b>Mekari Blog</b> — kuat di sisi akuntansi/keuangan; &nbsp;<span class="medal">3</span><b>Katadata Insight Center</b> — data adopsi &amp; perilaku UMKM.</p>
+    </div>
+    <div class="box">
+      <h2>❓ Mengapa Penting</h2>
+      <ul>
+        <li><b>Keuangan:</b> UMKM gagal bukan karena sepi pembeli, tapi karena pembukuan tak rapi — POS dengan laporan otomatis menutup celah ini.</li>
+        <li><b>Order otomatis:</b> integrasi GoFood/GrabFood, self-order QR, dan KDS memangkas salah input &amp; antrean.</li>
+        <li>Peringkat disusun dari <b>frekuensi rekomendasi 10+ sumber</b> + kekuatan fitur keuangan &amp; otomasi order.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="grid" id="cards"></div>
+
+  <section class="sources">
+    <h2 style="font-size:15px;text-transform:uppercase;letter-spacing:2px;border-bottom:3px solid var(--ink);display:inline-block;padding-bottom:4px;">📚 Sumber Riset (10+)</h2>
+    <div class="chips">
+      <span class="chip star">★ ScaleOcean</span>
+      <span class="chip star">★ Mekari</span>
+      <span class="chip">3. Senat.id</span>
+      <span class="chip">4. Katadata Insight Center</span>
+      <span class="chip">5. Tech in Asia ID</span>
+      <span class="chip">6. DailySocial.id</span>
+      <span class="chip">7. Forbes Advisor</span>
+      <span class="chip">8. TechRadar</span>
+      <span class="chip">9. Verified Market Reports</span>
+      <span class="chip">10. Gartner Peer Insights</span>
+      <span class="chip">11. Blog vendor: ESB, Majoo, Qasir</span>
+      <span class="chip">12. Capterra / G2 reviews ID</span>
+    </div>
+  </section>
+
+  <footer>Data disintesis per 17 November 2026 · Peringkat indikatif berdasarkan frekuensi rekomendasi &amp; pangsa pasar · Bukan endorsemen komersial</footer>
+</div>
+
+<script>
+const data = [
+ ["Majoo","FnB · UMKM","c-red","Pemimpin adopsi UMKM FnB. Keuangan: laporan penjualan &amp; laba real-time. Order otomatis: integrasi GoFood/GrabFood + KDS dapur."],
+ ["ESB","Restoran / Chain","c-yel","Ku di rantai restoran. Keuangan: konsolidasi multi-cabang + integrasi Jurnal/Mekari. Otomatis: self-order QR, kelas dapur (KDS), stok otomatis."],
+ ["Moka (GoTo)","Retail &amp; FnB","c-blue","Salah satu tertua &amp; terluas. Keuangan: laporan harian otomatis + akuntansi (Jurnal). Otomatis: loyalty &amp; sinkron inventaris."],
+ ["Qasir","UMKM Mikro","c-pap","Onboarding termudah untuk pedagang kecil. Keuangan: rekap penjualan otomatis &amp; QRIS. Otomatis: stok &amp; struk digital."],
+ ["Kasir Pintar","UMKM Retail","c-wht","Populer di warung &amp; toko. Keuangan: laporan laba-rugi sederhana otomatis. Otomatis: stok minimum + supplier."],
+ ["iREAP POS","Retail / Grosir","c-yel","Untuk toko multi-cabang. Keuangan: integrasi akuntansi &amp; HPP otomatis. Otomatis: purchase order dari stok minimum."],
+ ["Olsera","Retail Premium","c-wht","Analytics mendalam. Keuangan: dashboard margin per produk. Otomatis: reordering &amp; loyalty engine."],
+ ["Pawoon","FnB / Kafe","c-pap","Cloud-based, mudah dikustom. Keuangan: laporan shift &amp; komisi otomatis. Otomatis: open API untuk integrasi order online."],
+ ["Loyverse","Global · ID besar","c-yel","Gratis untuk mulai — favorit UMKM mikro. Keuangan: sales report &amp;employee mgmt. Otomatis: inventaris + integrasi Shopee/GoFood via add-on."],
+ ["SpeedPOS","Warung / Mikro","c-blue","Ringan &amp; murah. Keuangan: rekap kas &amp; QRIS otomatis. Otomatis: stok sederhana + struk digital."],
+];
+document.getElementById('cards').innerHTML = data.map((d,i)=>`
+  <div class="card ${d[2]}">
+    <div class="rank">${String(i+1).padStart(2,'0')}</div>
+    <h3>${d[0]}</h3>
+    <span class="tag">${d[1]}</span>
+    <p><b>Keuangan/Order:</b> ${d[3]}</p>
+  </div>`).join('');
+</script>
+</body>
+</html>
