@@ -1,6 +1,18 @@
 # ONE PAGE SUMMARY: TOP 10 MARKET LEADER SOFTWARE POS DI INDONESIA
 ### Evaluasi Komparatif Sistem POS Berbasis Cloud: Fokus Khusus Masalah Keuangan & Otomatisasi Order
-**Peneliti:** Kurnia Meydiana | **Tanggal:** 17 November 2026 | **Repositori:** `cakevelys-saas`
+
+* **Peneliti:** Kurnia Meydiana
+* **Tanggal Riset:** 17 November 2026
+* **Repositori:** `cakevelys-saas`
+* **Desain Canva (Public Link):** [Buka & Lihat Desain di Canva](https://canva.link/0o8c2jcfntpaq1d)
+* **Canva Editor URL:** [Edit Desain di Canva](https://www.canva.com/design/DAHbJgvuCV0/khCaVP0aoQriOEKVu2qf4A/edit)
+* **Aset Gambar:** [`17 nov/Kurnia Meydiana.png`](./Kurnia%20Meydiana.png)
+
+---
+
+## 🎨 Pratinjau Desain Canva (Minimalist Infographic)
+
+![Preview Desain Canva Kurnia Meydiana](./Kurnia%20Meydiana.png)
 
 ---
 
