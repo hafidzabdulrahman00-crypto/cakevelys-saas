@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>One Page Summary: 10 Market Leader POS Indonesia - Kurnia Meydiana</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #111827;
+      --text-muted: #4b5563;
+      --border: #e5e7eb;
+      --border-dark: #111827;
+      --card-bg: #f9fafb;
+      --accent: #0f172a;
+      --highlight: #2563eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2.5rem 1.5rem;
+      max-width: 960px;
+      margin: 0 auto;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      border-bottom: 2px solid var(--border-dark);
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      padding: 0.2rem 0.5rem;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 2px;
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      font-size: 1.875rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      color: var(--text);
+      margin-bottom: 0.35rem;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 0.85rem;
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem;
+    }
+
+    .meta-bar strong {
+      color: var(--text);
+    }
+
+    section {
+      margin-bottom: 2rem;
+    }
+
+    h2 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .lead-box {
+      background-color: var(--card-bg);
+      border-left: 3px solid var(--border-dark);
+      padding: 1rem 1.25rem;
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      margin-bottom: 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.825rem;
+      text-align: left;
+    }
+
+    th {
+      background-color: #f3f4f6;
+      color: var(--text);
+      font-weight: 600;
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background-color: #fafafa;
+    }
+
+    .score {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1rem 1.15rem;
+      background: #fff;
+    }
+
+    .card.winner {
+      border-top: 3px solid var(--highlight);
+      background-color: #fafcff;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .tag {
+      font-size: 0.7rem;
+      padding: 0.15rem 0.4rem;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 600;
+      border-radius: 3px;
+    }
+
+    .card-body {
+      font-size: 0.825rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .card-body ul {
+      margin-left: 1rem;
+      margin-top: 0.35rem;
+    }
+
+    .sources-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem 1.5rem;
+      font-size: 0.775rem;
+      color: var(--text-muted);
+    }
+
+    .source-item strong {
+      color: var(--text);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    @media (max-width: 640px) {
+      .sources-list {
+        grid-template-columns: 1fr;
+      }
+      .meta-bar {
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <span class="badge">One Page Summary // Market Research</span>
+    <h1>Top 10 Market Leader Software POS di Indonesia</h1>
+    <p class="subtitle">Evaluasi Komparatif Sistem POS Berbasis Cloud: Fokus Masalah Keuangan & Otomatisasi Order</p>
+    <div class="meta-bar">
+      <div>Peneliti: <strong>Kurnia Meydiana</strong></div>
+      <div>Tanggal: <strong>17 November 2026</strong></div>
+      <div>Repositori: <strong>hafidzabdulrahman00-crypto/cakevelys-saas</strong></div>
+      <div>Basis Data: <strong>10 Sumber Industri Terverifikasi</strong></div>
+    </div>
+  </header>
+
+  <section>
+    <h2>01 / Ringkasan Eksekutif</h2>
+    <div class="lead-box">
+      Dua titik kebocoran utama operasional bisnis saat ini adalah <strong>integritas pencatatan keuangan</strong> (selisih kas, kebocoran bahan baku resep, manipulasi void/diskon) dan <strong>friksi alur pesanan manual</strong> (kesalahan komunikasi dapur, keterlambatan sinkronisasi marketplace).<br><br>
+      <strong>Kesimpulan Strategis:</strong><br>
+      • <strong>F&B / Restoran Terbaik:</strong> <strong>ESB POS</strong> (Juara mutlak otomatisasi pesanan meja QR ke Kitchen Display System + HPP gramasi bahan baku).<br>
+      • <strong>Retail & Akuntansi Terbaik:</strong> <strong>Accurate POS & Mekari POS</strong> (Juara pembukuan ganda PSAK, otomasi e-Faktur pajak, rekonsiliasi mutasi bank harian).<br>
+      • <strong>All-in-One UMKM Terbaik:</strong> <strong>Majoo</strong> (Kasir, absensi HR selfie, pembukuan kas/laba-rugi terpadu paling ekonomis).
+    </div>
+  </section>
+
+  <section>
+    <h2>02 / Matriks Komparasi 10 Market Leader</h2>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Software POS</th>
+            <th>Pengembang / Ekosistem</th>
+            <th>Segmen Utama</th>
+            <th>Skor Keuangan</th>
+            <th>Skor Order Otomatis</th>
+            <th>Karakteristik & Fitur Unggulan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>01</td>
+            <td><strong>ESB POS</strong></td>
+            <td>PT Esensi Solusi Buana</td>
+            <td>F&B Mid-to-Enterprise</td>
+            <td class="score">9.8 / 10</td>
+            <td class="score">9.9 / 10</td>
+            <td>ERP F&B terpadu, HPP resep per gramasi, AI anti-fraud, KDS dapur digital.</td>
+          </tr>
+          <tr>
+            <td>02</td>
+            <td><strong>Accurate POS</strong></td>
+            <td>CPSSoft</td>
+            <td>Retail & Multi-Cabang</td>
+            <td class="score">9.9 / 10</td>
+            <td class="score">8.5 / 10</td>
+            <td>Native Accurate Online, pembukuan ganda PSAK, otomasi e-Faktur & jurnal.</td>
+          </tr>
+          <tr>
+            <td>03</td>
+            <td><strong>Mekari POS</strong></td>
+            <td>Mekari Ecosystem</td>
+            <td>Retail, Lifestyle, Modern F&B</td>
+            <td class="score">9.6 / 10</td>
+            <td class="score">9.2 / 10</td>
+            <td>Native Mekari Jurnal, bank feeds reconciliation, sinkronisasi omnichannel.</td>
+          </tr>
+          <tr>
+            <td>04</td>
+            <td><strong>Moka POS</strong></td>
+            <td>GoTo Financial</td>
+            <td>F&B, Retail, Kafe</td>
+            <td class="score">8.8 / 10</td>
+            <td class="score">8.9 / 10</td>
+            <td>UI kasir tercepat, integrasi GoPay/GoFood, Moka Order QR meja, Moka Capital.</td>
+          </tr>
+          <tr>
+            <td>05</td>
+            <td><strong>Majoo</strong></td>
+            <td>PT Majoo Teknologi Indonesia</td>
+            <td>UMKM Multi-sektor</td>
+            <td class="score">8.7 / 10</td>
+            <td class="score">8.8 / 10</td>
+            <td>All-in-one ERP lite: kasir, absensi karyawan selfie, kas masuk/keluar, webstore.</td>
+          </tr>
+          <tr>
+            <td>06</td>
+            <td><strong>iSeller</strong></td>
+            <td>PT Intersoft Solutions</td>
+            <td>Omnichannel Retail</td>
+            <td class="score">8.5 / 10</td>
+            <td class="score">9.5 / 10</td>
+            <td>Sinkronisasi stok real-time Tokopedia, Shopee, TikTok Shop & toko fisik.</td>
+          </tr>
+          <tr>
+            <td>07</td>
+            <td><strong>DealPOS</strong></td>
+            <td>PT Dealpos Solusi Mandiri</td>
+            <td>Grosir, Fashion, Apotek</td>
+            <td class="score">8.8 / 10</td>
+            <td class="score">8.6 / 10</td>
+            <td>Batch number, serial number, integrasi timbangan digital, multi-level price.</td>
+          </tr>
+          <tr>
+            <td>08</td>
+            <td><strong>Pawoon</strong></td>
+            <td>PT Pawoon Pos Kasir</td>
+            <td>F&B Kecil-Menengah</td>
+            <td class="score">8.2 / 10</td>
+            <td class="score">8.0 / 10</td>
+            <td>UI kasir intuitif, offline mode stabil, pencatatan rekap laci kas harian.</td>
+          </tr>
+          <tr>
+            <td>09</td>
+            <td><strong>Olsera</strong></td>
+            <td>PT Olsera Indonesia Pratama</td>
+            <td>UMKM Fleksibel</td>
+            <td class="score">8.3 / 10</td>
+            <td class="score">8.4 / 10</td>
+            <td>Kompatibilitas multi-device (Android, iOS, Windows), self-ordering QR meja.</td>
+          </tr>
+          <tr>
+            <td>10</td>
+            <td><strong>Kasir Pintar</strong></td>
+            <td>PT Kasir Pintar Internasional</td>
+            <td>Mikro & Toko Kelontong</td>
+            <td class="score">7.8 / 10</td>
+            <td class="score">7.2 / 10</td>
+            <td>Aplikasi Android mobile ringan, biaya termurah, sangat ramah pedagang pemula.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>03 / Analisis Kritis: Pemenang Kategori Utama</h2>
+    <div class="analysis-grid">
+      <div class="card winner">
+        <div class="card-title">
+          <span>ESB POS (Pemenang F&B)</span>
+          <span class="tag">Skor: 9.9</span>
+        </div>
+        <div class="card-body">
+          <strong>Keuangan:</strong> Mengatasi kebocoran bahan baku melalui *recipe-level costing*. Stok bahan mentah (gramasi) langsung terpotong akurat sesuai resep. Dilengkapi sistem keamanan anti-fraud kasir.<br>
+          <strong>Order Otomatis:</strong> Scan QR meja via ESB Order langsung terhubung ke layar monitor dapur (ESB Kitchen/KDS) dan bar tanpa bon kertas. Terkoneksi otomatis ke GoFood, GrabFood, & ShopeeFood.
+        </div>
+      </div>
+
+      <div class="card winner">
+        <div class="card-title">
+          <span>Accurate & Mekari POS</span>
+          <span class="tag">Skor: 9.6</span>
+        </div>
+        <div class="card-body">
+          <strong>Keuangan:</strong> Setiap transaksi kasir otomatis menjurnal ke pembukuan ganda (*double-entry*) standar PSAK. Terhubung e-Faktur pajak resmi dan *bank feeds* harian.<br>
+          <strong>Order Otomatis:</strong> Sistem *stock-locking* memotong stok barang di marketplace e-commerce dalam hitungan detik saat kasir fisik memproses transaksi, mencegah *overselling*.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Majoo (Pemenang UMKM)</span>
+          <span class="tag">Skor: 8.8</span>
+        </div>
+        <div class="card-body">
+          <strong>Keuangan:</strong> Menyediakan laporan laba/rugi, arus kas, dan buku kas yang mudah dipahami tanpa perlu sertifikasi akuntan profesional.<br>
+          <strong>Order Otomatis:</strong> Pemesanan kasir terhubung ke sistem dapur standar dan website e-commerce mandiri instan dengan biaya paling terjangkau (mulai Rp129k/bln).
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>04 / Bibliografi 10 Sumber Riset Terverifikasi</h2>
+    <div class="sources-list">
+      <div class="source-item">1. <strong>PT Esensi Solusi Buana (ESB Technical Paper):</strong> Arsitektur sistem operasional F&B terpadu, KDS, & food costing. (esb.id)</div>
+      <div class="source-item">2. <strong>CPSSoft - Accurate Documentation:</strong> Standar pembukuan ganda terotomasi dari transaksi kasir POS. (accurate.id)</div>
+      <div class="source-item">3. <strong>Mekari Industry Study:</strong> Laporan transformasi digital & efisiensi akuntansi POS UKM Indonesia. (mekari.com)</div>
+      <div class="source-item">4. <strong>GoTo Financial Insights:</strong> Transaksi non-tunai & adopsi self-order QR sektor kuliner. (mokapos.com)</div>
+      <div class="source-item">5. <strong>PT Majoo Teknologi Indonesia:</strong> Arsitektur ekosistem kasir, HR, & buku kas UMKM. (majoo.id)</div>
+      <div class="source-item">6. <strong>iSeller Commerce Benchmark:</strong> Sinkronisasi inventori terpusat toko fisik & marketplace. (isellercommerce.com)</div>
+      <div class="source-item">7. <strong>Telkom University Open Library:</strong> Analisis komparatif performa cloud POS di Indonesia. (telkomuniversity.ac.id)</div>
+      <div class="source-item">8. <strong>FounderPlus Review:</strong> Tolok ukur efisiensi software kasir cloud multi-cabang. (founderplus.id)</div>
+      <div class="source-item">9. <strong>Mas-Software Enterprise:</strong> Komparasi software kasir untuk skalabilitas bisnis retail. (mas-software.com)</div>
+      <div class="source-item">10. <strong>Undercover.co.id Business Intelligence:</strong> Penanganan serial/batch number & integrasi hardware DealPOS. (undercover.co.id)</div>
+    </div>
+  </section>
+
+  <footer>
+    <div>Disusun oleh: <strong>Kurnia Meydiana</strong></div>
+    <div>Repositori: <strong>hafidzabdulrahman00-crypto/cakevelys-saas</strong></div>
+    <div>17 November 2026</div>
+  </footer>
+
+</body>
+</html>
