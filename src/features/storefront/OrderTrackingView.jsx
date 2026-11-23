@@ -1,0 +1,587 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { useStore } from '../../context/StoreContext';
+import {
+  Badge,
+  Button,
+  Card,
+  AlertBanner,
+  EmptyState,
+  formatRupiah,
+  formatDateId,
+  PAYMENT_STATUS_META,
+  ORDER_STATUS_META,
+} from '../../components/ui';
+
+// 6 Tahapan Status Pesanan Sisi Pelanggan
+const TRACKING_STAGES = [
+  {
+    key: 'pending_payment',
+    title: 'Menunggu Pembayaran',
+    desc: 'Pesanan telah dibuat. Silakan scan QRIS Dinamis dan unggah bukti bayar.',
+    icon: '💳',
+  },
+  {
+    key: 'waiting_verification',
+    title: 'Verifikasi Pembayaran',
+    desc: 'Bukti pembayaran sedang dicek oleh admin toko.',
+    icon: '🔍',
+  },
+  {
+    key: 'paid',
+    title: 'Lunas & Antrean Produksi',
+    desc: 'Pembayaran valid. Bahan baku dialokasikan dan masuk antrean dapur.',
+    icon: '📝',
+  },
+  {
+    key: 'in_progress',
+    title: 'Sedang Dibuat (Dapur)',
+    desc: 'Baker sedang memanggang kue dan menghias pesanan sesuai referensi.',
+    icon: '🎂',
+  },
+  {
+    key: 'ready_to_deliver',
+    title: 'Siap Dikirim / Diambil',
+    desc: 'Kue sudah lolos quality check dan siap diambil/diantar kurir.',
+    icon: '🛵',
+  },
+  {
+    key: 'completed',
+    title: 'Pesanan Selesai',
+    desc: 'Kue telah diterima dengan baik. Terima kasih telah memesan!',
+    icon: '🎉',
+  },
+];
+
+export default function OrderTrackingView({ initialOrderCode = '', onPayOrder }) {
+  const { currentTenant, orders, trackOrderByCode } = useStore();
+
+  const [inputCode, setInputCode] = useState(initialOrderCode || '');
+  const [searchedCode, setSearchedCode] = useState(initialOrderCode || '');
+  const [showRescheduleModal, setShowRescheduleModal] = useState(false);
+
+  // Perbarui saat initialOrderCode berganti (misal navigasi dari halaman pembayaran)
+  useEffect(() => {
+    if (initialOrderCode) {
+      setInputCode(initialOrderCode);
+      setSearchedCode(initialOrderCode);
+    }
+  }, [initialOrderCode]);
+
+  // Cari pesanan berdasarkan searchCode
+  const trackedOrder = useMemo(() => {
+    if (!searchedCode) return null;
+    return trackOrderByCode(searchedCode);
+  }, [searchedCode, trackOrderByCode, orders]);
+
+  // Daftar pesanan toko saat ini untuk demo quick search
+  const recentStoreOrders = useMemo(() => {
+    return orders.filter((o) => o.businessId === currentTenant.id).slice(0, 5);
+  }, [orders, currentTenant]);
+
+  const handleSearch = (e) => {
+    e?.preventDefault();
+    setSearchedCode(inputCode.trim().toUpperCase());
+  };
+
+  const handleSelectQuickCode = (code) => {
+    setInputCode(code);
+    setSearchedCode(code);
+  };
+
+  // Menentukan indeks progres saat ini di linimasa
+  const currentStageIndex = useMemo(() => {
+    if (!trackedOrder) return 0;
+
+    if (trackedOrder.orderStatus === 'completed') return 5;
+    if (trackedOrder.orderStatus === 'ready_to_deliver') return 4;
+    if (trackedOrder.orderStatus === 'in_progress') return 3;
+
+    // Belum masuk progress produksi dapur:
+    if (trackedOrder.paymentStatus === 'paid') return 2;
+    if (trackedOrder.paymentStatus === 'waiting_verification') return 1;
+    return 0; // pending_payment
+  }, [trackedOrder]);
+
+  // Cek apakah pesanan masih memenuhi syarat reschedule (Maks H-1)
+  const rescheduleEligibility = useMemo(() => {
+    if (!trackedOrder) return { eligible: false, reason: '' };
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const deliveryD = new Date(trackedOrder.deliveryDate);
+    deliveryD.setHours(0, 0, 0, 0);
+
+    const diffDays = Math.round((deliveryD - today) / (1000 * 60 * 60 * 24));
+
+    if (trackedOrder.orderStatus === 'completed') {
+      return { eligible: false, reason: 'Pesanan sudah berstatus selesai.' };
+    }
+    if (trackedOrder.orderStatus === 'ready_to_deliver' || trackedOrder.orderStatus === 'in_progress') {
+      return { eligible: false, reason: 'Kue sedang / sudah selesai diproduksi di dapur.' };
+    }
+    if (diffDays <= 0) {
+      return {
+        eligible: false,
+        reason: 'Hari pengiriman adalah hari ini (Same-Day). Reschedule hanya dilayani maksimal H-1.',
+      };
+    }
+    if (diffDays < 1) {
+      return {
+        eligible: false,
+        reason: 'Batas reschedule maksimal H-1 telah terlewati.',
+      };
+    }
+
+    return {
+      eligible: true,
+      reason: `Memenuhi syarat (${diffDays} hari sebelum pengiriman). Segera hubungi admin via WhatsApp untuk konfirmasi tanggal baru.`,
+    };
+  }, [trackedOrder]);
+
+  const paymentMeta = trackedOrder ? PAYMENT_STATUS_META[trackedOrder.paymentStatus] : null;
+  const orderMeta = trackedOrder ? ORDER_STATUS_META[trackedOrder.orderStatus] : null;
+
+  return (
+    <div className="stack-md">
+      {/* Box Pencarian Kode Pesanan */}
+      <Card
+        title="Lacak Status Pesanan Anda"
+        subtitle={`Masukkan kode pesanan Anda (contoh: ${recentStoreOrders[0]?.orderCode || 'CV-2026-001'})`}
+      >
+        <form onSubmit={handleSearch} style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <input
+            type="text"
+            className="input"
+            style={{ flex: 1, minWidth: 220, textTransform: 'uppercase', fontWeight: 700, letterSpacing: 1 }}
+            placeholder="Ketik kode pesanan (misal: CV-2026-001)"
+            value={inputCode}
+            onChange={(e) => setInputCode(e.target.value)}
+          />
+          <Button type="submit" variant="primary">
+            🔍 Lacak Pesanan
+          </Button>
+        </form>
+
+        {/* Demo Quick Search Chips */}
+        {recentStoreOrders.length > 0 && (
+          <div style={{ marginTop: 14 }}>
+            <span style={{ fontSize: 12, color: 'var(--text-muted)', marginRight: 8 }}>
+              Contoh kode pesanan aktif di {currentTenant.name}:
+            </span>
+            <div style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
+              {recentStoreOrders.map((ord) => (
+                <button
+                  key={ord.id}
+                  type="button"
+                  onClick={() => handleSelectQuickCode(ord.orderCode)}
+                  style={{
+                    background: searchedCode === ord.orderCode ? 'var(--primary)' : 'var(--bg-canvas)',
+                    color: searchedCode === ord.orderCode ? '#ffffff' : 'var(--cocoa)',
+                    border: '1px solid var(--border-soft)',
+                    borderRadius: 6,
+                    padding: '3px 8px',
+                    fontSize: 11,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {ord.orderCode} ({ord.customerName})
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </Card>
+
+      {/* Hasil Pelacakan */}
+      {!searchedCode ? (
+        <EmptyState
+          title="Masukkan Kode Pesanan untuk Memulai Pelacakan"
+          description="Kode pesanan didapatkan setelah Anda menyelesaikan formulir pemesanan kue custom Cakevelys."
+        />
+      ) : !trackedOrder ? (
+        <EmptyState
+          title={`Pesanan dengan kode "${searchedCode}" tidak ditemukan`}
+          description="Periksa kembali kode pesanan Anda atau coba klik salah satu contoh kode di atas."
+        />
+      ) : (
+        <div className="stack-md">
+          {/* Header Ringkasan Pesanan & Badges */}
+          <div
+            style={{
+              padding: '16px 20px',
+              backgroundColor: 'var(--bg-surface)',
+              borderRadius: 14,
+              border: '1px solid var(--border-soft)',
+              boxShadow: 'var(--shadow-sm)',
+            }}
+          >
+            <div className="row-between" style={{ flexWrap: 'wrap', gap: 10 }}>
+              <div>
+                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Kode Pesanan Resmi</span>
+                <h2 style={{ fontSize: 22, margin: '2px 0 0', color: 'var(--primary)', letterSpacing: 0.5 }}>
+                  {trackedOrder.orderCode}
+                </h2>
+                <div style={{ fontSize: 12, color: 'var(--cocoa-soft)', marginTop: 2 }}>
+                  Dibuat pada: {trackedOrder.createdAt || 'Hari ini'} • Toko: {currentTenant.name}
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                {trackedOrder.isSameDay && <Badge tone="warning">⚡ Same-Day Order</Badge>}
+                <Badge tone={paymentMeta?.tone || 'neutral'}>
+                  💳 {paymentMeta?.label || trackedOrder.paymentStatus}
+                </Badge>
+                <Badge tone={orderMeta?.tone || 'neutral'}>
+                  📦 {orderMeta?.label || trackedOrder.orderStatus}
+                </Badge>
+              </div>
+            </div>
+          </div>
+
+          {/* Alert Status Khusus jika Belum Bayar */}
+          {trackedOrder.paymentStatus === 'pending_payment' && (
+            <AlertBanner
+              tone="warning"
+              title="Pesanan Menunggu Pembayaran"
+              description="Kue belum masuk antrean produksi dapur sampai pembayaran selesai diverifikasi. Klik tombol di bawah untuk bayar via QRIS."
+              action={
+                <Button variant="primary" onClick={() => onPayOrder?.(trackedOrder)}>
+                  Bayar Sekarang via QRIS Dinamis →
+                </Button>
+              }
+            />
+          )}
+
+          {/* Alert Khusus jika Menunggu Verifikasi */}
+          {trackedOrder.paymentStatus === 'waiting_verification' && (
+            <AlertBanner
+              tone="info"
+              title="Bukti Pembayaran Sedang Diverifikasi Admin"
+              description={`Bukti "${trackedOrder.paymentProofName}" sedang dicocokkan dengan mutasi rekening toko. Segera hubungi WhatsApp jika butuh konfirmasi cepat.`}
+            />
+          )}
+
+          {/* Linimasa / Visual Progress Stepper 6 Tahap */}
+          <Card title="Status Progres Pengerjaan & Pengiriman" subtitle="Pantau setiap tahap pesanan Anda secara real-time.">
+            <div style={{ padding: '10px 0' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
+                  gap: 12,
+                  position: 'relative',
+                }}
+              >
+                {TRACKING_STAGES.map((stage, idx) => {
+                  const isPassed = idx < currentStageIndex;
+                  const isCurrent = idx === currentStageIndex;
+
+                  let borderCol = 'var(--border-soft)';
+                  let bgCol = 'var(--bg-canvas)';
+                  let iconBg = '#eee';
+                  let textColor = 'var(--text-muted)';
+
+                  if (isPassed) {
+                    borderCol = '#2d6a4f';
+                    bgCol = 'rgba(45, 106, 79, 0.05)';
+                    iconBg = '#2d6a4f';
+                    textColor = 'var(--cocoa)';
+                  } else if (isCurrent) {
+                    borderCol = 'var(--primary)';
+                    bgCol = 'rgba(181, 72, 93, 0.08)';
+                    iconBg = 'var(--primary)';
+                    textColor = 'var(--primary)';
+                  }
+
+                  return (
+                    <div
+                      key={stage.key}
+                      style={{
+                        padding: 12,
+                        borderRadius: 10,
+                        border: `2px solid ${borderCol}`,
+                        backgroundColor: bgCol,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        textAlign: 'center',
+                        position: 'relative',
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: 36,
+                          height: 36,
+                          borderRadius: '50%',
+                          backgroundColor: isPassed || isCurrent ? iconBg : '#e2d9cf',
+                          color: isPassed || isCurrent ? '#ffffff' : '#8c7e74',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: 16,
+                          fontWeight: 800,
+                          marginBottom: 8,
+                        }}
+                      >
+                        {isPassed ? '✓' : stage.icon}
+                      </div>
+
+                      <div style={{ fontSize: 12, fontWeight: 700, color: textColor, marginBottom: 4 }}>
+                        {stage.title}
+                      </div>
+
+                      <div style={{ fontSize: 10, color: 'var(--text-muted)', lineHeight: 1.3 }}>
+                        {isCurrent ? <strong>Sedang Berjalan</strong> : stage.desc}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </Card>
+
+          {/* Grid Informasi Rinci Pesanan & Edukasi Pelanggan */}
+          <div className="grid-2" style={{ alignItems: 'start' }}>
+            {/* Kolom Kiri: Detail Desain & Produk */}
+            <Card title="Detail Desain & Personalisasi Kue">
+              <div className="stack-sm" style={{ fontSize: 13 }}>
+                <div className="row-between">
+                  <span style={{ color: 'var(--text-muted)' }}>Pemesan:</span>
+                  <span style={{ fontWeight: 600 }}>
+                    {trackedOrder.customerName} (@{trackedOrder.customerInstagram})
+                  </span>
+                </div>
+                <div className="row-between">
+                  <span style={{ color: 'var(--text-muted)' }}>Produk Pesanan:</span>
+                  <span style={{ fontWeight: 700, color: 'var(--primary)' }}>
+                    {trackedOrder.items?.[0]?.name || 'Custom Cake'}
+                  </span>
+                </div>
+                <div className="row-between">
+                  <span style={{ color: 'var(--text-muted)' }}>Varian Rasa:</span>
+                  <span>{trackedOrder.items?.[0]?.flavor || '-'}</span>
+                </div>
+                <div className="row-between">
+                  <span style={{ color: 'var(--text-muted)' }}>Ukuran Cake:</span>
+                  <span>{trackedOrder.items?.[0]?.size || '-'}</span>
+                </div>
+                <div className="row-between">
+                  <span style={{ color: 'var(--text-muted)' }}>Tingkat Kerumitan:</span>
+                  <Badge tone="info">{trackedOrder.items?.[0]?.complexity || 'Standard'}</Badge>
+                </div>
+
+                {/* Tulisan di Atas Kue */}
+                <div style={{ marginTop: 6 }}>
+                  <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: 12 }}>
+                    Tulisan / Lettering pada Kue:
+                  </span>
+                  <div
+                    style={{
+                      marginTop: 4,
+                      padding: '10px 14px',
+                      borderRadius: 8,
+                      backgroundColor: 'var(--bg-canvas)',
+                      border: '1px dashed var(--border-soft)',
+                      fontStyle: 'italic',
+                      fontWeight: 700,
+                      color: 'var(--cocoa)',
+                    }}
+                  >
+                    "{trackedOrder.items?.[0]?.cakeText || '-'}"
+                  </div>
+                </div>
+
+                {/* Add-ons */}
+                <div style={{ marginTop: 6 }}>
+                  <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: 12 }}>
+                    Add-ons Tambahan:
+                  </span>
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
+                    {(trackedOrder.items?.[0]?.addons || []).length > 0 ? (
+                      trackedOrder.items[0].addons.map((add, idx) => (
+                        <span
+                          key={idx}
+                          style={{
+                            padding: '3px 8px',
+                            borderRadius: 6,
+                            backgroundColor: 'rgba(181, 72, 93, 0.08)',
+                            color: 'var(--primary)',
+                            fontSize: 11,
+                            fontWeight: 600,
+                          }}
+                        >
+                          + {add}
+                        </span>
+                      ))
+                    ) : (
+                      <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>Tidak ada add-ons</span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Foto Referensi Desain */}
+                {trackedOrder.referenceImageUrl && (
+                  <div style={{ marginTop: 10 }}>
+                    <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: 12, marginBottom: 6 }}>
+                      Referensi Desain yang Diunggah:
+                    </span>
+                    <img
+                      src={trackedOrder.referenceImageUrl}
+                      alt="Referensi Desain Pelanggan"
+                      style={{
+                        width: '100%',
+                        maxHeight: 200,
+                        objectFit: 'cover',
+                        borderRadius: 10,
+                        border: '1px solid var(--border-soft)',
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
+            </Card>
+
+            {/* Kolom Kanan: Jadwal, Rincian Biaya, & Ketentuan Reschedule */}
+            <div className="stack-md">
+              {/* Jadwal Pengiriman */}
+              <Card title="Jadwal & Pengiriman">
+                <div className="stack-sm" style={{ fontSize: 13 }}>
+                  <div className="row-between">
+                    <span style={{ color: 'var(--text-muted)' }}>Tanggal Pengiriman:</span>
+                    <span style={{ fontWeight: 700 }}>{formatDateId(trackedOrder.deliveryDate)}</span>
+                  </div>
+                  <div className="row-between">
+                    <span style={{ color: 'var(--text-muted)' }}>Estimasi Jam Pengantaran:</span>
+                    <span style={{ fontWeight: 600 }}>{trackedOrder.deliveryTime || '13:00'} WIB</span>
+                  </div>
+                  <div className="row-between">
+                    <span style={{ color: 'var(--text-muted)' }}>Metode Kirim:</span>
+                    <Badge tone="neutral">{trackedOrder.deliveryMethod}</Badge>
+                  </div>
+                  <div className="row-between">
+                    <span style={{ color: 'var(--text-muted)' }}>Status Pembayaran:</span>
+                    <Badge tone={paymentMeta?.tone || 'neutral'}>{paymentMeta?.label}</Badge>
+                  </div>
+                  {trackedOrder.paymentProofName && (
+                    <div className="row-between">
+                      <span style={{ color: 'var(--text-muted)' }}>Bukti Bayar Tersimpan:</span>
+                      <span style={{ fontSize: 12, fontFamily: 'monospace' }}>
+                        📎 {trackedOrder.paymentProofName}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </Card>
+
+              {/* Rincian Harga Transparan */}
+              <Card title="Rincian Biaya Transparan">
+                <div className="stack-sm" style={{ fontSize: 13 }}>
+                  <div className="row-between">
+                    <span>Base Cake</span>
+                    <span>{formatRupiah(trackedOrder.pricing?.basePrice)}</span>
+                  </div>
+                  <div className="row-between">
+                    <span>Biaya Desain Khusus</span>
+                    <span>{formatRupiah(trackedOrder.pricing?.designFee)}</span>
+                  </div>
+                  <div className="row-between">
+                    <span>Ongkos Kirim</span>
+                    <span>{formatRupiah(trackedOrder.pricing?.deliveryFee)}</span>
+                  </div>
+                  <div className="row-between">
+                    <span>Add-ons Tambahan</span>
+                    <span>{formatRupiah(trackedOrder.pricing?.addonsFee)}</span>
+                  </div>
+                  <div
+                    className="row-between"
+                    style={{
+                      borderTop: '2px solid var(--border-soft)',
+                      paddingTop: 8,
+                      fontWeight: 800,
+                      fontSize: 15,
+                    }}
+                  >
+                    <span>Total Pembayaran:</span>
+                    <span style={{ color: 'var(--primary)' }}>{formatRupiah(trackedOrder.pricing?.total)}</span>
+                  </div>
+                </div>
+              </Card>
+
+              {/* Edukasi Ketentuan Toko & Reschedule H-1 */}
+              <Card
+                title="Ketentuan Reschedule & Pembatalan"
+                subtitle="Sesuai kesepakatan pemesanan kue custom Cakevelys"
+              >
+                <div className="stack-sm" style={{ fontSize: 12, color: 'var(--cocoa-soft)' }}>
+                  <p>
+                    <strong>🚫 Kebijakan Pembatalan:</strong> Pesanan yang sudah dibayar dan diverifikasi{' '}
+                    <strong>tidak dapat dibatalkan (No-Cancel)</strong> dan uang pembayaran{' '}
+                    <strong>tidak dapat dikembalikan (No-Refund)</strong> karena bahan baku dan slot dapur langsung
+                    dialokasikan.
+                  </p>
+                  <p>
+                    <strong>📅 Kebijakan Reschedule:</strong> Perubahan tanggal atau jam pengiriman{' '}
+                    <strong>hanya dilayani maksimal H-1</strong> sebelum pukul 18.00 WIB, dengan syarat slot dapur pada
+                    tanggal baru masih tersedia.
+                  </p>
+
+                  <div
+                    style={{
+                      padding: '10px 12px',
+                      borderRadius: 8,
+                      backgroundColor: rescheduleEligibility.eligible
+                        ? 'rgba(74, 124, 89, 0.1)'
+                        : 'rgba(214, 69, 41, 0.1)',
+                      color: rescheduleEligibility.eligible ? '#2d6a4f' : '#b91c1c',
+                      fontWeight: 600,
+                      marginTop: 4,
+                    }}
+                  >
+                    {rescheduleEligibility.eligible ? '✓ ' : '✕ '} {rescheduleEligibility.reason}
+                  </div>
+
+                  <div style={{ marginTop: 8 }}>
+                    <Button
+                      variant="secondary"
+                      onClick={() => setShowRescheduleModal(!showRescheduleModal)}
+                      style={{ width: '100%' }}
+                    >
+                      {showRescheduleModal ? 'Tutup Info Kontak' : '💬 Hubungi Admin Toko untuk Reschedule (Maks H-1)'}
+                    </Button>
+                  </div>
+
+                  {showRescheduleModal && (
+                    <div
+                      style={{
+                        marginTop: 10,
+                        padding: 12,
+                        borderRadius: 8,
+                        backgroundColor: 'var(--bg-canvas)',
+                        border: '1px solid var(--border-soft)',
+                        fontSize: 12,
+                      }}
+                    >
+                      <strong>Kontak Resmi {currentTenant.name}:</strong>
+                      <div style={{ marginTop: 4 }}>
+                        📱 WhatsApp: <strong>{currentTenant.phone || '0812-3456-7890'}</strong>
+                      </div>
+                      <div>
+                        📸 Instagram: <strong>@{currentTenant.instagram || 'cakevelys'}</strong>
+                      </div>
+                      <div style={{ marginTop: 4, color: 'var(--text-muted)' }}>
+                        Format chat: "Halo Admin {currentTenant.name}, saya ingin konsultasi reschedule pesanan{' '}
+                        {trackedOrder.orderCode} atas nama {trackedOrder.customerName}."
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </Card>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
