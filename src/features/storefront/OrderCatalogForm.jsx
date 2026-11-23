@@ -1,0 +1,692 @@
+import React, { useState, useMemo } from 'react';
+import { useStore } from '../../context/StoreContext';
+import { Badge, Button, Card, formatRupiah, formatDateId } from '../../components/ui';
+
+const FLAVOR_OPTIONS = [
+  { id: 'f-choco', name: 'Double Chocolate Fudge (Signature)', note: 'Bolu cokelat moist dengan ganache dark chocolate' },
+  { id: 'f-vanilla', name: 'Vanilla Strawberry Dream', note: 'Sponge cake vanilla lembut dengan selai stroberi asli' },
+  { id: 'f-redvelvet', name: 'Red Velvet Cream Cheese', note: 'Red velvet klasik dengan frosting cream cheese gurih' },
+  { id: 'f-matcha', name: 'Matcha Green Tea', note: 'Matcha Uji dengan krim lembut tidak terlalu manis' },
+  { id: 'f-oreo', name: 'Cookies & Cream Oreo', note: 'Kombinasi vanilla sponge dan rempah biskuit Oreo' },
+  { id: 'f-mentai', name: 'Savory Salmon Mentai (Khusus Mentai Cake)', note: 'Nasi sushi, salmon segar, saus mentai bakar gurih' },
+];
+
+const SIZE_OPTIONS = [
+  { id: 's-10', name: 'Bento Mini (D: 10 cm)', multiplier: 0.75, note: 'Porsi 1–2 orang' },
+  { id: 's-14', name: 'Diameter 14 cm (Small)', multiplier: 1.0, note: 'Porsi 3–4 orang (Standar)' },
+  { id: 's-16', name: 'Diameter 16 cm (Medium)', multiplier: 1.25, note: 'Porsi 5–7 orang' },
+  { id: 's-18', name: 'Diameter 18 cm (Large)', multiplier: 1.5, note: 'Porsi 8–10 orang' },
+  { id: 's-20', name: 'Diameter 20 cm (Party)', multiplier: 1.8, note: 'Porsi 12–15 orang' },
+];
+
+const COMPLEXITY_OPTIONS = [
+  { id: 'simple', label: 'Simple Minimalist (Tulisan & Piping Standar)', fee: 0, complexity: 'simple', hours: 2.0 },
+  { id: 'sedang', label: 'Sedang (Gambar 2D Korea / Vintage Lace Border)', fee: 25000, complexity: 'sedang', hours: 3.5 },
+  { id: 'rumit', label: 'Rumit (Lukis Wajah / Fondant 3D / Multi-Color)', fee: 45000, complexity: 'rumit', hours: 5.0 },
+];
+
+const ADDON_OPTIONS = [
+  { id: 'add-lilin-angka', name: 'Lilin Angka Custom (per angka)', price: 5000 },
+  { id: 'add-lilin-spiral', name: 'Set Lilin Spiral Metalik (Isi 6)', price: 10000 },
+  { id: 'add-pisau', name: 'Pisau Kue Bening Higienis', price: 5000 },
+  { id: 'add-kartu', name: 'Kartu Ucapan Custom Lettering', price: 5000 },
+  { id: 'add-topper', name: 'Topper Akrilik "Happy Birthday"', price: 15000 },
+];
+
+const PRESET_REFERENCES = [
+  { label: 'Pastel Vintage Ribbon', url: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&q=80' },
+  { label: 'Korean Bento Cute Cat', url: 'https://images.unsplash.com/photo-1535141192574-5d4897c13136?w=400&q=80' },
+  { label: 'Comic Pop Line Art', url: 'https://images.unsplash.com/photo-1588195538326-c5b1e9f80a1b?w=400&q=80' },
+  { label: 'Chocolate Ganache Drip', url: 'https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?w=400&q=80' },
+];
+
+export default function OrderCatalogForm({ onOrderCreated }) {
+  const { currentTenant, getDailyLoad, createCustomerOrder } = useStore();
+
+  const tomorrow = useMemo(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    return d.toISOString().split('T')[0];
+  }, []);
+
+  const today = useMemo(() => new Date().toISOString().split('T')[0], []);
+
+  // Form State
+  const [selectedProduct, setSelectedProduct] = useState(currentTenant.catalog[0] || null);
+  const [flavor, setFlavor] = useState(FLAVOR_OPTIONS[0].name);
+  const [size, setSize] = useState(SIZE_OPTIONS[1]);
+  const [complexity, setComplexity] = useState(COMPLEXITY_OPTIONS[1]);
+  const [cakeText, setCakeText] = useState('Happy Birthday!');
+  const [selectedAddons, setSelectedAddons] = useState(['add-pisau']);
+  const [customAddonText, setCustomAddonText] = useState('');
+
+  // Customer Data
+  const [customerName, setCustomerName] = useState('');
+  const [customerInstagram, setCustomerInstagram] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
+  const [customerNotes, setCustomerNotes] = useState('');
+  const [referenceImageUrl, setReferenceImageUrl] = useState(PRESET_REFERENCES[0].url);
+
+  // Delivery & Schedule
+  const [deliveryDate, setDeliveryDate] = useState(tomorrow);
+  const [deliveryTime, setDeliveryTime] = useState('13:00');
+  const [deliveryMethod, setDeliveryMethod] = useState('instant'); // instant, sameday, pickup
+
+  // Terms Agreement
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [formError, setFormError] = useState('');
+
+  // Sisa Kuota Slot Harian Real-time
+  const dailyLoad = useMemo(() => {
+    return getDailyLoad(deliveryDate);
+  }, [deliveryDate, getDailyLoad]);
+
+  const isSameDay = deliveryDate === today;
+
+  // Kalkulasi 4 Komponen Biaya Transparan
+  const basePriceCalculated = useMemo(() => {
+    if (!selectedProduct) return 0;
+    return Math.round(selectedProduct.basePrice * (size?.multiplier || 1));
+  }, [selectedProduct, size]);
+
+  const designFee = complexity.fee;
+
+  const deliveryFee = useMemo(() => {
+    if (deliveryMethod === 'pickup') return 0;
+    if (deliveryMethod === 'sameday') return 15000;
+    return 25000; // Kurir Instant
+  }, [deliveryMethod]);
+
+  const addonsFee = useMemo(() => {
+    return selectedAddons.reduce((sum, id) => {
+      const item = ADDON_OPTIONS.find((a) => a.id === id);
+      return sum + (item ? item.price : 0);
+    }, 0);
+  }, [selectedAddons]);
+
+  const totalPrice = basePriceCalculated + designFee + deliveryFee + addonsFee;
+
+  const handleToggleAddon = (id) => {
+    setSelectedAddons((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleFillDemo = () => {
+    setCustomerName('Ananda Putri Pratama');
+    setCustomerInstagram('@anandaputri');
+    setCustomerPhone('081298765432');
+    setCustomerNotes('Tolong krim dekorasi warna pastel lilac ya, jangan terlalu manis.');
+    setCakeText('HBD Putri ke-22 🌸');
+    setAgreedToTerms(true);
+    setFormError('');
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setFormError('');
+
+    if (!selectedProduct) {
+      setFormError('Silakan pilih salah satu produk kue terlebih dahulu.');
+      return;
+    }
+    if (!customerName.trim()) {
+      setFormError('Nama lengkap pemesan wajib diisi.');
+      return;
+    }
+    if (!customerInstagram.trim()) {
+      setFormError('Akun Instagram wajib diisi (untuk konfirmasi preview foto kue sebelum kirim).');
+      return;
+    }
+    if (!customerPhone.trim()) {
+      setFormError('Nomor WhatsApp/telepon aktif wajib diisi untuk koordinasi pengiriman.');
+      return;
+    }
+    if (!deliveryDate) {
+      setFormError('Silakan tentukan tanggal pengiriman kue.');
+      return;
+    }
+    if (dailyLoad.isFull) {
+      setFormError(`Slot produksi pada tanggal ${formatDateId(deliveryDate)} sudah PENUH (${dailyLoad.orderCount}/${dailyLoad.maxOrders} pesanan). Silakan pilih tanggal lain.`);
+      return;
+    }
+    if (!agreedToTerms) {
+      setFormError('Anda harus mencentang persetujuan ketentuan usaha (No-Cancel & Reschedule maks. H-1).');
+      return;
+    }
+
+    const deliveryMethodLabel =
+      deliveryMethod === 'pickup'
+        ? 'Ambil Sendiri di Studio (Pick Up)'
+        : deliveryMethod === 'sameday'
+        ? 'Kurir Same-Day (Slot Sore)'
+        : 'Kurir Instant Mobil/Motor';
+
+    const orderPayload = {
+      customerName: customerName.trim(),
+      customerInstagram: customerInstagram.trim().startsWith('@') ? customerInstagram.trim() : `@${customerInstagram.trim()}`,
+      customerPhone: customerPhone.trim(),
+      customerNotes: customerNotes.trim(),
+      deliveryDate,
+      deliveryTime,
+      deliveryMethod: deliveryMethodLabel,
+      referenceImageUrl,
+      items: [
+        {
+          id: `item-${Date.now()}`,
+          name: `${selectedProduct.name} (${size.name})`,
+          category: selectedProduct.category,
+          flavor,
+          size: size.name,
+          complexity: complexity.complexity,
+          cakeText: cakeText.trim() || 'Tanpa Tulisan',
+          estimatedHours: complexity.hours,
+          addons: selectedAddons.map((id) => ADDON_OPTIONS.find((a) => a.id === id)?.name).filter(Boolean),
+          notes: customAddonText ? `Pesan kartu: "${customAddonText}"` : '',
+        },
+      ],
+      pricing: {
+        basePrice: basePriceCalculated,
+        designFee,
+        deliveryFee,
+        addonsFee,
+        total: totalPrice,
+      },
+    };
+
+    const created = createCustomerOrder(orderPayload);
+    if (created && onOrderCreated) {
+      onOrderCreated(created);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="stack-md">
+      {/* Tombol Demo Cepat */}
+      <div className="row-between" style={{ padding: '8px 12px', background: 'var(--bg-subtle)', borderRadius: 10 }}>
+        <div style={{ fontSize: 13, color: 'var(--cocoa-soft)' }}>
+          💡 <strong>Tips Pengujian Cepat:</strong> Klik tombol di kanan untuk mengisi formulir simulasi secara instan.
+        </div>
+        <Button variant="secondary" size="sm" onClick={handleFillDemo}>
+          ⚡ Isi Otomatis Data Demo
+        </Button>
+      </div>
+
+      {formError && (
+        <div className="alert alert-danger" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <span style={{ fontSize: 18 }}>⚠️</span>
+          <div style={{ fontSize: 13, fontWeight: 600 }}>{formError}</div>
+        </div>
+      )}
+
+      {/* LANGKAH 1: PILIH PRODUK KATALOG */}
+      <Card
+        title="Langkah 1: Pilih Produk & Desain Dasar"
+        subtitle={`Katalog aktif studio ${currentTenant.name} (${currentTenant.catalog.length} pilihan menu)`}
+      >
+        <div className="grid-3" style={{ gap: 14 }}>
+          {currentTenant.catalog.map((item) => {
+            const isSelected = selectedProduct?.id === item.id;
+            return (
+              <div
+                key={item.id}
+                onClick={() => setSelectedProduct(item)}
+                style={{
+                  cursor: 'pointer',
+                  padding: 14,
+                  borderRadius: 12,
+                  border: isSelected ? '2px solid var(--primary)' : '1px solid var(--border-soft)',
+                  background: isSelected ? 'var(--primary-soft)' : '#fff',
+                  transition: 'all 0.15s ease',
+                  position: 'relative',
+                }}
+              >
+                {isSelected && (
+                  <span
+                    style={{
+                      position: 'absolute',
+                      top: 10,
+                      right: 10,
+                      background: 'var(--primary)',
+                      color: '#fff',
+                      fontSize: 11,
+                      fontWeight: 700,
+                      padding: '2px 8px',
+                      borderRadius: 9999,
+                    }}
+                  >
+                    ✓ Terpilih
+                  </span>
+                )}
+                <Badge tone={item.category === 'Cake' ? 'danger' : item.category === 'Cookies' ? 'warning' : 'info'}>
+                  {item.category}
+                </Badge>
+                <h3 style={{ marginTop: 8, fontSize: 15, color: isSelected ? 'var(--primary-hover)' : 'inherit' }}>
+                  {item.name}
+                </h3>
+                <div style={{ marginTop: 4, fontSize: 14, fontWeight: 800, color: 'var(--cocoa)' }}>
+                  Mulai {formatRupiah(item.basePrice)}
+                </div>
+                <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 4 }}>
+                  ⏱️ Produksi: {item.timeNote}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Pilihan Rasa & Ukuran */}
+        <div className="grid-2" style={{ marginTop: 18, gap: 16 }}>
+          <div className="field">
+            <label className="field-label">Varian Rasa Kue / Filling</label>
+            <select className="select" value={flavor} onChange={(e) => setFlavor(e.target.value)}>
+              {FLAVOR_OPTIONS.map((f) => (
+                <option key={f.id} value={f.name}>
+                  {f.name} — {f.note}
+                </option>
+              ))}
+            </select>
+            <div className="field-hint">Dibuat menggunakan bahan baku premium 100% tanpa pengawet.</div>
+          </div>
+
+          <div className="field">
+            <label className="field-label">Ukuran / Diameter Kue</label>
+            <select
+              className="select"
+              value={size.id}
+              onChange={(e) => setSize(SIZE_OPTIONS.find((s) => s.id === e.target.value))}
+            >
+              {SIZE_OPTIONS.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name} ({s.note})
+                </option>
+              ))}
+            </select>
+            <div className="field-hint">
+              Harga dasar ukuran ini: <strong>{formatRupiah(basePriceCalculated)}</strong>
+            </div>
+          </div>
+        </div>
+
+        {/* Kerumitan Desain Custom */}
+        <div className="field" style={{ marginTop: 14 }}>
+          <label className="field-label">Tingkat Kerumitan Desain Custom</label>
+          <div className="grid-3" style={{ gap: 10, marginTop: 4 }}>
+            {COMPLEXITY_OPTIONS.map((c) => {
+              const isSelected = complexity.id === c.id;
+              return (
+                <div
+                  key={c.id}
+                  onClick={() => setComplexity(c)}
+                  style={{
+                    cursor: 'pointer',
+                    padding: '10px 12px',
+                    borderRadius: 10,
+                    border: isSelected ? '2px solid var(--primary)' : '1px solid var(--border-soft)',
+                    background: isSelected ? 'var(--bg-blush)' : '#fff',
+                  }}
+                >
+                  <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--cocoa)' }}>{c.label}</div>
+                  <div style={{ fontSize: 12, marginTop: 4, fontWeight: 800, color: 'var(--primary)' }}>
+                    {c.fee === 0 ? 'Gratis (Termasuk)' : `+${formatRupiah(c.fee)}`}
+                  </div>
+                  <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
+                    Alokasi waktu dapur: ~{c.hours} jam kerja
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Tulisan di Atas Kue */}
+        <div className="field" style={{ marginTop: 14 }}>
+          <label className="field-label">Tulisan di Atas Kue (Piping Lettering)</label>
+          <input
+            type="text"
+            className="input"
+            placeholder="Contoh: Happy Birthday Sarah ke-20!"
+            value={cakeText}
+            onChange={(e) => setCakeText(e.target.value)}
+            maxLength={45}
+          />
+          <div className="field-hint" style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <span>Maksimal 45 karakter agar tulisan rapi dan terbaca di permukaan kue.</span>
+            <span>{cakeText.length}/45 karakter</span>
+          </div>
+        </div>
+
+        {/* Referensi Foto Desain */}
+        <div className="field" style={{ marginTop: 14 }}>
+          <label className="field-label">Foto Referensi Desain Custom</label>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 8 }}>
+            {PRESET_REFERENCES.map((p, idx) => (
+              <Button
+                key={idx}
+                type="button"
+                variant={referenceImageUrl === p.url ? 'primary' : 'secondary'}
+                size="sm"
+                onClick={() => setReferenceImageUrl(p.url)}
+              >
+                Pilihan {idx + 1}: {p.label}
+              </Button>
+            ))}
+          </div>
+          <input
+            type="url"
+            className="input"
+            placeholder="Atau tempel link gambar referensi (Google Drive / Pinterest / Unsplash)..."
+            value={referenceImageUrl}
+            onChange={(e) => setReferenceImageUrl(e.target.value)}
+          />
+          {referenceImageUrl && (
+            <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 12 }}>
+              <img
+                src={referenceImageUrl}
+                alt="Preview Referensi"
+                style={{ width: 64, height: 64, borderRadius: 8, objectFit: 'cover', border: '1px solid var(--border-strong)' }}
+              />
+              <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                ✅ Pratinjau foto referensi terpilih. Foto ini akan otomatis masuk ke lembar kerja Baker di Back-Office.
+              </div>
+            </div>
+          )}
+        </div>
+      </Card>
+
+      {/* LANGKAH 2: JADWAL & KUOTA SLOT */}
+      <Card
+        title="Langkah 2: Pilih Tanggal & Indikator Kuota Slot"
+        subtitle="Sistem membaca kapasitas dapur secara real-time untuk mencegah penumpukan pesanan"
+      >
+        <div className="grid-2" style={{ gap: 16 }}>
+          <div className="field">
+            <label className="field-label">Tanggal Pengiriman / Acara</label>
+            <input
+              type="date"
+              className="input"
+              value={deliveryDate}
+              min={today}
+              onChange={(e) => setDeliveryDate(e.target.value)}
+            />
+            {isSameDay && (
+              <div style={{ marginTop: 6, padding: '6px 10px', background: 'var(--warning-bg)', border: '1px solid var(--warning-border)', borderRadius: 8, fontSize: 12, color: 'var(--warning-text)', fontWeight: 600 }}>
+                ⚡ <strong>Pesanan Same-Day Terdeteksi:</strong> Pastikan memilih jam kirim minimal 3 jam dari sekarang agar dapur sempat memproses kue Anda.
+              </div>
+            )}
+          </div>
+
+          <div className="field">
+            <label className="field-label">Estimasi Jam Pengiriman Tiba</label>
+            <select className="select" value={deliveryTime} onChange={(e) => setDeliveryTime(e.target.value)}>
+              <option value="10:00">10:00 WIB (Pagi)</option>
+              <option value="11:30">11:30 WIB (Siang)</option>
+              <option value="13:00">13:00 WIB (Siang)</option>
+              <option value="15:00">15:00 WIB (Sore)</option>
+              <option value="17:00">17:00 WIB (Sore)</option>
+              <option value="19:00">19:00 WIB (Malam)</option>
+            </select>
+            <div className="field-hint">Pengiriman menggunakan kurir berpendingin atau kurir khusus kue.</div>
+          </div>
+        </div>
+
+        {/* STATUS KUOTA SLOT REAL-TIME */}
+        <div
+          style={{
+            marginTop: 14,
+            padding: 14,
+            borderRadius: 12,
+            border: dailyLoad.isFull ? '1px solid var(--danger-border)' : dailyLoad.isWarning ? '1px solid var(--warning-border)' : '1px solid var(--success-border)',
+            background: dailyLoad.isFull ? 'var(--danger-bg)' : dailyLoad.isWarning ? 'var(--warning-bg)' : 'var(--success-bg)',
+          }}
+        >
+          <div className="row-between">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ fontSize: 18 }}>{dailyLoad.isFull ? '🔴' : dailyLoad.isWarning ? '🟡' : '🟢'}</span>
+              <div>
+                <strong style={{ fontSize: 14, color: dailyLoad.isFull ? 'var(--danger-text)' : dailyLoad.isWarning ? 'var(--warning-text)' : 'var(--success-text)' }}>
+                  {dailyLoad.isFull
+                    ? `Slot Tanggal ${formatDateId(deliveryDate)} Telah PENUH`
+                    : dailyLoad.isWarning
+                    ? `Slot Tanggal ${formatDateId(deliveryDate)} Tersisa Sedikit`
+                    : `Slot Tanggal ${formatDateId(deliveryDate)} Tersedia`}
+                </strong>
+                <div style={{ fontSize: 12, marginTop: 2, color: 'var(--cocoa-soft)' }}>
+                  Terisi <strong>{dailyLoad.orderCount} dari {dailyLoad.maxOrders} pesanan</strong> (Estimasi beban: {dailyLoad.totalHours} dari {dailyLoad.maxHours} jam kerja dapur).
+                </div>
+              </div>
+            </div>
+            <Badge tone={dailyLoad.isFull ? 'danger' : dailyLoad.isWarning ? 'warning' : 'success'}>
+              {dailyLoad.remainingSlots} Slot Tersisa
+            </Badge>
+          </div>
+        </div>
+
+        {/* Metode Pengiriman */}
+        <div className="field" style={{ marginTop: 14 }}>
+          <label className="field-label">Metode Pengiriman</label>
+          <div className="grid-3" style={{ gap: 10 }}>
+            <div
+              onClick={() => setDeliveryMethod('instant')}
+              style={{
+                cursor: 'pointer',
+                padding: '10px 12px',
+                borderRadius: 10,
+                border: deliveryMethod === 'instant' ? '2px solid var(--primary)' : '1px solid var(--border-soft)',
+                background: deliveryMethod === 'instant' ? 'var(--bg-blush)' : '#fff',
+              }}
+            >
+              <div style={{ fontWeight: 700, fontSize: 13 }}>🚗 Kurir Instant (+Rp25.000)</div>
+              <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>Rekomendasi kue bertingkat / bento</div>
+            </div>
+
+            <div
+              onClick={() => setDeliveryMethod('sameday')}
+              style={{
+                cursor: 'pointer',
+                padding: '10px 12px',
+                borderRadius: 10,
+                border: deliveryMethod === 'sameday' ? '2px solid var(--primary)' : '1px solid var(--border-soft)',
+                background: deliveryMethod === 'sameday' ? 'var(--bg-blush)' : '#fff',
+              }}
+            >
+              <div style={{ fontWeight: 700, fontSize: 13 }}>🛵 Same-Day (+Rp15.000)</div>
+              <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>Untuk cookies atau kue tahan guncangan</div>
+            </div>
+
+            <div
+              onClick={() => setDeliveryMethod('pickup')}
+              style={{
+                cursor: 'pointer',
+                padding: '10px 12px',
+                borderRadius: 10,
+                border: deliveryMethod === 'pickup' ? '2px solid var(--primary)' : '1px solid var(--border-soft)',
+                background: deliveryMethod === 'pickup' ? 'var(--bg-blush)' : '#fff',
+              }}
+            >
+              <div style={{ fontWeight: 700, fontSize: 13 }}>🏠 Ambil Sendiri (Rp0)</div>
+              <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>Pick-up langsung ke studio Cakevelys</div>
+            </div>
+          </div>
+        </div>
+      </Card>
+
+      {/* LANGKAH 3: ADD-ONS & DATA PEMESAN */}
+      <Card title="Langkah 3: Aksesoris & Data Pemesan" subtitle="Pastikan kontak aktif agar tidak terjadi kendala saat verifikasi">
+        <div className="field">
+          <label className="field-label">Pilih Aksesoris / Add-ons Tambahan</label>
+          <div className="grid-2" style={{ gap: 8, marginTop: 4 }}>
+            {ADDON_OPTIONS.map((addon) => {
+              const checked = selectedAddons.includes(addon.id);
+              return (
+                <label
+                  key={addon.id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 10,
+                    padding: '8px 12px',
+                    borderRadius: 8,
+                    border: checked ? '1px solid var(--primary)' : '1px solid var(--border-soft)',
+                    background: checked ? 'var(--bg-blush)' : '#fff',
+                    cursor: 'pointer',
+                    fontSize: 13,
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => handleToggleAddon(addon.id)}
+                  />
+                  <div style={{ flexGrow: 1 }}>{addon.name}</div>
+                  <strong style={{ color: 'var(--primary)', fontSize: 12 }}>+{formatRupiah(addon.price)}</strong>
+                </label>
+              );
+            })}
+          </div>
+        </div>
+
+        {selectedAddons.includes('add-kartu') && (
+          <div className="field" style={{ marginTop: 10 }}>
+            <label className="field-label">Teks Pesan Kartu Ucapan</label>
+            <input
+              type="text"
+              className="input"
+              placeholder="Tulis pesan yang ingin dicetak pada kartu ucapan..."
+              value={customAddonText}
+              onChange={(e) => setCustomAddonText(e.target.value)}
+            />
+          </div>
+        )}
+
+        {/* Data Diri Pemesan */}
+        <div className="grid-3" style={{ marginTop: 14, gap: 14 }}>
+          <div className="field">
+            <label className="field-label">Nama Lengkap Pemesan *</label>
+            <input
+              type="text"
+              className="input"
+              placeholder="Contoh: Ananda Putri"
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="field">
+            <label className="field-label">Username Instagram (Wajib DM) *</label>
+            <input
+              type="text"
+              className="input"
+              placeholder="@anandaputri"
+              value={customerInstagram}
+              onChange={(e) => setCustomerInstagram(e.target.value)}
+              required
+            />
+            <div className="field-hint">Untuk kirim foto hasil jadi sebelum diantar</div>
+          </div>
+
+          <div className="field">
+            <label className="field-label">Nomor WhatsApp / HP Aktif *</label>
+            <input
+              type="tel"
+              className="input"
+              placeholder="0812xxxxxxxx"
+              value={customerPhone}
+              onChange={(e) => setCustomerPhone(e.target.value)}
+              required
+            />
+          </div>
+        </div>
+
+        <div className="field" style={{ marginTop: 10 }}>
+          <label className="field-label">Catatan Tambahan untuk Baker / Kurir</label>
+          <textarea
+            className="textarea"
+            rows={2}
+            placeholder="Contoh: Titip di pos satpam komplek blok B2 atau tambahkan lilin ekstra jika ada..."
+            value={customerNotes}
+            onChange={(e) => setCustomerNotes(e.target.value)}
+          />
+        </div>
+      </Card>
+
+      {/* LANGKAH 4: RINCIAN 4 KOMPONEN BIAYA & PERSETUJUAN SYARAT */}
+      <Card
+        title="Langkah 4: Rincian 4 Komponen Biaya & Persetujuan Usaha"
+        subtitle="Transparansi biaya sesuai aturan baku sistem bisnis Cakevelys"
+      >
+        <div style={{ background: 'var(--bg-canvas)', borderRadius: 12, padding: 16, border: '1px solid var(--border-soft)' }}>
+          <h4 style={{ fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.5, color: 'var(--cocoa-soft)', marginBottom: 12 }}>
+            Kalkulasi Transparan Pembayaran
+          </h4>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13.5 }}>
+            <div className="row-between">
+              <span>1. Base Cake ({selectedProduct?.name} - {size.name})</span>
+              <strong style={{ color: 'var(--cocoa)' }}>{formatRupiah(basePriceCalculated)}</strong>
+            </div>
+            <div className="row-between">
+              <span>2. Design Complexity Fee ({complexity.label.split('(')[0]})</span>
+              <strong style={{ color: 'var(--cocoa)' }}>{formatRupiah(designFee)}</strong>
+            </div>
+            <div className="row-between">
+              <span>3. Delivery Fee ({deliveryMethod === 'pickup' ? 'Ambil Sendiri' : deliveryMethod === 'sameday' ? 'Same-Day' : 'Kurir Instant'})</span>
+              <strong style={{ color: 'var(--cocoa)' }}>{formatRupiah(deliveryFee)}</strong>
+            </div>
+            <div className="row-between">
+              <span>4. Add-ons & Aksesoris ({selectedAddons.length} item)</span>
+              <strong style={{ color: 'var(--cocoa)' }}>{formatRupiah(addonsFee)}</strong>
+            </div>
+            <div
+              className="row-between"
+              style={{
+                marginTop: 8,
+                paddingTop: 12,
+                borderTop: '2px dashed var(--border-strong)',
+                fontSize: 16,
+              }}
+            >
+              <strong style={{ color: 'var(--cocoa)' }}>TOTAL PEMBAYARAN (NOMINAL PAS)</strong>
+              <strong style={{ fontSize: 20, color: 'var(--primary)' }}>{formatRupiah(totalPrice)}</strong>
+            </div>
+          </div>
+        </div>
+
+        {/* KOTAK KETENTUAN USAHA BAKERY */}
+        <div style={{ marginTop: 16, padding: 14, background: 'var(--bg-blush)', borderRadius: 10, border: '1px solid var(--primary-soft)' }}>
+          <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--primary)', marginBottom: 6 }}>
+            📜 Ketentuan Resmi Pemesanan ({currentTenant.name}):
+          </div>
+          <div style={{ fontSize: 12, color: 'var(--cocoa-soft)', lineHeight: 1.55 }}>
+            {currentTenant.termsText || '100% Homemade & Freshly Baked. Pembayaran penuh di muka (Full Payment). Pesanan TIDAK dapat dibatalkan & TIDAK ada refund setelah pembayaran. Perubahan jadwal (Reschedule) hanya diperkenankan MAKSIMAL H-1 sebelum tanggal kirim.'}
+          </div>
+          <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginTop: 12, cursor: 'pointer', fontSize: 12.5, fontWeight: 700, color: 'var(--cocoa)' }}>
+            <input
+              type="checkbox"
+              style={{ marginTop: 3 }}
+              checked={agreedToTerms}
+              onChange={(e) => setAgreedToTerms(e.target.checked)}
+              required
+            />
+            <span>
+              Saya telah membaca, memahami, dan menyetujui seluruh ketentuan pemesanan di atas (kebijakan <em>No-Cancel</em>, <em>Full Payment</em>, dan <em>Reschedule</em> maksimal H-1).
+            </span>
+          </label>
+        </div>
+
+        {/* Tombol Submit Order */}
+        <div style={{ marginTop: 20, display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
+          <Button
+            type="submit"
+            variant="primary"
+            size="lg"
+            disabled={dailyLoad.isFull || !agreedToTerms}
+            style={{ minWidth: 260, fontSize: 15, fontWeight: 800 }}
+          >
+            Lanjut ke Pembayaran QRIS Dinamis ({formatRupiah(totalPrice)}) →
+          </Button>
+        </div>
+      </Card>
+    </form>
+  );
+}
