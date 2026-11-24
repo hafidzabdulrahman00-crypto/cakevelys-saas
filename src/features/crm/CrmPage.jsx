@@ -1,51 +1,132 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useStore } from '../../context/StoreContext';
-import { Badge, Card, PageHeader } from '../../components/ui';
+import { PageHeader, Badge } from '../../components/ui';
+import CustomerList from './CustomerList';
+import ComplaintModule from './ComplaintModule';
+import CustomerFormModal from './CustomerFormModal';
+import ComplaintFormModal from './ComplaintFormModal';
 
 /**
  * WILAYAH EKSKLUSIF ANGGOTA 3 (Branch: feat/orders-crm)
  * Folder: src/features/crm/
- * Baca PROJECT_RULES.md dan src/context/StoreContext.jsx sebelum mulai mengisi halaman ini!
+ *
+ * Mengelola Database Pelanggan, Riwayat Belanja Otomatis, dan Penanganan Komplain Kesalahan Produksi.
  */
-export default function CrmPage() {
-  const { currentTenant, customers, complaints } = useStore();
+export default function CrmPage({ initialTab = 'customers', preselectedOrder = null }) {
+  const {
+    currentTenant,
+    customers,
+    orders,
+    complaints,
+    addCustomer,
+    createComplaint,
+    resolveComplaint,
+  } = useStore();
+
+  const [activeTab, setActiveTab] = useState(initialTab); // 'customers' | 'complaints'
+  const [isAddCustomerOpen, setIsAddCustomerOpen] = useState(false);
+  const [isComplaintModalOpen, setIsComplaintModalOpen] = useState(Boolean(preselectedOrder));
+
+  const openComplaintsCount = complaints.filter((c) => c.status === 'open').length;
 
   return (
     <div className="stack-md">
       <PageHeader
-        title="CRM — Data Pelanggan & Komplain Kesalahan Produksi"
-        subtitle={`Riwayat belanja pelanggan dan pencatatan komplain terpisah untuk ${currentTenant.name}.`}
+        title="CRM — Data Pelanggan & Komplain Produksi"
+        subtitle={`Database pelanggan, preferensi & alergi, riwayat transaksi, serta penanganan komplain produksi ${currentTenant.name}.`}
         module="CRM • Wilayah Anggota 3"
       />
 
-      <div className="starter-box">
-        <div className="row-between">
-          <h2>Siap Dikerjakan oleh Anggota 3</h2>
-          <Badge tone="info">Branch: feat/orders-crm</Badge>
-        </div>
-        <p style={{ marginTop: 6, fontSize: 14, color: 'var(--cocoa-soft)' }}>
-          Tersedia <strong>{customers.length} pelanggan simulasi</strong> dan <strong>{complaints.length} catatan komplain</strong> di{' '}
-          <code>useStore()</code>.
-        </p>
+      {/* Navigasi Tab CRM */}
+      <div
+        style={{
+          display: 'flex',
+          gap: 10,
+          borderBottom: '2px solid var(--border-soft)',
+          paddingBottom: 4,
+          overflowX: 'auto',
+        }}
+      >
+        <button
+          type="button"
+          onClick={() => setActiveTab('customers')}
+          style={{
+            background: 'none',
+            border: 'none',
+            padding: '10px 16px',
+            fontSize: 14,
+            fontWeight: 700,
+            cursor: 'pointer',
+            fontFamily: 'inherit',
+            color: activeTab === 'customers' ? 'var(--primary)' : 'var(--cocoa-soft)',
+            borderBottom: activeTab === 'customers' ? '3px solid var(--primary)' : '3px solid transparent',
+            marginBottom: -6,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+          }}
+        >
+          <span>👥 Database Pelanggan ({customers.length})</span>
+        </button>
 
-        <ul className="checklist-list">
-          <li>
-            <strong>Daftar & Riwayat Pelanggan:</strong> tampilkan daftar pelanggan dari <code>customers</code>, cari pelanggan, tambah catatan preferensi/alergi lewat <code>addCustomer(payload)</code>, dan tampilkan daftar pesanan milik pelanggan tersebut (tertarik otomatis dari <code>orders</code>).
-          </li>
-          <li>
-            <strong>Pencatatan Komplain Kesalahan Produksi (Terpisah dari Pembatalan!):</strong> buat form <code>createComplaint(payload)</code> yang menempel pada ID pesanan terkait dengan 2 pilihan penyelesaian: <strong>Buat Ulang / Ganti Produk</strong> (<code>remake</code>) atau <strong>Refund ±20% harga produk</strong> (<code>refund_20</code>, hitung otomatis patokan 20% dan otomatis tercatat di laporan keuangan Anggota 4!).
-          </li>
-          <li>
-            <strong>Penutupan Kasus:</strong> tombol tandai selesai lewat <code>resolveComplaint(complaintId)</code>.
-          </li>
-        </ul>
+        <button
+          type="button"
+          onClick={() => setActiveTab('complaints')}
+          style={{
+            background: 'none',
+            border: 'none',
+            padding: '10px 16px',
+            fontSize: 14,
+            fontWeight: 700,
+            cursor: 'pointer',
+            fontFamily: 'inherit',
+            color: activeTab === 'complaints' ? 'var(--primary)' : 'var(--cocoa-soft)',
+            borderBottom: activeTab === 'complaints' ? '3px solid var(--primary)' : '3px solid transparent',
+            marginBottom: -6,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+          }}
+        >
+          <span>⚠️ Komplain Kesalahan Produksi</span>
+          {openComplaintsCount > 0 ? (
+            <Badge tone="danger">{openComplaintsCount} Open</Badge>
+          ) : (
+            <Badge tone="neutral">{complaints.length}</Badge>
+          )}
+        </button>
       </div>
 
-      <Card title="Aksi StoreContext yang Sudah Siap Dipakai">
-        <div className="code-block">
-          customers, orders, complaints, addCustomer(payload), createComplaint(payload), resolveComplaint(complaintId, patch)
-        </div>
-      </Card>
+      {/* Konten Tab Aktif */}
+      {activeTab === 'customers' ? (
+        <CustomerList
+          customers={customers}
+          orders={orders}
+          onOpenAddCustomer={() => setIsAddCustomerOpen(true)}
+        />
+      ) : (
+        <ComplaintModule
+          complaints={complaints}
+          onResolveComplaint={resolveComplaint}
+          onOpenCreateModal={() => setIsComplaintModalOpen(true)}
+        />
+      )}
+
+      {/* Modal Tambah Pelanggan / Catatan Alergi */}
+      <CustomerFormModal
+        isOpen={isAddCustomerOpen}
+        onClose={() => setIsAddCustomerOpen(false)}
+        onAddCustomer={addCustomer}
+      />
+
+      {/* Modal Formulir Komplain Produksi */}
+      <ComplaintFormModal
+        isOpen={isComplaintModalOpen}
+        onClose={() => setIsComplaintModalOpen(false)}
+        orders={orders}
+        onCreateComplaint={createComplaint}
+        initialOrder={preselectedOrder}
+      />
     </div>
   );
 }
