@@ -1,301 +1,235 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
+import { CheckCircle2, ClipboardList, Clock3, Wallet } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
-import { PageHeader, StatCard, AlertBanner, EmptyState } from '../../components/ui';
-import OrderFilterBar from './OrderFilterBar';
-import OrderCard from './OrderCard';
-import DailyLoadCalendar from './DailyLoadCalendar';
-import RescheduleModal from './RescheduleModal';
-import ProofModal from './ProofModal';
+import {
+  AlertBanner,
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  PageHeader,
+  StatCard,
+  formatDateId,
+} from '../../components/ui';
+import { KITCHEN_STEPS } from './constants';
+import { isRescheduleDateAllowed } from './utils';
+import OrderCard from './components/OrderCard';
+import OrderFilters from './components/OrderFilters';
+import ScheduleBoard from './components/ScheduleBoard';
 
-function getTodayStr() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
+const INITIAL_FILTERS = {
+  query: '',
+  paymentStatus: 'all',
+  orderStatus: 'all',
+  deliveryDate: '',
+};
 
-function getTomorrowStr() {
-  const d = new Date();
-  d.setDate(d.getDate() + 1);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
-
-export default function OrdersAdminPage({ onNavigateToCrm }) {
+export default function OrdersAdminPage() {
   const {
     currentTenant,
     orders,
+    customers,
+    getDailyLoad,
+    getOrderEstimatedHours,
     verifyOrderPayment,
     markOrderExpired,
     updateOrderStatus,
     rescheduleOrder,
-    getDailyLoad,
   } = useStore();
 
-  const today = getTodayStr();
-  const tomorrow = getTomorrowStr();
+  const [filters, setFilters] = useState(INITIAL_FILTERS);
+  const [notice, setNotice] = useState(null);
 
-  // Filter & Search states
-  const [searchQuery, setSearchQuery] = useState('');
-  const [paymentFilter, setPaymentFilter] = useState('all');
-  const [orderStatusFilter, setOrderStatusFilter] = useState('all');
-  const [dateFilter, setDateFilter] = useState('all');
-  const [showCalendar, setShowCalendar] = useState(true);
+  const customerById = useMemo(
+    () => new Map(customers.map((customer) => [customer.id, customer])),
+    [customers]
+  );
 
-  // Modal states
-  const [proofModal, setProofModal] = useState({ isOpen: false, type: 'proof', data: null });
-  const [rescheduleOrderTarget, setRescheduleOrderTarget] = useState(null);
-
-  // Hitung jumlah untuk pill status pembayaran
-  const counts = useMemo(() => {
-    return {
-      all: orders.length,
-      waiting_verification: orders.filter((o) => o.paymentStatus === 'waiting_verification').length,
-      pending_payment: orders.filter((o) => o.paymentStatus === 'pending_payment').length,
-      paid: orders.filter((o) => o.paymentStatus === 'paid').length,
-      expired: orders.filter((o) => o.paymentStatus === 'expired').length,
-      in_kitchen: orders.filter((o) => o.orderStatus === 'in_progress' || o.orderStatus === 'ready_to_deliver').length,
-    };
-  }, [orders]);
-
-  // Penyaringan pesanan
   const filteredOrders = useMemo(() => {
+    const keyword = filters.query.trim().toLowerCase();
     return orders.filter((order) => {
-      // 1. Search Query
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matchCode = (order.orderCode || '').toLowerCase().includes(q);
-        const matchCust = (order.customerName || '').toLowerCase().includes(q);
-        const matchIg = (order.customerInstagram || '').toLowerCase().includes(q);
-        const matchItem = (order.items || []).some(
-          (it) => (it.name || '').toLowerCase().includes(q) || (it.flavor || '').toLowerCase().includes(q)
-        );
-        if (!matchCode && !matchCust && !matchIg && !matchItem) return false;
-      }
+      if (filters.paymentStatus !== 'all' && order.paymentStatus !== filters.paymentStatus) return false;
+      if (filters.orderStatus !== 'all' && order.orderStatus !== filters.orderStatus) return false;
+      if (filters.deliveryDate && order.deliveryDate !== filters.deliveryDate) return false;
+      if (!keyword) return true;
 
-      // 2. Payment Status
-      if (paymentFilter !== 'all' && order.paymentStatus !== paymentFilter) {
-        return false;
-      }
-
-      // 3. Order Status (Kitchen)
-      if (orderStatusFilter !== 'all' && order.orderStatus !== orderStatusFilter) {
-        return false;
-      }
-
-      // 4. Date Filter
-      if (dateFilter === 'today' && order.deliveryDate !== today) {
-        return false;
-      }
-      if (dateFilter === 'tomorrow' && order.deliveryDate !== tomorrow) {
-        return false;
-      }
-      if (dateFilter === 'sameday' && !order.isSameDay) {
-        return false;
-      }
-
-      return true;
+      const haystack = [
+        order.orderCode,
+        order.customerName,
+        order.customerInstagram,
+        ...(order.items || []).flatMap((item) => [item.name, item.flavor, item.inscription, item.cakeText]),
+      ]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(keyword);
     });
-  }, [orders, searchQuery, paymentFilter, orderStatusFilter, dateFilter, today, tomorrow]);
+  }, [orders, filters]);
 
-  // Scroll to specific order from calendar
-  const handleScrollToOrder = (orderId) => {
-    const el = document.getElementById(`order-card-${orderId}`);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      el.style.outline = '3px solid var(--primary)';
-      setTimeout(() => {
-        el.style.outline = 'none';
-      }, 2000);
+  const stats = useMemo(
+    () => ({
+      total: orders.length,
+      waiting: orders.filter((order) => order.paymentStatus === 'waiting_verification').length,
+      paid: orders.filter((order) => order.paymentStatus === 'paid').length,
+      active: orders.filter(
+        (order) =>
+          order.paymentStatus === 'paid' &&
+          ['in_progress', 'ready_to_deliver'].includes(order.orderStatus)
+      ).length,
+    }),
+    [orders]
+  );
+
+  const notify = (title, description, tone = 'success') => setNotice({ title, description, tone });
+
+  const handleVerify = (orderId) => {
+    const order = orders.find((item) => item.id === orderId);
+    verifyOrderPayment(orderId);
+    notify(
+      'Pembayaran terverifikasi',
+      `${order?.orderCode || orderId} telah ditandai Lunas. Pesanan kini boleh masuk antrean dapur.`
+    );
+  };
+
+  const handleExpire = (orderId) => {
+    const order = orders.find((item) => item.id === orderId);
+    markOrderExpired(orderId);
+    notify(
+      'Batas waktu pembayaran berakhir',
+      `${order?.orderCode || orderId} ditandai kedaluwarsa. Ini bukan tombol pembatalan/refund.`,
+      'warning'
+    );
+  };
+
+  const handleStatusChange = (orderId, nextStatus) => {
+    const order = orders.find((item) => item.id === orderId);
+    if (!order) return;
+
+    if (order.paymentStatus !== 'paid') {
+      notify('Status tidak diubah', 'Verifikasi pembayaran terlebih dahulu sebelum mengubah status dapur.', 'warning');
+      return;
     }
+
+    const currentIndex = KITCHEN_STEPS.findIndex((step) => step.key === order.orderStatus);
+    const nextIndex = KITCHEN_STEPS.findIndex((step) => step.key === nextStatus);
+    if (nextIndex !== currentIndex + 1) {
+      notify('Urutan status tidak valid', 'Status harus berjalan berurutan: Belum Diproses → Sedang Diproses → Siap Kirim → Selesai.', 'warning');
+      return;
+    }
+
+    updateOrderStatus(orderId, nextStatus);
+    notify('Status dapur diperbarui', `${order.orderCode} sekarang berstatus ${KITCHEN_STEPS[nextIndex].label}.`);
+  };
+
+  const handleReschedule = (orderId, newDate, reason) => {
+    const order = orders.find((item) => item.id === orderId);
+    if (!order) return;
+
+    if (!isRescheduleDateAllowed(newDate)) {
+      notify('Tanggal tidak diizinkan', 'Reschedule hanya dapat dilakukan minimal H-1 (besok atau setelahnya).', 'warning');
+      return;
+    }
+
+    if (getDailyLoad(newDate).isFull) {
+      notify('Kuota penuh', `Tanggal ${formatDateId(newDate)} sudah penuh. Pilih tanggal lain.`, 'warning');
+      return;
+    }
+
+    rescheduleOrder(orderId, newDate, reason);
+    notify(
+      'Jadwal berhasil diubah',
+      `${order.orderCode} dipindahkan ke ${formatDateId(newDate)}. Riwayat perubahan tersimpan otomatis.`
+    );
   };
 
   return (
     <div className="stack-md">
       <PageHeader
-        title="Manajemen Pesanan Masuk & Tracking Dapur"
-        subtitle={`Verifikasi pembayaran QRIS, pantau antrean produksi kue, dan kelola jadwal kirim ${currentTenant.name}.`}
-        module="ERP Order • Wilayah Anggota 3"
-        actions={
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => setShowCalendar(!showCalendar)}
-          >
-            {showCalendar ? 'Tutup Jadwal Kalender ▲' : 'Buka Jadwal & Kuota Dapur ▼'}
-          </button>
-        }
+        title="Manajemen Pesanan, Verifikasi & Tracking"
+        subtitle={`Antrean pesanan otomatis dari portal pelanggan ${currentTenant.name}.`}
+        module="ERP Order • Anggota 3"
+        actions={<Badge tone="primary">Full Payment • Tanpa DP</Badge>}
       />
 
-      {/* Alert Banner jika ada pesanan menunggu verifikasi */}
-      {counts.waiting_verification > 0 && (
+      {notice && (
         <AlertBanner
-          tone="info"
-          title={`Ada ${counts.waiting_verification} Pesanan Menunggu Verifikasi Pembayaran QRIS`}
-          description="Pelanggan telah mengunggah bukti transfer. Silakan periksa nominal dan klik tombol 'Verifikasi 1-Klik: Lunas' agar pesanan dapat segera diproses di dapur."
+          tone={notice.tone}
+          title={notice.title}
+          description={notice.description}
           action={
-            <button
-              type="button"
-              className="btn btn-sm btn-primary"
-              onClick={() => {
-                setPaymentFilter('waiting_verification');
-                setOrderStatusFilter('all');
-              }}
-            >
-              Tampilkan Pesanan
-            </button>
+            <Button size="sm" variant="ghost" onClick={() => setNotice(null)}>
+              Tutup
+            </Button>
           }
         />
       )}
 
-      {/* Ringkasan Statistik Kartu */}
+      <AlertBanner
+        tone="warning"
+        title="Kebijakan Pembatalan Pelanggan"
+        description="Pesanan lunas tidak dapat dibatalkan dan tidak ada refund. Satu-satunya perubahan yang tersedia adalah Reschedule maksimal H-1. Komplain kesalahan produksi dicatat terpisah di modul CRM."
+      />
+
       <div className="grid-4">
-        <StatCard
-          label="Total Pesanan"
-          value={counts.all}
-          hint="Semua pesanan masuk"
-          icon="📦"
-        />
+        <StatCard label="Total Pesanan" value={stats.total} hint="Semua status pembayaran" icon={<ClipboardList size={17} />} />
         <StatCard
           label="Menunggu Verifikasi"
-          value={counts.waiting_verification}
-          hint="Perlu cek bukti transfer"
-          icon="⚡"
+          value={stats.waiting}
+          hint="Bukti QRIS perlu dicek"
+          icon={<Clock3 size={17} />}
         />
+        <StatCard label="Pembayaran Lunas" value={stats.paid} hint="Siap masuk produksi" icon={<Wallet size={17} />} />
         <StatCard
-          label="Sedang Diproduksi"
-          value={counts.in_kitchen}
-          hint="Di dapur / baking / packing"
-          icon="🎂"
-        />
-        <StatCard
-          label="Pesanan Lunas"
-          value={counts.paid}
-          hint="Pembayaran terverifikasi"
-          icon="✓"
+          label="Dalam Pengerjaan"
+          value={stats.active}
+          hint="Dikerjakan / siap kirim"
+          icon={<CheckCircle2 size={17} />}
         />
       </div>
 
-      {/* Kalender Kapasitas Harian */}
-      {showCalendar && (
-        <DailyLoadCalendar
-          orders={orders}
-          getDailyLoad={getDailyLoad}
-          currentTenant={currentTenant}
-          onSelectOrder={handleScrollToOrder}
-        />
-      )}
-
-      {/* Filter Bar */}
-      <OrderFilterBar
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        paymentFilter={paymentFilter}
-        onPaymentFilterChange={setPaymentFilter}
-        orderStatusFilter={orderStatusFilter}
-        onOrderStatusFilterChange={setOrderStatusFilter}
-        dateFilter={dateFilter}
-        onDateFilterChange={setDateFilter}
-        counts={counts}
+      <ScheduleBoard
+        orders={orders}
+        getDailyLoad={getDailyLoad}
+        selectedDate={filters.deliveryDate}
+        onSelectDate={(deliveryDate) => setFilters((prev) => ({ ...prev, deliveryDate }))}
       />
 
-      {/* Daftar Kartu Pesanan */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--cocoa)' }}>
-            Menampilkan {filteredOrders.length} dari {orders.length} Pesanan
-          </div>
-          {(paymentFilter !== 'all' || orderStatusFilter !== 'all' || dateFilter !== 'all' || searchQuery) && (
-            <button
-              type="button"
-              className="btn btn-sm btn-ghost"
-              onClick={() => {
-                setSearchQuery('');
-                setPaymentFilter('all');
-                setOrderStatusFilter('all');
-                setDateFilter('all');
-              }}
-            >
-              Reset Semua Filter
-            </button>
-          )}
-        </div>
+      <OrderFilters
+        filters={filters}
+        onChange={setFilters}
+        onClear={() => setFilters(INITIAL_FILTERS)}
+        resultCount={filteredOrders.length}
+        totalCount={orders.length}
+      />
 
-        {filteredOrders.length === 0 ? (
+      {filteredOrders.length === 0 ? (
+        <Card title="Hasil Filter">
           <EmptyState
-            title="Tidak Ada Pesanan yang Sesuai"
-            description="Coba ubah kata kunci pencarian atau sesuaikan pilihan filter status pembayaran/pengerjaan dapur."
+            title="Tidak ada pesanan yang cocok"
+            description="Coba ubah kata kunci atau kombinasi filter status pembayaran/pengerjaan."
             action={
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => {
-                  setSearchQuery('');
-                  setPaymentFilter('all');
-                  setOrderStatusFilter('all');
-                  setDateFilter('all');
-                }}
-              >
-                Tampilkan Semua Pesanan
-              </button>
+              <Button variant="secondary" size="sm" onClick={() => setFilters(INITIAL_FILTERS)}>
+                Reset Filter
+              </Button>
             }
           />
-        ) : (
-          filteredOrders.map((order) => (
+        </Card>
+      ) : (
+        <div className="grid-2">
+          {filteredOrders.map((order) => (
             <OrderCard
               key={order.id}
               order={order}
-              onVerifyPayment={verifyOrderPayment}
-              onMarkExpired={markOrderExpired}
-              onUpdateStatus={updateOrderStatus}
-              onOpenReschedule={(ord) => setRescheduleOrderTarget(ord)}
-              onViewProof={(ord) =>
-                setProofModal({
-                  isOpen: true,
-                  type: 'proof',
-                  data: ord,
-                })
-              }
-              onViewReference={(ord) =>
-                setProofModal({
-                  isOpen: true,
-                  type: 'reference',
-                  data: ord,
-                })
-              }
-              onOpenComplaintForm={() => {
-                if (onNavigateToCrm) {
-                  onNavigateToCrm(order);
-                } else {
-                  alert(
-                    `Untuk komplain pesanan ${order.orderCode}, silakan buka modul menu CRM (Komplain Kesalahan Produksi).`
-                  );
-                }
-              }}
+              customer={customerById.get(order.customerId)}
+              getDailyLoad={getDailyLoad}
+              getOrderEstimatedHours={getOrderEstimatedHours}
+              onVerify={handleVerify}
+              onExpire={handleExpire}
+              onStatusChange={handleStatusChange}
+              onReschedule={handleReschedule}
             />
-          ))
-        )}
-      </div>
-
-      {/* Modal Penjadwalan Ulang (Reschedule) */}
-      <RescheduleModal
-        isOpen={Boolean(rescheduleOrderTarget)}
-        onClose={() => setRescheduleOrderTarget(null)}
-        order={rescheduleOrderTarget}
-        onReschedule={rescheduleOrder}
-        getDailyLoad={getDailyLoad}
-      />
-
-      {/* Modal Preview Bukti Bayar / Foto Referensi */}
-      <ProofModal
-        isOpen={proofModal.isOpen}
-        onClose={() => setProofModal({ isOpen: false, type: 'proof', data: null })}
-        type={proofModal.type}
-        data={proofModal.data}
-      />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
