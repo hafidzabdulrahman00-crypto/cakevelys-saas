@@ -1,196 +1,224 @@
 import React, { useState } from 'react';
+import {
+  CakeSlice,
+  CreditCard,
+  Search,
+  Store,
+  MapPin,
+  Clock3,
+  Instagram,
+  CheckCircle2,
+} from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
-import { Badge, PageHeader } from '../../components/ui';
+import { Badge } from '../../components/ui';
 import OrderCatalogForm from './OrderCatalogForm';
 import QrisPaymentView from './QrisPaymentView';
 import OrderTrackingView from './OrderTrackingView';
 
 /**
  * WILAYAH EKSKLUSIF ANGGOTA 2 (Branch: feat/storefront)
- * Folder: src/features/storefront/StorefrontPage.jsx
- *
- * Portal Pemesanan Mandiri, Pembayaran QRIS Dinamis Opsi 2, dan Lacak Pesanan Pelanggan.
+ * Portal pelanggan: pemesanan mandiri, QRIS Dinamis, dan pelacakan pesanan.
+ * UI mengikuti theme.css dan komponen bersama; jangan menambah framework CSS.
  */
+const STEPS = [
+  { id: 'order', label: 'Pesan kue', description: 'Pilih produk dan isi detail', icon: CakeSlice },
+  { id: 'payment', label: 'Pembayaran', description: 'Bayar dengan QRIS', icon: CreditCard },
+  { id: 'tracking', label: 'Lacak pesanan', description: 'Pantau proses pesanan', icon: Search },
+];
+
 export default function StorefrontPage() {
   const { currentTenant, orders } = useStore();
-
-  const [activeTab, setActiveTab] = useState('order'); // 'order', 'payment', 'tracking'
+  const [activeTab, setActiveTab] = useState('order');
   const [activeOrder, setActiveOrder] = useState(null);
   const [activeOrderCode, setActiveOrderCode] = useState('');
 
-  // Saat pelanggan selesai membuat pesanan di OrderCatalogForm
+  const tenantOrderCount = orders.filter((order) => order.businessId === currentTenant.id).length;
+  const activeStepIndex = STEPS.findIndex((step) => step.id === activeTab);
+
   const handleOrderCreated = (newOrder) => {
     setActiveOrder(newOrder);
     setActiveOrderCode(newOrder.orderCode);
     setActiveTab('payment');
   };
 
-  // Navigasi ke Lacak Pesanan dari Pembayaran
   const handleNavigateToTrack = (code) => {
-    if (code) {
-      setActiveOrderCode(code);
-    }
+    if (code) setActiveOrderCode(code);
     setActiveTab('tracking');
   };
 
-  // Navigasi ke Pembayaran dari Lacak Pesanan
   const handlePayOrder = (order) => {
     setActiveOrder(order);
     setActiveOrderCode(order.orderCode);
     setActiveTab('payment');
   };
 
-  // Hitung jumlah pesanan tenant ini
-  const tenantOrderCount = orders.filter((o) => o.businessId === currentTenant.id).length;
-
   return (
-    <div className="stack-md">
-      <PageHeader
-        title={`Portal Pelanggan — ${currentTenant.name}`}
-        subtitle={`Pesan kue custom secara mandiri, bayar nominal pas via QRIS Dinamis, dan lacak status pesanan langsung tanpa bolak-balik chat.`}
-        module="Portal Pelanggan • Wilayah Anggota 2 (Hafidz Abdul Rahman)"
-      />
-
-      {/* Banner Identitas Toko / Tenant Active */}
-      <div
+    <main className="stack-md" aria-label="Portal pelanggan Cakevelys">
+      <section
         style={{
-          padding: '16px 20px',
-          borderRadius: 14,
-          backgroundColor: 'var(--bg-surface)',
-          border: '1px solid var(--border-soft)',
-          boxShadow: 'var(--shadow-sm)',
+          position: 'relative',
+          overflow: 'hidden',
+          padding: 'clamp(20px, 4vw, 32px)',
+          borderRadius: 18,
+          color: '#fff',
+          background: 'linear-gradient(115deg, var(--cocoa) 0%, #654638 100%)',
+          boxShadow: 'var(--shadow-md)',
+        }}
+      >
+        <div
+          style={{
+            position: 'absolute',
+            width: 220,
+            height: 220,
+            right: -70,
+            top: -95,
+            borderRadius: '50%',
+            background: 'rgba(255,255,255,0.06)',
+            pointerEvents: 'none',
+          }}
+        />
+        <div style={{ position: 'relative', zIndex: 1, maxWidth: 720 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+            <span
+              style={{
+                display: 'grid',
+                placeItems: 'center',
+                width: 38,
+                height: 38,
+                borderRadius: 12,
+                color: '#fff',
+                background: 'var(--primary)',
+              }}
+            >
+              <CakeSlice size={21} />
+            </span>
+            <span style={{ color: '#f4dfe2', fontSize: 13, fontWeight: 700, letterSpacing: '.04em' }}>
+              {currentTenant.name}
+            </span>
+            <Badge tone="success">Pemesanan online</Badge>
+          </div>
+          <h1 style={{ color: '#fff', fontSize: 'clamp(24px, 4vw, 34px)', lineHeight: 1.2, marginBottom: 10 }}>
+            Kue spesial, dibuat sesuai ceritamu.
+          </h1>
+          <p style={{ color: '#eadbd2', fontSize: 14, maxWidth: 580, lineHeight: 1.7 }}>
+            Pilih kue, ceritakan desain yang kamu inginkan, lalu pesan langsung dari sini.
+            Pembayaran dan perkembangan pesanan bisa kamu pantau dalam satu tempat.
+          </p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, marginTop: 20, color: '#f3e6df', fontSize: 12 }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <Clock3 size={14} /> {currentTenant.operationalHours || '08.00–20.00 WIB'}
+            </span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <MapPin size={14} /> {currentTenant.address || 'Informasi lokasi toko'}
+            </span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <Instagram size={14} /> @{currentTenant.instagram || 'cakevelys'}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section
+        className="card"
+        style={{ padding: '16px 18px' }}
+        aria-label="Tahapan pemesanan"
+      >
+        <div className="row-between" style={{ marginBottom: 14 }}>
+          <div>
+            <div style={{ fontWeight: 800, color: 'var(--cocoa)', fontSize: 15 }}>Alur pemesanan</div>
+            <div style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 3 }}>
+              Ikuti tiga langkah sederhana sampai pesanan selesai.
+            </div>
+          </div>
+          <Badge tone="primary">Langkah {activeStepIndex + 1} dari 3</Badge>
+        </div>
+
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+            gap: 8,
+          }}
+        >
+          {STEPS.map((step, index) => {
+            const Icon = step.icon;
+            const isActive = activeTab === step.id;
+            const isComplete = index < activeStepIndex;
+            return (
+              <button
+                key={step.id}
+                type="button"
+                onClick={() => setActiveTab(step.id)}
+                aria-current={isActive ? 'step' : undefined}
+                style={{
+                  minWidth: 0,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 10,
+                  textAlign: 'left',
+                  padding: '12px 10px',
+                  borderRadius: 12,
+                  border: isActive ? '1px solid var(--primary)' : '1px solid var(--border-soft)',
+                  background: isActive ? 'var(--primary-soft)' : 'var(--bg-surface)',
+                  color: 'var(--text-main)',
+                  cursor: 'pointer',
+                  fontFamily: 'inherit',
+                }}
+              >
+                <span
+                  style={{
+                    width: 34,
+                    height: 34,
+                    flexShrink: 0,
+                    borderRadius: 10,
+                    display: 'grid',
+                    placeItems: 'center',
+                    color: isActive ? '#fff' : isComplete ? 'var(--success-text)' : 'var(--cocoa-soft)',
+                    background: isActive ? 'var(--primary)' : isComplete ? 'var(--success-bg)' : 'var(--bg-subtle)',
+                  }}
+                >
+                  {isComplete ? <CheckCircle2 size={17} /> : <Icon size={17} />}
+                </span>
+                <span style={{ minWidth: 0 }}>
+                  <span style={{ display: 'block', fontSize: 13, fontWeight: 800, color: isActive ? 'var(--primary-hover)' : 'var(--cocoa)' }}>
+                    {step.label}
+                  </span>
+                  <span style={{ display: 'block', fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
+                    {step.description}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {activeTab === 'order' && <OrderCatalogForm onOrderCreated={handleOrderCreated} />}
+
+      {activeTab === 'payment' && (
+        <QrisPaymentView order={activeOrder} onTrackOrder={handleNavigateToTrack} />
+      )}
+
+      {activeTab === 'tracking' && (
+        <OrderTrackingView initialOrderCode={activeOrderCode} onPayOrder={handlePayOrder} />
+      )}
+
+      <footer
+        style={{
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
           flexWrap: 'wrap',
-          gap: 12,
-        }}
-      >
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 20 }}>🎂</span>
-            <h2 style={{ fontSize: 18, margin: 0, color: 'var(--cocoa)' }}>{currentTenant.name}</h2>
-            <Badge tone="primary">{currentTenant.slug === 'cakevelys' ? 'Toko Utama' : 'Tenant Mitra'}</Badge>
-          </div>
-          <div style={{ fontSize: 13, color: 'var(--cocoa-soft)', marginTop: 4 }}>
-            📍 {currentTenant.address || 'Jakarta Selatan'} • 🕒 Buka {currentTenant.operationalHours || '08:00 - 20:00 WIB'} • 📸 @{currentTenant.instagram || 'cakevelys'}
-          </div>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ textAlign: 'right', fontSize: 12, color: 'var(--text-muted)' }}>
-            <div>Total Pesanan Toko: <strong>{tenantOrderCount}</strong></div>
-            <div>Katalog Tersedia: <strong>{currentTenant.catalog.length} Produk</strong></div>
-          </div>
-        </div>
-      </div>
-
-      {/* Navigasi Tab Storefront */}
-      <div
-        style={{
-          display: 'flex',
           gap: 8,
-          borderBottom: '2px solid var(--border-soft)',
-          paddingBottom: 4,
-          overflowX: 'auto',
+          padding: '12px 2px',
+          borderTop: '1px solid var(--border-soft)',
+          color: 'var(--text-muted)',
+          fontSize: 11,
         }}
       >
-        <button
-          type="button"
-          onClick={() => setActiveTab('order')}
-          style={{
-            padding: '10px 18px',
-            borderRadius: '8px 8px 0 0',
-            border: 'none',
-            background: activeTab === 'order' ? 'var(--primary)' : 'transparent',
-            color: activeTab === 'order' ? '#ffffff' : 'var(--cocoa)',
-            fontWeight: 700,
-            fontSize: 14,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            transition: 'all 0.2s',
-          }}
-        >
-          <span>🎂</span>
-          <span>1. Pesan Kue Custom</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('payment')}
-          style={{
-            padding: '10px 18px',
-            borderRadius: '8px 8px 0 0',
-            border: 'none',
-            background: activeTab === 'payment' ? 'var(--primary)' : 'transparent',
-            color: activeTab === 'payment' ? '#ffffff' : 'var(--cocoa)',
-            fontWeight: 700,
-            fontSize: 14,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            transition: 'all 0.2s',
-          }}
-        >
-          <span>💳</span>
-          <span>2. Pembayaran QRIS Dinamis</span>
-          {activeOrder && activeOrder.paymentStatus === 'pending_payment' && (
-            <span
-              style={{
-                width: 8,
-                height: 8,
-                borderRadius: '50%',
-                backgroundColor: '#f59e0b',
-                display: 'inline-block',
-              }}
-            />
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('tracking')}
-          style={{
-            padding: '10px 18px',
-            borderRadius: '8px 8px 0 0',
-            border: 'none',
-            background: activeTab === 'tracking' ? 'var(--primary)' : 'transparent',
-            color: activeTab === 'tracking' ? '#ffffff' : 'var(--cocoa)',
-            fontWeight: 700,
-            fontSize: 14,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            transition: 'all 0.2s',
-          }}
-        >
-          <span>🔍</span>
-          <span>3. Lacak Pesanan (Tracking)</span>
-        </button>
-      </div>
-
-      {/* Konten Tab Terpilih */}
-      {activeTab === 'order' && (
-        <OrderCatalogForm onOrderCreated={handleOrderCreated} />
-      )}
-
-      {activeTab === 'payment' && (
-        <QrisPaymentView
-          order={activeOrder}
-          onTrackOrder={handleNavigateToTrack}
-        />
-      )}
-
-      {activeTab === 'tracking' && (
-        <OrderTrackingView
-          initialOrderCode={activeOrderCode}
-          onPayOrder={handlePayOrder}
-        />
-      )}
-    </div>
+        <span><Store size={13} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 5 }} />{currentTenant.name} · Portal pemesanan pelanggan</span>
+        <span>{tenantOrderCount} pesanan tercatat di simulasi toko</span>
+      </footer>
+    </main>
   );
 }
