@@ -1,54 +1,38 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useStore } from '../../context/StoreContext';
-import { Badge, Card, PageHeader, formatRupiah } from '../../components/ui';
+import { AlertBanner, Badge, PageHeader } from '../../components/ui';
+import CashflowTable from './components/CashflowTable';
+import PriceBreakdownTable from './components/PriceBreakdownTable';
+import SummaryCards from './components/SummaryCards';
+import { buildCashflowRows } from './utils';
 
-/**
- * WILAYAH EKSKLUSIF ANGGOTA 4 (Branch: feat/scm-finance)
- * Folder: src/features/finance/
- * Baca PROJECT_RULES.md dan src/context/StoreContext.jsx sebelum mulai mengisi halaman ini!
- */
 export default function FinancePage() {
-  const { currentTenant, getMonthlyFinanceSummary } = useStore();
-  const summary = getMonthlyFinanceSummary();
+  const { currentTenant, orders, purchases, complaints, getMonthlyFinanceSummary } = useStore();
+  const summary = useMemo(() => getMonthlyFinanceSummary(), [getMonthlyFinanceSummary, orders, purchases, complaints]);
+
+  const cashflowRows = useMemo(
+    () => buildCashflowRows({ orders, purchases, complaints }),
+    [orders, purchases, complaints]
+  );
 
   return (
     <div className="stack-md">
       <PageHeader
         title="Ringkasan Penjualan & Keuangan Otomatis"
-        subtitle={`Menggantikan perhitungan manual Google Sheets untuk ${currentTenant.name} — tertarik langsung dari Order, SCM, dan Komplain.`}
-        module="ERP Keuangan • Wilayah Anggota 4"
+        subtitle={`Menggantikan perhitungan manual Google Sheets untuk ${currentTenant.name}.`}
+        module="ERP Keuangan • Anggota 4"
+        actions={<Badge tone="primary">ERP • SCM • CRM</Badge>}
       />
 
-      <div className="starter-box">
-        <div className="row-between">
-          <h2>Siap Dikerjakan oleh Anggota 4</h2>
-          <Badge tone="info">Branch: feat/scm-finance</Badge>
-        </div>
-        <p style={{ marginTop: 6, fontSize: 14, color: 'var(--cocoa-soft)' }}>
-          Ringkasan otomatis dari <code>getMonthlyFinanceSummary()</code> sudah menghitung Penjualan Selesai{' '}
-          <strong>{formatRupiah(summary.totalSalesCompleted)}</strong> (rata-rata{' '}
-          <strong>{formatRupiah(summary.averageOrderValue)}</strong>/order) dan Belanja Bahan{' '}
-          <strong>{formatRupiah(summary.totalMaterialExpense)}</strong>.
-        </p>
+      <AlertBanner
+        tone="info"
+        title="Sumber data otomatis"
+        description="Penjualan diambil dari pesanan lunas Order Admin, belanja bahan dari nota SCM berstatus Diterima, kompensasi dari komplain CRM refund_20, dan overhead dari pengaturan toko. Tidak ada input manual Google Sheets."
+      />
 
-        <ul className="checklist-list">
-          <li>
-            <strong>Kartu Ringkasan Bulanan:</strong> tampilkan Total Penjualan Selesai, Rata-rata Penjualan per Order (seperti Google Sheets Cakevelys), Total Belanja Bahan (dari SCM), Total Kompensasi Komplain ±20% (dari CRM), Estimasi Biaya Operasional (listrik/air), dan Estimasi Arus Kas Bersih.
-          </li>
-          <li>
-            <strong>Rincian 4 Komponen Harga per Pesanan:</strong> tabel rincian <em>Base Cake</em>, <em>Design Fee</em>, <em>Delivery Fee</em>, dan <em>Add-ons</em> dari pesanan yang sudah lunas/selesai.
-          </li>
-          <li>
-            <strong>Riwayat Pengeluaran Bahan & Kompensasi:</strong> daftar nota pembelian <code>received</code> (dari <code>purchases</code>) dan daftar kompensasi <code>refund_20</code> (dari <code>complaints</code>) sehingga integrasi ERP–SCM–CRM terlihat jelas.
-          </li>
-        </ul>
-      </div>
-
-      <Card title="Aksi & Data StoreContext yang Sudah Siap Dipakai">
-        <div className="code-block">
-          getMonthlyFinanceSummary(), orders, purchases, complaints, currentTenant.monthlyOverheadEstimate
-        </div>
-      </Card>
+      <SummaryCards summary={summary} />
+      <PriceBreakdownTable orders={orders} />
+      <CashflowTable rows={cashflowRows} />
     </div>
   );
 }
