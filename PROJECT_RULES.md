@@ -18,8 +18,8 @@ Kita sedang membangun **Cakevelys SaaS**, aplikasi web **multi-bisnis (*multi-te
 
 | Peran | Nama Branch Git | Folder Eksklusif (Hanya Dia yang Edit) |
 | :--- | :--- | :--- |
-| **Anggota 1** *(Lead Fondasi & Integrator)* | `feat/foundation-dashboard` | `src/App.jsx`, `src/components/`, `src/context/`, `src/data/`, `src/styles/`, `src/utils/`, `src/features/dashboard/`, `src/features/settings/` |
-| **Anggota 2** *(Portal Pelanggan)* | `feat/storefront` | `src/features/storefront/` |
+| **Anggota 1** *(Lead Fondasi & Integrator)* | `feat/foundation-dashboard` | `wrangler.jsonc`, `worker/`, `migrations/`, `src/App.jsx`, `src/components/`, `src/context/`, `src/data/`, `src/styles/`, `src/utils/`, `src/features/dashboard/`, `src/features/settings/` |
+| **Anggota 2** *(Portal Pelanggan — Selesai di `main`)* | `feat/storefront` | `src/features/storefront/` |
 | **Anggota 3** *(Order Admin & CRM)* | `feat/orders-crm` | `src/features/orders-admin/`, `src/features/crm/` |
 | **Anggota 4** *(SCM & Keuangan)* | `feat/scm-finance` | `src/features/scm/`, `src/features/finance/` |
 
@@ -39,7 +39,7 @@ Kita sedang membangun **Cakevelys SaaS**, aplikasi web **multi-bisnis (*multi-te
 5. **Kapasitas Slot & Stok Bahan Baku:**
    - **Kuota Slot Harian** (default **5–6 pesanan/hari** + estimasi jam kerja: *Cake* 3,5–6 jam, *Cookies* 1–2 jam, *Mentai Cake* 1–2 jam) **otomatis terbaca** saat memilih tanggal pesan dan di kalender/dashboard.
    - **Stok Bahan Baku (SCM):** **JANGAN** membuat pengurangan stok bahan mentah otomatis berdasarkan resep kue (resep & takaran belum tervalidasi). Stok bertambah otomatis saat pembelian berstatus `Diterima` dan dapat diperbarui manual dengan penanda **"Stok Menipis"** (default `<= 1`).
-6. **Multi-Tenant SaaS:** Semua data yang dibuat wajib menggunakan helper di `StoreContext.jsx` agar otomatis membawa `businessId` milik toko aktif (`currentTenant.id`).
+6. **Multi-Tenant SaaS (All-in-One Cloudflare Workers + D1):** Semua data yang dibuat wajib melalui helper di `StoreContext.jsx` (yang otomatis menyinkronkan ke API `/api/*` di `worker/index.js` → **Cloudflare D1** dengan isolasi `WHERE business_id = ?`). Anggota 2, 3, dan 4 **TIDAK perlu** mengedit `worker/index.js` atau `wrangler.jsonc`, dan **TIDAK perlu login Cloudflare** saat bekerja lokal (`npm.cmd run dev` otomatis memakai emulator D1 lokal).
 
 ---
 

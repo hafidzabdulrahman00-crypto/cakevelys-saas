@@ -10,8 +10,8 @@ Isi kolom **Nama Anggota** sesuai kesepakatan kelompok (Bayu Dwi Afriyan, Hafidz
 
 | Peran | Nama Anggota | Branch Git | Wilayah Folder Eksklusif | Fitur yang Dibangun |
 | :--- | :--- | :--- | :--- | :--- |
-| **Anggota 1** *(Lead Fondasi & Integrator)* | *(isi nama)* | `feat/foundation-dashboard` | Fondasi (`App.jsx`, `components/`, `context/`, `styles/`, `utils/`), `src/features/dashboard/`, `src/features/settings/` | Pondasi React + Vite, tema 1 konsep, `StoreContext`, utilitas **QRIS Dinamis Opsi 2**, **Dashboard & Pengingat Otomatis**, **Pengaturan Toko SaaS**, serta *review & merge* PR di GitHub. |
-| **Anggota 2** *(Sisi Pelanggan)* | *(isi nama)* | `feat/storefront` | `src/features/storefront/` | **Portal Pemesanan Mandiri** (katalog, form custom, slot harian terbaca otomatis, 4 komponen harga, *notes/disclaimer*), **Halaman Pembayaran QRIS Dinamis Opsi 2 + upload bukti bayar**, dan **Halaman Lacak Pesanan (*Order Tracking*)**. |
+| **Anggota 1** *(Lead Fondasi & Integrator)* | Bayu Dwi Afriyan | `feat/foundation-dashboard` | Fondasi (`wrangler.jsonc`, `worker/`, `migrations/`, `App.jsx`, `components/`, `context/`, `styles/`, `utils/`), `src/features/dashboard/`, `src/features/settings/` | Pondasi React + Vite, tema 1 konsep, integrasi **Cloudflare Workers + D1**, `StoreContext`, utilitas **QRIS Dinamis Opsi 2**, **Dashboard & Pengingat Otomatis**, **Pengaturan Toko SaaS**, serta *review & merge* PR di GitHub. |
+| **Anggota 2** *(Sisi Pelanggan — Selesai ✅)* | Hafidz Abdul Rahman | `feat/storefront` | `src/features/storefront/` | **Portal Pemesanan Mandiri** (katalog, form custom, slot harian terbaca otomatis, 4 komponen harga, *notes/disclaimer*), **Halaman Pembayaran QRIS Dinamis Opsi 2 + upload bukti bayar**, dan **Halaman Lacak Pesanan (*Order Tracking*)**. |
 | **Anggota 3** *(Order Admin & CRM)* | *(isi nama)* | `feat/orders-crm` | `src/features/orders-admin/`, `src/features/crm/` | **Kelola Pesanan Masuk** (verifikasi bayar 1 klik `Lunas`, update status tracking sampai `Selesai`, jadwal harian & *Same-Day*, **Reschedule maks. H-1** tanpa *cancel+refund*), serta **CRM Pelanggan** (riwayat otomatis & catatan komplain salah produksi: buat ulang / refund ±20%). |
 | **Anggota 4** *(SCM & Keuangan)* | *(isi nama)* | `feat/scm-finance` | `src/features/scm/`, `src/features/finance/` | **Master Pemasok** (utama/cadangan, offline/online 3–4 hari), **Pembelian & Nota** (`Dipesan` → `Diterima` → stok naik + masuk pengeluaran), **Daftar Stok Terbaca** (tanda menipis `<= 1`, update manual tanpa potong resep otomatis), dan **Laporan Penjualan & Keuangan Bulanan Otomatis**. |
 
@@ -20,18 +20,20 @@ Isi kolom **Nama Anggota** sesuai kesepakatan kelompok (Bayu Dwi Afriyan, Hafidz
 ## 2. Alur Kerja GitHub Anti-Bentrok (Langkah Demi Langkah)
 
 1. **Fase A (Anggota 1 dulu):** Anggota 1 menyelesaikan Tahap 1 (fondasi + `PROJECT_RULES.md` + `StoreContext` + Dashboard & Pengaturan Toko) lalu mengunggahnya ke branch `main`.
-2. **Fase B (Anggota 2, 3, 4 kerja bersamaan):**
-   - Tarik kode terbaru dari `main`:
+2. **Fase B (Anggota 3 & 4 kerja bersamaan — sangat mudah, tidak perlu login Cloudflare!):**
+   - Tarik kode terbaru dari `main` lalu pasang paket baru (`@cloudflare/vite-plugin`):
      ```powershell
      git checkout main
      git pull origin main
+     npm.cmd install
+     npm.cmd run dev
      ```
    - Buat branch masing-masing (cukup 1 kali):
      ```powershell
-     git checkout -b feat/storefront
+     git checkout -b feat/orders-crm
      ```
-     *(Ganti `feat/storefront` sesuai nama branch peran masing-masing).*
-   - Kerjakan **hanya** file di dalam folder wilayah masing-masing.
+     *(Atau `git checkout -b feat/scm-finance` untuk Anggota 4).*
+   - Kerjakan **hanya** file di dalam folder wilayah masing-masing. Data yang kamu simpan saat tes lokal otomatis memakai emulator **Cloudflare D1** di laptopmu!
 3. **Fase C (Gabung lewat Pull Request):**
    - Simpan dan unggah perubahan ke branch sendiri:
      ```powershell

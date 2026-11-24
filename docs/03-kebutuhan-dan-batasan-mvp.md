@@ -42,6 +42,8 @@ Dokumen ini mendefinisikan ruang lingkup **MVP (*Minimum Viable Product*)** yang
 
 ## 3. Kebutuhan Non-Fungsional & Keamanan SaaS
 
-1. **Isolasi Data Multi-Bisnis (*Multi-Tenant*):** setiap data membawa `businessId` (`business_id` di Supabase) dan kelak diamankan dengan ***Row Level Security* (RLS)** agar Toko A tidak bisa melihat data Toko B.
+1. **Isolasi Data Multi-Bisnis (*Multi-Tenant* di Cloudflare Workers + D1):**
+   - Setiap data bisnis membawa kolom `business_id` di database **Cloudflare D1** (`cakevelys-saas-db`).
+   - Browser tidak pernah mengakses database D1 secara langsung — seluruh baca/tulis melewati server API di **Cloudflare Worker (`worker/index.js`)** yang menyaring seluruh query SQL dengan *parameterized binding* `WHERE business_id = ?` (dan saat mode produksi/login resmi aktif, `business_id` diambil dari sesi login terverifikasi di server).
 2. **Keamanan Kunci & Privasi:** tidak ada *API key* rahasia, *password*, atau `service_role key` di browser/GitHub; seluruh data uji dan demo wajib fiktif.
 3. **Ramah HP & Laptop:** tampilan responsif untuk pelanggan yang memesan lewat HP, Owner di dapur lewat HP, dan Admin lewat laptop.

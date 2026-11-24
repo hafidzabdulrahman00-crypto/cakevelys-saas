@@ -4,7 +4,7 @@ import { createInitialSeedData, PRODUCT_TIME_ESTIMATES } from '../data/seedData'
 const STORAGE_KEY = 'cakevelys_saas_state_v1';
 const StoreContext = createContext(null);
 
-function loadState() {
+function loadLocalFallbackState() {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return createInitialSeedData();
@@ -40,9 +40,56 @@ export function estimateItemHours(category, complexity = 'sedang') {
   return table[complexity] || 2;
 }
 
-export function StoreProvider({ children }) {
-  const [state, setState] = useState(loadState);
+async function apiRequest(path, options = {}) {
+  const res = await fetch(path, {
+    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+    ...options,
+  });
+  const data = await res.json().catch(() => ({ ok: false }));
+  if (!res.ok || !data.ok) {
+    throw new Error(data.error || `HTTP ${res.status}`);
+  }
+  return data;
+}
 
+export function StoreProvider({ children }) {
+  const [state, setState] = useState(loadLocalFallbackState);
+  const [storageMode, setStorageMode] = useState('connecting'); // 'd1' | 'local' | 'connecting'
+  const [syncError, setSyncError] = useState('');
+
+  // Muat data dari Cloudflare Workers + D1 (/api/bootstrap) saat aplikasi dibuka
+  useEffect(() => {
+    let active = true;
+    apiRequest('/api/bootstrap')
+      .then((data) => {
+        if (!active) return;
+        setState((prev) => ({
+          ...prev,
+          activeTenantId: data.tenants.some((t) => t.id === prev.activeTenantId)
+            ? prev.activeTenantId
+            : data.tenants[0]?.id || 'tenant-cakevelys-demo',
+          tenants: data.tenants,
+          customers: data.customers,
+          orders: data.orders,
+          complaints: data.complaints,
+          suppliers: data.suppliers,
+          inventory: data.inventory,
+          purchases: data.purchases,
+        }));
+        setStorageMode('d1');
+        setSyncError('');
+      })
+      .catch(() => {
+        if (!active) return;
+        setStorageMode('local');
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Simpan salinan lokal sebagai fallback offline
   useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -51,12 +98,24 @@ export function StoreProvider({ children }) {
     }
   }, [state]);
 
-  const currentTenant = useMemo(
-    () => state.tenants.find((t) => t.id === state.activeTenantId) || state.tenants[0],
-    [state.tenants, state.activeTenantId]
-  );
+  const currentTenant = useMemo(() => {
+    const found = state.tenants.find((t) => t.id === state.activeTenantId) || state.tenants[0];
+    if (!found) return createInitialSeedData().tenants[0];
+    return {
+      ...found,
+      instagram: found.instagram || String(found.instagramHandle || 'cakevelys.demo').replace(/^@/, ''),
+    };
+  }, [state.tenants, state.activeTenantId]);
 
-  // Semua data disaring per businessId (simulasi isolasi Multi-Tenant SaaS / RLS Supabase)
+  // Helper sinkronisasi latar belakang ke Cloudflare D1 (agar UI terasa instan namun tersimpan di D1)
+  const syncToD1 = (promiseFn) => {
+    if (storageMode !== 'd1') return;
+    promiseFn().catch((err) => {
+      setSyncError(err?.message || 'Gagal menyinkronkan ke Cloudflare D1.');
+    });
+  };
+
+  // Semua data disaring per businessId (isolasi Multi-Tenant SaaS)
   const orders = useMemo(
     () => state.orders.filter((o) => o.businessId === currentTenant.id),
     [state.orders, currentTenant.id]
@@ -83,12 +142,13 @@ export function StoreProvider({ children }) {
   );
 
   const getOrderEstimatedHours = (items = []) =>
-    items.reduce((sum, item) => sum + (Number(item.estimatedHours) || estimateItemHours(item.category, item.complexity)), 0);
+    items.reduce(
+      (sum, item) => sum + (Number(item.estimatedHours) || estimateItemHours(item.category, item.complexity)),
+      0
+    );
 
   const getDailyLoad = (dateStr) => {
-    const activeOrders = orders.filter(
-      (o) => o.deliveryDate === dateStr && o.paymentStatus !== 'expired'
-    );
+    const activeOrders = orders.filter((o) => o.deliveryDate === dateStr && o.paymentStatus !== 'expired');
     const paidOrders = activeOrders.filter((o) => o.paymentStatus === 'paid');
     const totalHours = activeOrders.reduce((sum, o) => sum + getOrderEstimatedHours(o.items), 0);
     const maxOrders = Number(currentTenant.maxOrdersPerDay) || 5;
@@ -227,20 +287,42 @@ export function StoreProvider({ children }) {
   };
 
   const updateTenantSettings = (patch) => {
+    const tenantId = currentTenant.id;
     setState((prev) => ({
       ...prev,
-      tenants: prev.tenants.map((t) => (t.id === currentTenant.id ? { ...t, ...patch } : t)),
+      tenants: prev.tenants.map((t) => (t.id === tenantId ? { ...t, ...patch } : t)),
     }));
+    syncToD1(() =>
+      apiRequest(`/api/tenant/${encodeURIComponent(tenantId)}/settings`, {
+        method: 'PATCH',
+        body: JSON.stringify(patch),
+      })
+    );
   };
 
   const resetDemoData = () => {
     const fresh = createInitialSeedData();
     setState(fresh);
+    syncToD1(async () => {
+      const data = await apiRequest('/api/reset-demo', { method: 'POST' });
+      setState((prev) => ({
+        ...prev,
+        activeTenantId: data.tenants[0]?.id || 'tenant-cakevelys-demo',
+        tenants: data.tenants,
+        customers: data.customers,
+        orders: data.orders,
+        complaints: data.complaints,
+        suppliers: data.suppliers,
+        inventory: data.inventory,
+        purchases: data.purchases,
+      }));
+    });
   };
 
   // === AKSI ANGGOTA 2 (Portal Pelanggan / Storefront) ===
   const createCustomerOrder = (payload) => {
-    const orderNum = state.orders.filter((o) => o.businessId === currentTenant.id).length + 1;
+    const tenantId = currentTenant.id;
+    const orderNum = state.orders.filter((o) => o.businessId === tenantId).length + 1;
     const prefix = currentTenant.slug === 'cakevelys' ? 'CV' : 'TM';
     const orderCode = `${prefix}-2026-${String(orderNum).padStart(3, '0')}`;
     const orderId = `ord-${Date.now()}`;
@@ -251,7 +333,7 @@ export function StoreProvider({ children }) {
     if (!resolvedCustomerId) {
       const existing = state.customers.find(
         (c) =>
-          c.businessId === currentTenant.id &&
+          c.businessId === tenantId &&
           c.instagramHandle.toLowerCase() === String(payload.customerInstagram || '').toLowerCase()
       );
       if (existing) {
@@ -260,7 +342,7 @@ export function StoreProvider({ children }) {
         resolvedCustomerId = `cust-${Date.now()}`;
         newCustomer = {
           id: resolvedCustomerId,
-          businessId: currentTenant.id,
+          businessId: tenantId,
           name: payload.customerName,
           instagramHandle: payload.customerInstagram || '-',
           phone: payload.customerPhone || '-',
@@ -277,13 +359,15 @@ export function StoreProvider({ children }) {
 
     const normalizedItems = (payload.items || []).map((item) => ({
       ...item,
+      inscription: item.inscription || item.cakeText || '',
+      cakeText: item.cakeText || item.inscription || '',
       estimatedHours: Number(item.estimatedHours) || estimateItemHours(item.category, item.complexity),
     }));
 
     const newOrder = {
       id: orderId,
       orderCode,
-      businessId: currentTenant.id,
+      businessId: tenantId,
       customerId: resolvedCustomerId,
       customerName: payload.customerName,
       customerInstagram: payload.customerInstagram || '-',
@@ -308,22 +392,40 @@ export function StoreProvider({ children }) {
       orders: [newOrder, ...prev.orders],
     }));
 
+    syncToD1(() =>
+      apiRequest(`/api/tenant/${encodeURIComponent(tenantId)}/orders`, {
+        method: 'POST',
+        body: JSON.stringify({
+          ...payload,
+          id: orderId,
+          orderCode,
+          items: normalizedItems,
+          pricing: newOrder.pricing,
+          paymentDeadline: newOrder.paymentDeadline,
+        }),
+      })
+    );
+
     return newOrder;
   };
 
   const uploadPaymentProof = (orderId, proofName) => {
+    const tenantId = currentTenant.id;
+    const finalName = proofName || 'bukti-qris-unggah.jpg';
     setState((prev) => ({
       ...prev,
       orders: prev.orders.map((o) =>
-        o.id === orderId && o.businessId === currentTenant.id
-          ? {
-              ...o,
-              paymentProofName: proofName || 'bukti-qris-unggah.jpg',
-              paymentStatus: 'waiting_verification',
-            }
+        o.id === orderId && o.businessId === tenantId
+          ? { ...o, paymentProofName: finalName, paymentStatus: 'waiting_verification' }
           : o
       ),
     }));
+    syncToD1(() =>
+      apiRequest(`/api/tenant/${encodeURIComponent(tenantId)}/orders/${encodeURIComponent(orderId)}/payment-proof`, {
+        method: 'PATCH',
+        body: JSON.stringify({ proofName: finalName }),
+      })
+    );
   };
 
   const trackOrderByCode = (orderCode) => {
@@ -334,105 +436,148 @@ export function StoreProvider({ children }) {
 
   // === AKSI ANGGOTA 3 (Order Admin & CRM) ===
   const verifyOrderPayment = (orderId) => {
+    const tenantId = currentTenant.id;
     setState((prev) => ({
       ...prev,
       orders: prev.orders.map((o) =>
-        o.id === orderId && o.businessId === currentTenant.id
+        o.id === orderId && o.businessId === tenantId
           ? { ...o, paymentStatus: 'paid', verifiedAt: new Date().toLocaleString('id-ID') }
           : o
       ),
     }));
+    syncToD1(() =>
+      apiRequest(`/api/tenant/${encodeURIComponent(tenantId)}/orders/${encodeURIComponent(orderId)}/verify`, {
+        method: 'PATCH',
+      })
+    );
   };
 
   const markOrderExpired = (orderId) => {
+    const tenantId = currentTenant.id;
     setState((prev) => ({
       ...prev,
       orders: prev.orders.map((o) =>
-        o.id === orderId && o.businessId === currentTenant.id && o.paymentStatus !== 'paid'
+        o.id === orderId && o.businessId === tenantId && o.paymentStatus !== 'paid'
           ? { ...o, paymentStatus: 'expired' }
           : o
       ),
     }));
+    syncToD1(() =>
+      apiRequest(`/api/tenant/${encodeURIComponent(tenantId)}/orders/${encodeURIComponent(orderId)}/expire`, {
+        method: 'PATCH',
+      })
+    );
   };
 
   const updateOrderStatus = (orderId, nextStatus) => {
+    const tenantId = currentTenant.id;
     setState((prev) => ({
       ...prev,
       orders: prev.orders.map((o) =>
-        o.id === orderId && o.businessId === currentTenant.id ? { ...o, orderStatus: nextStatus } : o
+        o.id === orderId && o.businessId === tenantId ? { ...o, orderStatus: nextStatus } : o
       ),
     }));
+    syncToD1(() =>
+      apiRequest(`/api/tenant/${encodeURIComponent(tenantId)}/orders/${encodeURIComponent(orderId)}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ nextStatus }),
+      })
+    );
   };
 
   const rescheduleOrder = (orderId, newDate, reason = '') => {
+    const tenantId = currentTenant.id;
     setState((prev) => ({
       ...prev,
       orders: prev.orders.map((o) => {
-        if (o.id !== orderId || o.businessId !== currentTenant.id) return o;
+        if (o.id !== orderId || o.businessId !== tenantId) return o;
         return {
           ...o,
           deliveryDate: newDate,
           isSameDay: newDate === todayIso(),
           rescheduleHistory: [
             ...(o.rescheduleHistory || []),
-            {
-              fromDate: o.deliveryDate,
-              toDate: newDate,
-              reason,
-              changedAt: new Date().toLocaleString('id-ID'),
-            },
+            { fromDate: o.deliveryDate, toDate: newDate, reason, changedAt: new Date().toLocaleString('id-ID') },
           ],
         };
       }),
     }));
+    syncToD1(() =>
+      apiRequest(`/api/tenant/${encodeURIComponent(tenantId)}/orders/${encodeURIComponent(orderId)}/reschedule`, {
+        method: 'PATCH',
+        body: JSON.stringify({ newDate, reason }),
+      })
+    );
   };
 
   const addCustomer = (payload) => {
+    const tenantId = currentTenant.id;
     const newCust = {
       id: `cust-${Date.now()}`,
-      businessId: currentTenant.id,
+      businessId: tenantId,
       name: payload.name,
       instagramHandle: payload.instagramHandle || '-',
       phone: payload.phone || '-',
       notes: payload.notes || '',
     };
     setState((prev) => ({ ...prev, customers: [newCust, ...prev.customers] }));
+    syncToD1(() =>
+      apiRequest(`/api/tenant/${encodeURIComponent(tenantId)}/customers`, {
+        method: 'POST',
+        body: JSON.stringify(newCust),
+      })
+    );
     return newCust;
   };
 
   const createComplaint = (payload) => {
+    const tenantId = currentTenant.id;
     const newCmp = {
       id: `cmp-${Date.now()}`,
-      businessId: currentTenant.id,
+      businessId: tenantId,
       orderId: payload.orderId,
       orderCode: payload.orderCode,
       customerId: payload.customerId,
       customerName: payload.customerName,
       category: payload.category,
       description: payload.description,
-      resolutionType: payload.resolutionType, // 'remake' | 'refund_20'
+      resolutionType: payload.resolutionType,
       compensationAmount: Number(payload.compensationAmount) || 0,
       status: payload.status || 'open',
       createdAt: todayIso(),
     };
     setState((prev) => ({ ...prev, complaints: [newCmp, ...prev.complaints] }));
+    syncToD1(() =>
+      apiRequest(`/api/tenant/${encodeURIComponent(tenantId)}/complaints`, {
+        method: 'POST',
+        body: JSON.stringify(newCmp),
+      })
+    );
     return newCmp;
   };
 
   const resolveComplaint = (complaintId, patch = {}) => {
+    const tenantId = currentTenant.id;
     setState((prev) => ({
       ...prev,
       complaints: prev.complaints.map((c) =>
-        c.id === complaintId && c.businessId === currentTenant.id ? { ...c, ...patch, status: 'resolved' } : c
+        c.id === complaintId && c.businessId === tenantId ? { ...c, ...patch, status: 'resolved' } : c
       ),
     }));
+    syncToD1(() =>
+      apiRequest(`/api/tenant/${encodeURIComponent(tenantId)}/complaints/${encodeURIComponent(complaintId)}/resolve`, {
+        method: 'PATCH',
+        body: JSON.stringify(patch),
+      })
+    );
   };
 
   // === AKSI ANGGOTA 4 (SCM & Keuangan) ===
   const addSupplier = (payload) => {
+    const tenantId = currentTenant.id;
     const newSup = {
       id: `sup-${Date.now()}`,
-      businessId: currentTenant.id,
+      businessId: tenantId,
       name: payload.name,
       channel: payload.channel || 'offline',
       leadTimeDays: Number(payload.leadTimeDays) || 0,
@@ -441,13 +586,20 @@ export function StoreProvider({ children }) {
       notes: payload.notes || '',
     };
     setState((prev) => ({ ...prev, suppliers: [newSup, ...prev.suppliers] }));
+    syncToD1(() =>
+      apiRequest(`/api/tenant/${encodeURIComponent(tenantId)}/suppliers`, {
+        method: 'POST',
+        body: JSON.stringify(newSup),
+      })
+    );
     return newSup;
   };
 
   const addInventoryItem = (payload) => {
+    const tenantId = currentTenant.id;
     const newItem = {
       id: `inv-${Date.now()}`,
-      businessId: currentTenant.id,
+      businessId: tenantId,
       name: payload.name,
       unit: payload.unit || 'pcs',
       currentStock: Number(payload.currentStock) || 0,
@@ -456,24 +608,35 @@ export function StoreProvider({ children }) {
       backupSupplierId: payload.backupSupplierId || '',
     };
     setState((prev) => ({ ...prev, inventory: [newItem, ...prev.inventory] }));
+    syncToD1(() =>
+      apiRequest(`/api/tenant/${encodeURIComponent(tenantId)}/inventory`, {
+        method: 'POST',
+        body: JSON.stringify(newItem),
+      })
+    );
     return newItem;
   };
 
   const adjustStockManual = (itemId, newQty) => {
+    const tenantId = currentTenant.id;
+    const qty = Math.max(0, Number(newQty) || 0);
     setState((prev) => ({
       ...prev,
-      inventory: prev.inventory.map((i) =>
-        i.id === itemId && i.businessId === currentTenant.id
-          ? { ...i, currentStock: Math.max(0, Number(newQty) || 0) }
-          : i
-      ),
+      inventory: prev.inventory.map((i) => (i.id === itemId && i.businessId === tenantId ? { ...i, currentStock: qty } : i)),
     }));
+    syncToD1(() =>
+      apiRequest(`/api/tenant/${encodeURIComponent(tenantId)}/inventory/${encodeURIComponent(itemId)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ currentStock: qty }),
+      })
+    );
   };
 
   const createPurchase = (payload) => {
+    const tenantId = currentTenant.id;
     const newPur = {
       id: `pur-${Date.now()}`,
-      businessId: currentTenant.id,
+      businessId: tenantId,
       supplierId: payload.supplierId,
       supplierName: payload.supplierName,
       date: payload.date || todayIso(),
@@ -497,12 +660,20 @@ export function StoreProvider({ children }) {
         inventory: nextInventory,
       };
     });
+
+    syncToD1(() =>
+      apiRequest(`/api/tenant/${encodeURIComponent(tenantId)}/purchases`, {
+        method: 'POST',
+        body: JSON.stringify(newPur),
+      })
+    );
     return newPur;
   };
 
   const markPurchaseReceived = (purchaseId) => {
+    const tenantId = currentTenant.id;
     setState((prev) => {
-      const target = prev.purchases.find((p) => p.id === purchaseId && p.businessId === currentTenant.id);
+      const target = prev.purchases.find((p) => p.id === purchaseId && p.businessId === tenantId);
       if (!target || target.status === 'received') return prev;
       const nextInventory = prev.inventory.map((inv) => {
         const match = (target.items || []).find((it) => it.inventoryId === inv.id);
@@ -514,9 +685,17 @@ export function StoreProvider({ children }) {
         inventory: nextInventory,
       };
     });
+
+    syncToD1(() =>
+      apiRequest(`/api/tenant/${encodeURIComponent(tenantId)}/purchases/${encodeURIComponent(purchaseId)}/receive`, {
+        method: 'PATCH',
+      })
+    );
   };
 
   const value = {
+    storageMode,
+    syncError,
     tenants: state.tenants,
     currentTenant,
     currentRole: state.activeRole,

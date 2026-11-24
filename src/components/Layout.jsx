@@ -17,6 +17,7 @@ import { useStore } from '../context/StoreContext';
 export default function Layout({ activePage, onNavigate, children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const {
+    storageMode,
     tenants,
     currentTenant,
     currentRole,
@@ -118,10 +119,11 @@ export default function Layout({ activePage, onNavigate, children }) {
 
         <div className="sidebar-footer">
           <div>
-            <strong>Mode Data:</strong> Simulasi Fiktif (Lokal)
+            <strong>Database:</strong>{' '}
+            {storageMode === 'd1' ? 'Cloudflare D1 (Aktif)' : 'Simulasi Lokal'}
           </div>
           <div style={{ marginTop: 4, opacity: 0.85 }}>
-            Siap migrasi ke Supabase + RLS di Tahap 6.
+            All-in-One Cloudflare Workers + D1.
           </div>
         </div>
       </aside>

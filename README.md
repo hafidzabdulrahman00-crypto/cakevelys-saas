@@ -8,15 +8,24 @@ Aplikasi web berbentuk **SaaS (*Software as a Service*)** yang menggabungkan **P
 
 ---
 
-## Cara Menjalankan Aplikasi di Laptop (Untuk Pemula)
+## Arsitektur All-in-One Cloudflare
 
-Pastikan **Node.js** sudah terpasang di laptop, lalu buka terminal di folder repo ini:
+Seluruh aplikasi (tampilan website + API server + database) berjalan dalam **1 ekosistem Cloudflare**:
+- **Frontend:** React + Vite (`src/`)
+- **Hosting Web & API Server:** **Cloudflare Workers + Static Assets** (`worker/index.js`, `wrangler.jsonc`, `@cloudflare/vite-plugin`)
+- **Database Utama:** **Cloudflare D1 (`cakevelys-saas-db`)** dengan skema SQL di `migrations/0001_initial_schema.sql` (seluruh tabel bisnis berkolom `business_id` dan diakses eksklusif melalui API Worker dengan *parameterized query*)
+- **Link Web Live:** `https://cakevelys-saas.cakevelys-sim.workers.dev`
 
-1. Pasang paket dependensi (cukup 1 kali setelah `git clone` atau saat `package.json` berubah):
+## Cara Menjalankan Aplikasi di Laptop (Untuk Anggota 1, 2, 3 & 4)
+
+Pastikan **Node.js** sudah terpasang di laptop. Anggota 2, 3, dan 4 **tidak perlu login Cloudflare** untuk mengembangkan secara lokal — Vite otomatis menjalankan emulator Worker + D1 lokal di laptop masing-masing!
+
+1. Tarik pembaruan terbaru dari `main` lalu pasang paket dependensi:
    ```powershell
+   git pull origin main
    npm.cmd install
    ```
-2. Jalankan server lokal untuk melihat tampilan website di browser:
+2. Jalankan server lokal untuk melihat tampilan website + API D1 lokal di browser:
    ```powershell
    npm.cmd run dev
    ```
@@ -32,7 +41,7 @@ Pastikan **Node.js** sudah terpasang di laptop, lalu buka terminal di folder rep
 | `docs/01-ringkasan-wawancara-dan-analisis-masalah.md` | Fakta notulen wawancara Cakevelys, pemisahan fakta vs hipotesis, analisis masalah–penyebab–dampak, dan prioritas. |
 | `docs/02-proses-bisnis-as-is-dan-to-be.md` | Alur proses saat ini (*As-Is*) vs usulan (*To-Be*) berbasis pemesanan mandiri web, QRIS Dinamis Opsi 2, tracking otomatis, & pemisahan batal vs komplain. |
 | `docs/03-kebutuhan-dan-batasan-mvp.md` | Ruang lingkup MVP (Portal Pelanggan + ERP + SCM + CRM + SaaS), peran pengguna, dan fitur yang sengaja ditunda. |
-| `docs/04-integrasi-erp-scm-crm.md` | Alur integrasi "Satu Data Pesanan sebagai Penghubung", rancangan tabel `business_id`, dan keamanan *Row Level Security* (RLS). |
+| `docs/04-integrasi-erp-scm-crm.md` | Alur integrasi "Satu Data Pesanan sebagai Penghubung", rancangan tabel `business_id`, dan keamanan multi-bisnis **Cloudflare Workers + D1**. |
 | `docs/05-asumsi-dan-pertanyaan-lanjutan.md` | Asumsi sementara, status verifikasi, draf chat *follow-up* ke Kak Namira, dan panduan privasi Google Sheets. |
 | `docs/06-skenario-uji-coba-manual.md` | 8 skenario uji coba manual (*UAT*) untuk seluruh alur inti + uji isolasi multi-bisnis SaaS memakai data fiktif. |
 | `docs/07-pembagian-kerja-tim.md` | Pembagian kerja 4 orang, nama *branch* GitHub anti-bentrok, dan **Template Prompt Wajib 1 Konsep** untuk AI tiap anggota. |

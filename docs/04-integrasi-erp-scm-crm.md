@@ -46,9 +46,9 @@ Dokumen ini menjelaskan bagaimana **Portal Pelanggan**, **ERP**, **SCM**, dan **
 
 ---
 
-## 3. Kontrak Entitas Data Utama (Multi-Tenant dengan `businessId`)
+## 3. Kontrak Entitas Data Utama (Multi-Tenant Cloudflare D1 dengan `business_id`)
 
-Seluruh tabel bisnis membawa `businessId` (`business_id` saat migrasi ke Supabase PostgreSQL) agar tiap toko terisolasi penuh:
+Seluruh tabel bisnis di database **Cloudflare D1 (`cakevelys-saas-db`)** (terdefinisi di `migrations/0001_initial_schema.sql`) wajib memiliki kolom `business_id` agar tiap toko terisolasi penuh:
 
 1. `tenants` (`businesses`): profil toko, kapasitas harian (`maxOrdersPerDay`, `maxHoursPerDay`), teks ketentuan (`termsText`), `staticQrisString`, katalog produk & estimasi jam kerja.
 2. `customers`: data pelanggan (`name`, `instagramHandle`, `phone`, `notes`, `businessId`).
@@ -60,8 +60,10 @@ Seluruh tabel bisnis membawa `businessId` (`business_id` saat migrasi ke Supabas
 
 ---
 
-## 4. Isolasi Multi-Bisnis SaaS (*Row Level Security* di Supabase)
+## 4. Isolasi Multi-Bisnis SaaS di Cloudflare Workers + D1
 
-Saat aplikasi berpindah dari penyimpanan lokal (`localStorage` pada tahap prototipe) ke **Supabase** pada Tahap 6:
-- Setiap pengguna yang login terhubung ke 1 toko melalui tabel `business_members`.
-- Kebijakan **Row Level Security (RLS)** di database PostgreSQL otomatis menyaring setiap query agar hanya baris dengan `business_id` milik toko pengguna tersebut yang boleh dibaca/diubah (dan halaman Portal Pelanggan publik hanya boleh membuat order baru serta melacak status berdasarkan kode order unik, tanpa pernah bisa melihat daftar pesanan pelanggan lain!).
+Karena seluruh hosting dan data berjalan di ekosistem **All-in-One Cloudflare (Workers + Static Assets + D1)**:
+- **Tidak ada akses langsung dari browser ke database D1** dan tidak ada kunci rahasia database di kode frontend maupun repositori GitHub.
+- Seluruh permintaan data dari React (`StoreContext.jsx`) dikirim ke endpoint `/api/*` di **Cloudflare Worker (`worker/index.js`)**, yang mengakses binding `env.DB` di sisi server.
+- Setiap query SQL wajib memakai *parameterized query* dengan syarat `WHERE business_id = ?` sehingga data Toko A dan Toko B terpisah penuh.
+- Pada tahap *Go-Live* resmi (setelah login akun aktif), `business_id` ditetapkan dari sesi/token login terverifikasi di server Worker (bukan percaya header/URL dari browser), sehingga akun Toko A secara teknis tidak mungkin mengakses data Toko B.

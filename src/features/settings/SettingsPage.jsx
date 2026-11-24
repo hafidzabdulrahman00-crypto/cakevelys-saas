@@ -309,19 +309,19 @@ export default function SettingsPage() {
           </Card>
 
           <Card
-            title="Keamanan Multi-Bisnis SaaS (Siap Supabase RLS)"
-            subtitle="Bagaimana aplikasi menjamin Toko A tidak pernah melihat data Toko B."
+            title="Keamanan Multi-Bisnis SaaS (Cloudflare Workers + D1)"
+            subtitle="Bagaimana arsitektur All-in-One Cloudflare menjamin Toko A tidak pernah melihat data Toko B."
             action={<ShieldCheck size={18} color="var(--success-text)" />}
           >
             <ul className="checklist-list" style={{ marginTop: 0 }}>
               <li>
-                Setiap data pesanan, pelanggan, pemasok, stok, dan komplain wajib memiliki <code>businessId</code> milik toko aktif (<code>{currentTenant.id}</code>).
+                <strong>Browser tidak pernah menyentuh database D1 secara langsung:</strong> seluruh akses data lewat API server di <code>worker/index.js</code>.
               </li>
               <li>
-                Saat migrasi ke <strong>Supabase</strong> di Tahap 6, kebijakan <strong>Row Level Security (RLS)</strong> di database mengunci akses secara otomatis di sisi server.
+                Setiap tabel bisnis menyimpan <code>business_id</code> (aktif: <code>{currentTenant.id}</code>) dan semua query SQL memakai <em>parameterized binding</em> <code>WHERE business_id = ?</code>.
               </li>
               <li>
-                Konverter QRIS Dinamis Opsi 2 tidak menyimpan <em>API Key</em> rahasia apa pun di browser sehingga 100% aman untuk repositori GitHub dan Cloudflare Pages.
+                Konverter QRIS Dinamis Opsi 2 tidak menyimpan <em>API Key</em> rahasia apa pun di browser sehingga 100% aman di repositori GitHub dan Cloudflare Workers.
               </li>
             </ul>
           </Card>

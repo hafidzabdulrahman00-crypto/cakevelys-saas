@@ -7,7 +7,7 @@ Dokumen ini memisahkan **apa yang sudah terverifikasi**, **asumsi sementara**, d
 ## 1. Status Verifikasi Internal Kelompok 3
 
 1. **Nama Resmi Mitra (`Cakevelys` — TERVERIFIKASI):** Sudah dikonfirmasi oleh kelompok (bukan "Cake Felice").
-2. **Kebebasan Teknologi dari Dosen (TERVERIFIKASI):** Bebas memakai stack **React + Vite + Supabase + GitHub + Cloudflare Pages**.
+2. **Pilihan Teknologi & Infrastruktur All-in-One Cloudflare (TERVERIFIKASI):** Kelompok menetapkan **React + Vite + GitHub + Cloudflare Workers (Static Assets & API) + Cloudflare D1 Database** (dan opsional Cloudflare R2 untuk unggahan foto di tahap lanjut) agar seluruh hosting & data terpusat di 1 akun Cloudflare.
 3. **Konsep Utama MVP (TERVERIFIKASI):** Website **Pemesanan & Pembayaran Langsung Pelanggan** dengan **QRIS Dinamis "Nominal Pas" (Opsi 2 — konversi QRIS Statis EMVCo CRC16 + verifikasi 1 klik Admin)**, **Order Tracking otomatis sampai selesai**, **kuota slot harian & stok bahan terbaca**, serta fokus pada sistem order otomatis (tanpa modul QC dapur rumit).
 4. **Repo GitHub Kelompok (TERVERIFIKASI):** `https://github.com/hafidzabdulrahman00-crypto/cakevelys-saas`.
 
