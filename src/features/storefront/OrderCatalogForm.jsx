@@ -75,7 +75,8 @@ export default function OrderCatalogForm({ onOrderCreated }) {
   const [customerPhone, setCustomerPhone] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState('');
   const [customerNotes, setCustomerNotes] = useState('');
-  const [referenceImageUrl, setReferenceImageUrl] = useState(PRESET_REFERENCES[0].url);
+  const [referenceImageUrl, setReferenceImageUrl] = useState('');
+  const [referenceImageName, setReferenceImageName] = useState('');
 
   // Delivery & Schedule
   const [deliveryDate, setDeliveryDate] = useState(tomorrow);
@@ -161,6 +162,49 @@ export default function OrderCatalogForm({ onOrderCreated }) {
     }
     setCurrentStep((step) => Math.min(4, step + 1));
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleReferenceImageUpload = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      setFormError('Pilih file gambar seperti JPG, PNG, atau WEBP.');
+      event.target.value = '';
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setFormError('Ukuran gambar maksimal 8 MB. Silakan pilih gambar yang lebih kecil.');
+      event.target.value = '';
+      return;
+    }
+
+    setFormError('');
+    const reader = new FileReader();
+    reader.onload = () => {
+      const image = new Image();
+      image.onload = () => {
+        const maxDimension = 1200;
+        const scale = Math.min(1, maxDimension / Math.max(image.width, image.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(image.width * scale));
+        canvas.height = Math.max(1, Math.round(image.height * scale));
+        const context = canvas.getContext('2d');
+        if (!context) {
+          setFormError('Gambar tidak dapat diproses. Coba pilih gambar lain.');
+          return;
+        }
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        setReferenceImageUrl(canvas.toDataURL('image/jpeg', 0.78));
+        setReferenceImageName(file.name);
+      };
+      image.onerror = () => setFormError('Gambar tidak dapat dibaca. Coba pilih file lain.');
+      image.src = String(reader.result);
+    };
+    reader.onerror = () => setFormError('Gagal membaca gambar. Silakan coba lagi.');
+    reader.readAsDataURL(file);
   };
 
   const handlePreviousStep = () => {
@@ -375,8 +419,25 @@ export default function OrderCatalogForm({ onOrderCreated }) {
                 <div className="field-hint" style={{ textAlign: 'right' }}>{cakeText.length}/45</div>
               </div>
               <div className="field">
-                <label className="field-label">Link referensi (opsional)</label>
-                <input type="url" className="input" placeholder="Tempel link foto" value={referenceImageUrl} onChange={(e) => setReferenceImageUrl(e.target.value)} />
+                <label className="field-label">Upload gambar referensi (opsional)</label>
+                <input
+                  type="file"
+                  className="input"
+                  accept="image/*"
+                  onChange={handleReferenceImageUpload}
+                  style={{ padding: '9px 10px', fontSize: 12 }}
+                />
+                <div className="field-hint">Pilih foto dari galeri atau perangkat. Maksimal 8 MB.</div>
+                {referenceImageUrl && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10 }}>
+                    <img src={referenceImageUrl} alt="Preview gambar referensi kue" style={{ width: 76, height: 76, objectFit: 'cover', borderRadius: 10, border: '1px solid var(--border-soft)' }} />
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{ color: 'var(--cocoa)', fontSize: 12, fontWeight: 700 }}>Gambar referensi dipilih</div>
+                      <div className="field-hint" style={{ overflowWrap: 'anywhere' }}>{referenceImageName || 'Inspirasi desain pilihan'}</div>
+                      <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setReferenceImageUrl(''); setReferenceImageName(''); }} style={{ marginTop: 5 }}>Hapus gambar</button>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -389,7 +450,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
                     <button
                       key={item.url}
                       type="button"
-                      onClick={() => setReferenceImageUrl(item.url)}
+                      onClick={() => { setReferenceImageUrl(item.url); setReferenceImageName(''); }}
                       aria-pressed={isSelected}
                       style={{
                         position: 'relative', overflow: 'hidden', padding: 0, borderRadius: 12,
