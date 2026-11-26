@@ -1155,3 +1155,17 @@ body { background: var(--bg-canvas); }
   .admin-task-row .btn { margin-left: 50px; }
   .sidebar-secondary-link { margin-top: 20px; }
 }
+
+
+/* Orders page: calm, readable task layout */
+.orders-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.orders-list .card { padding: 18px 20px; }
+.orders-list .card-header { align-items: flex-start; gap: 14px; }
+.orders-list .card-title { line-height: 1.6; }
+.orders-list .card-subtitle { margin-top: 4px; }
+.orders-list .row-between { min-width: 0; }
+.orders-filter-grid { grid-template-columns: minmax(220px, 1.4fr) repeat(2, minmax(170px, 1fr)); gap: 12px; }
+@media (max-width: 820px) {
+  .orders-filter-grid { grid-template-columns: 1fr; }
+  .orders-list .card { padding: 15px; }
+}
