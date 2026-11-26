@@ -50,10 +50,18 @@ export default function StorefrontPage({ onBackToAdmin }) {
       </header>
 
       <main id="top" className="storefront-main" aria-label="Portal pelanggan">
-        <section className="storefront-hero">
-          <span className="storefront-eyebrow"><Store size={13} /> {currentTenant.name}</span>
-          <h1>Manis di setiap momen.</h1>
-          <p>Pilih kue favoritmu, sesuaikan pesanan, dan kami siapkan untuk momen spesialmu.</p>
+        <section className="storefront-hero storefront-hero-premium">
+          <div className="storefront-hero-copy">
+            <span className="storefront-eyebrow"><span className="storefront-eyebrow-line" /> THE ART OF CELEBRATION</span>
+            <h1>Made to make<br /><em>moments sweeter.</em></h1>
+            <p>Setiap perayaan punya ceritanya sendiri. Kami hadirkan kue custom yang dibuat dengan detail, rasa, dan sentuhan personal.</p>
+            <button className="storefront-hero-cta" type="button" onClick={() => setActiveTab('order')}>Temukan kue istimewa <span>↗</span></button>
+            <div className="storefront-hero-note"><span>01</span> HANDCRAFTED WITH LOVE · MADE FOR YOUR MOMENT</div>
+          </div>
+          <div className="storefront-hero-visual">
+            <img src="/images/catalog/IMG_9867.jpg" alt="Koleksi custom cake Cakevelys" />
+            <div className="storefront-hero-stamp"><span>CAKEVELYS</span><small>Custom cake studio</small></div>
+          </div>
         </section>
 
         <nav className="storefront-nav" aria-label="Menu pelanggan">
