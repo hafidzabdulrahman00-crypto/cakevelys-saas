@@ -33,18 +33,23 @@ const ADDON_OPTIONS = [
   { id: 'add-topper', name: 'Topper Akrilik "Happy Birthday"', price: 15000 },
 ];
 
-const PRESET_REFERENCES = [
-  { label: 'Pastel Vintage Ribbon', url: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800&q=85' },
-  { label: 'Korean Bento Cute Cat', url: 'https://images.unsplash.com/photo-1535141192574-5d4897c13136?w=800&q=85' },
-  { label: 'Comic Pop Line Art', url: 'https://images.unsplash.com/photo-1588195538326-c5b1e9f80a1b?w=800&q=85' },
-  { label: 'Chocolate Ganache Drip', url: 'https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?w=800&q=85' },
+const CATALOG_PHOTOS = [
+  { label: 'Custom character cake', url: '/images/catalog/IMG_9865.jpg', category: 'Cake' },
+  { label: 'Crown birthday cake', url: '/images/catalog/IMG_9867.jpg', category: 'Cake' },
+  { label: 'Custom portrait cake', url: '/images/catalog/IMG_9869.jpg', category: 'Cake' },
+  { label: 'Character face cake', url: '/images/catalog/IMG_9870.jpg', category: 'Cake' },
+  { label: 'Floral celebration cake', url: '/images/catalog/IMG_9871.jpg', category: 'Cake' },
+  { label: 'Custom message cookie', url: '/images/catalog/IMG_9866.jpg', category: 'Cookies' },
+  { label: 'Celebration cookie', url: '/images/catalog/IMG_9868.jpg', category: 'Cookies' },
 ];
 
 const PRODUCT_IMAGES = {
-  Cake: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=1000&q=85',
-  Cookies: 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=1000&q=85',
-  'Mentai Cake': 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=1000&q=85',
-};({ onOrderCreated }) {
+  Cake: '/images/catalog/IMG_9865.jpg',
+  Cookies: '/images/catalog/IMG_9866.jpg',
+  'Mentai Cake': '/images/catalog/IMG_9865.jpg',
+};
+
+export default function OrderCatalogForm({ onOrderCreated }) {
   const { currentTenant, getDailyLoad, createCustomerOrder } = useStore();
 
   const tomorrow = useMemo(() => {
