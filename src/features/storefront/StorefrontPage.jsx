@@ -55,7 +55,7 @@ export default function StorefrontPage({ onBackToAdmin }) {
             <span className="storefront-eyebrow"><span className="storefront-eyebrow-line" /> THE ART OF CELEBRATION</span>
             <h1>Made to make<br /><em>moments sweeter.</em></h1>
             <p>Setiap perayaan punya ceritanya sendiri. Kami hadirkan kue custom yang dibuat dengan detail, rasa, dan sentuhan personal.</p>
-            <button className="storefront-hero-cta" type="button" onClick={() => setActiveTab('order')}>Temukan kue istimewa <span>↗</span></button>
+            <button className="storefront-hero-cta" type="button" onClick={() => setActiveTab('order')}>Temukan kue istimewa</button>
             <div className="storefront-hero-note"><span>01</span> HANDCRAFTED WITH LOVE · MADE FOR YOUR MOMENT</div>
           </div>
           <div className="storefront-hero-visual">
