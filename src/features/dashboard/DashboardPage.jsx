@@ -38,7 +38,7 @@ export default function DashboardPage({ onNavigate }) {
         <Button variant="secondary" onClick={() => onNavigate('storefront')}>Lihat toko <ArrowUpRight size={14} /></Button>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', borderTop: '1px solid var(--border-soft)', borderBottom: '1px solid var(--border-soft)' }}>
+      <div className="dashboard-stats" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', borderTop: '1px solid var(--border-soft)', borderBottom: '1px solid var(--border-soft)' }}>
         <div style={{ padding: '18px 20px 18px 0' }}>
           <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>Pesanan aktif</div>
           <div style={{ color: 'var(--cocoa)', font: '500 30px Georgia, serif', marginTop: 5 }}>{activeOrders.length}</div>
@@ -53,7 +53,7 @@ export default function DashboardPage({ onNavigate }) {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.2fr) minmax(260px, .8fr)', gap: 34, alignItems: 'start' }}>
+      <div className="dashboard-overview-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.2fr) minmax(260px, .8fr)', gap: 34, alignItems: 'start' }}>
         <section>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingBottom: 13, borderBottom: '1px solid var(--border-soft)' }}>
             <h2 style={{ font: '500 21px Georgia, serif', color: 'var(--cocoa)' }}>Perlu perhatian</h2>
@@ -119,7 +119,7 @@ export default function DashboardPage({ onNavigate }) {
               const payment = PAYMENT_STATUS_META[order.paymentStatus] || { label: order.paymentStatus, tone: 'neutral' };
               const status = ORDER_STATUS_META[order.orderStatus] || { label: order.orderStatus, tone: 'neutral' };
               return (
-                <button key={order.id} type="button" onClick={() => onNavigate('orders-admin')} style={{ width: '100%', display: 'grid', gridTemplateColumns: 'minmax(120px, 1fr) minmax(120px, 1.2fr) auto auto', alignItems: 'center', gap: 16, padding: '15px 0', border: 0, borderBottom: '1px solid var(--border-soft)', background: 'transparent', textAlign: 'left', cursor: 'pointer', color: 'inherit' }}>
+                <button key={order.id} type="button" className="dashboard-latest-order" onClick={() => onNavigate('orders-admin')} style={{ width: '100%', display: 'grid', gridTemplateColumns: 'minmax(120px, 1fr) minmax(120px, 1.2fr) auto auto', alignItems: 'center', gap: 16, padding: '15px 0', border: 0, borderBottom: '1px solid var(--border-soft)', background: 'transparent', textAlign: 'left', cursor: 'pointer', color: 'inherit' }}>
                   <span>
                     <strong style={{ display: 'block', color: 'var(--cocoa)', fontSize: 12 }}>{order.orderCode}</strong>
                     <small style={{ color: 'var(--text-muted)', fontSize: 11 }}>{order.customerName}</small>
