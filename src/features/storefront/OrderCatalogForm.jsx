@@ -610,7 +610,6 @@ export default function OrderCatalogForm({ onOrderCreated }) {
               placeholder="@anandaputri"
               value={customerInstagram}
               onChange={(e) => setCustomerInstagram(e.target.value)}
-              required
             />
             <div className="field-hint">Boleh dikosongkan. Konfirmasi utama dilakukan melalui WhatsApp.</div>
           </div>
