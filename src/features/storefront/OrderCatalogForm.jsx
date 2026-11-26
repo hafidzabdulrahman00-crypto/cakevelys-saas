@@ -278,7 +278,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
       )}
 
       {currentStep === 1 && (
-        <Card title="Pilih desain kue" subtitle="Pilih produk yang paling kamu suka.">
+        <Card title="Pilih kue favoritmu" subtitle="Pilih salah satu koleksi di bawah, lalu atur detail sesuai keinginanmu.">
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 14 }}>
             {currentTenant.catalog.map((item) => {
               const isSelected = selectedProduct?.id === item.id;
@@ -311,9 +311,10 @@ export default function OrderCatalogForm({ onOrderCreated }) {
             })}
           </div>
 
-          <details style={{ marginTop: 20, borderTop: '1px solid var(--border-soft)', paddingTop: 16 }}>
+          <details open style={{ marginTop: 20, borderTop: '1px solid var(--border-soft)', paddingTop: 16 }} className="order-customize-panel">
             <summary style={{ cursor: 'pointer', color: 'var(--cocoa)', fontSize: 14, fontWeight: 800, listStylePosition: 'inside' }}>
-              Sesuaikan pesanan
+              <span className="customize-summary-title">✦ Sesuaikan kue pilihanmu</span>
+              <span className="customize-summary-hint">Atur rasa, ukuran, dekorasi, tulisan, dan inspirasi desain di sini</span>
             </summary>
             <div className="grid-2" style={{ marginTop: 16, gap: 14 }}>
               <div className="field">
@@ -715,7 +716,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
         </Button>
         {currentStep < 4 && (
           <Button type="button" variant="primary" onClick={handleNextStep}>
-            Lanjutkan <span aria-hidden="true">→</span>
+            {currentStep === 1 ? 'Lanjut: Jadwal & Pengiriman' : currentStep === 2 ? 'Lanjut: Data Pemesan' : 'Lanjut: Konfirmasi Pesanan'} <span aria-hidden="true">→</span>
           </Button>
         )}
       </div>
