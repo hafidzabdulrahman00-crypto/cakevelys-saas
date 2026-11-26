@@ -34,13 +34,17 @@ const ADDON_OPTIONS = [
 ];
 
 const PRESET_REFERENCES = [
-  { label: 'Pastel Vintage Ribbon', url: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&q=80' },
-  { label: 'Korean Bento Cute Cat', url: 'https://images.unsplash.com/photo-1535141192574-5d4897c13136?w=400&q=80' },
-  { label: 'Comic Pop Line Art', url: 'https://images.unsplash.com/photo-1588195538326-c5b1e9f80a1b?w=400&q=80' },
-  { label: 'Chocolate Ganache Drip', url: 'https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?w=400&q=80' },
+  { label: 'Pastel Vintage Ribbon', url: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800&q=85' },
+  { label: 'Korean Bento Cute Cat', url: 'https://images.unsplash.com/photo-1535141192574-5d4897c13136?w=800&q=85' },
+  { label: 'Comic Pop Line Art', url: 'https://images.unsplash.com/photo-1588195538326-c5b1e9f80a1b?w=800&q=85' },
+  { label: 'Chocolate Ganache Drip', url: 'https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?w=800&q=85' },
 ];
 
-export default function OrderCatalogForm({ onOrderCreated }) {
+const PRODUCT_IMAGES = {
+  Cake: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=1000&q=85',
+  Cookies: 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=1000&q=85',
+  'Mentai Cake': 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=1000&q=85',
+};({ onOrderCreated }) {
   const { currentTenant, getDailyLoad, createCustomerOrder } = useStore();
 
   const tomorrow = useMemo(() => {
@@ -269,10 +273,11 @@ export default function OrderCatalogForm({ onOrderCreated }) {
       )}
 
       {currentStep === 1 && (
-        <Card title="Pilih kue favoritmu" subtitle="Sesuaikan rasa dan desain sesuai momen spesialmu.">
-          <div className="grid-3" style={{ gap: 12 }}>
+        <Card title="Pilih desain kue" subtitle="Pilih produk yang paling kamu suka.">
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 14 }}>
             {currentTenant.catalog.map((item) => {
               const isSelected = selectedProduct?.id === item.id;
+              const imageUrl = PRODUCT_IMAGES[item.category] || PRODUCT_IMAGES.Cake;
               return (
                 <button
                   key={item.id}
@@ -280,105 +285,114 @@ export default function OrderCatalogForm({ onOrderCreated }) {
                   onClick={() => setSelectedProduct(item)}
                   aria-pressed={isSelected}
                   style={{
-                    textAlign: 'left', cursor: 'pointer', padding: 14, borderRadius: 14,
+                    position: 'relative', overflow: 'hidden', padding: 0, borderRadius: 16,
                     border: isSelected ? '2px solid var(--primary)' : '1px solid var(--border-soft)',
-                    background: isSelected ? 'var(--primary-soft)' : '#fff',
-                    color: 'var(--text-main)', font: 'inherit', minHeight: 112,
+                    background: '#fff', cursor: 'pointer', textAlign: 'left', font: 'inherit',
+                    color: 'var(--text-main)', boxShadow: isSelected ? '0 0 0 3px var(--primary-soft)' : 'none',
                   }}
                 >
-                  <span style={{ display: 'block', fontSize: 10, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '.1em', fontWeight: 800 }}>{item.category}</span>
-                  <strong style={{ display: 'block', marginTop: 8, fontSize: 14, color: 'var(--cocoa)' }}>{item.name}</strong>
-                  <span style={{ display: 'block', marginTop: 6, fontSize: 13, fontWeight: 800, color: 'var(--primary)' }}>Mulai {formatRupiah(item.basePrice)}</span>
-                  {isSelected && <span style={{ display: 'block', marginTop: 6, fontSize: 11, color: 'var(--primary)', fontWeight: 800 }}>✓ Dipilih</span>}
+                  <div style={{ position: 'relative', width: '100%', aspectRatio: '4 / 4.2', overflow: 'hidden', background: 'var(--bg-subtle)' }}>
+                    <img src={imageUrl} alt={item.name} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                    {isSelected && (
+                      <span style={{ position: 'absolute', top: 10, right: 10, width: 28, height: 28, borderRadius: 99, background: 'var(--primary)', color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 900 }}>✓</span>
+                    )}
+                  </div>
+                  <div style={{ padding: '12px 13px 14px' }}>
+                    <strong style={{ display: 'block', color: 'var(--cocoa)', fontSize: 14, lineHeight: 1.35 }}>{item.name}</strong>
+                    <span style={{ display: 'block', marginTop: 5, color: 'var(--primary)', fontSize: 13, fontWeight: 800 }}>Mulai {formatRupiah(item.basePrice)}</span>
+                  </div>
                 </button>
               );
             })}
           </div>
 
-          <div className="grid-2" style={{ marginTop: 22, gap: 16 }}>
-            <div className="field">
-              <label className="field-label">Rasa</label>
-              <select className="select" value={flavor} onChange={(e) => setFlavor(e.target.value)}>
-                {FLAVOR_OPTIONS.map((f) => <option key={f.id} value={f.name}>{f.name}</option>)}
-              </select>
+          <details style={{ marginTop: 20, borderTop: '1px solid var(--border-soft)', paddingTop: 16 }}>
+            <summary style={{ cursor: 'pointer', color: 'var(--cocoa)', fontSize: 14, fontWeight: 800, listStylePosition: 'inside' }}>
+              Sesuaikan pesanan
+            </summary>
+            <div className="grid-2" style={{ marginTop: 16, gap: 14 }}>
+              <div className="field">
+                <label className="field-label">Rasa</label>
+                <select className="select" value={flavor} onChange={(e) => setFlavor(e.target.value)}>
+                  {FLAVOR_OPTIONS.map((f) => <option key={f.id} value={f.name}>{f.name}</option>)}
+                </select>
+              </div>
+              <div className="field">
+                <label className="field-label">Ukuran</label>
+                <select className="select" value={size.id} onChange={(e) => setSize(SIZE_OPTIONS.find((item) => item.id === e.target.value))}>
+                  {SIZE_OPTIONS.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                </select>
+                <div className="field-hint"><strong>{formatRupiah(basePriceCalculated)}</strong></div>
+              </div>
             </div>
-            <div className="field">
-              <label className="field-label">Ukuran kue</label>
-              <select className="select" value={size.id} onChange={(e) => setSize(SIZE_OPTIONS.find((s) => s.id === e.target.value))}>
-                {SIZE_OPTIONS.map((s) => <option key={s.id} value={s.id}>{s.name} · {s.note}</option>)}
-              </select>
-              <div className="field-hint">Harga dasar: <strong>{formatRupiah(basePriceCalculated)}</strong></div>
-            </div>
-          </div>
 
-          <div className="field" style={{ marginTop: 18 }}>
-            <label className="field-label">Gaya desain</label>
-            <div className="grid-3" style={{ gap: 10 }}>
-              {COMPLEXITY_OPTIONS.map((c, index) => {
-                const isSelected = complexity.id === c.id;
-                const labels = ['Simple', 'Medium', 'Complex'];
-                const descriptions = ['Tulisan & piping', 'Ilustrasi 2D', 'Lukis wajah / 3D'];
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => setComplexity(c)}
-                    aria-pressed={isSelected}
-                    style={{
-                      cursor: 'pointer', padding: 12, borderRadius: 12,
-                      border: isSelected ? '2px solid var(--primary)' : '1px solid var(--border-soft)',
-                      background: isSelected ? 'var(--primary-soft)' : '#fff',
-                      textAlign: 'left', font: 'inherit',
-                    }}
-                  >
-                    <strong style={{ display: 'block', color: 'var(--cocoa)', fontSize: 13 }}>{labels[index]}</strong>
-                    <span style={{ display: 'block', marginTop: 4, color: 'var(--text-muted)', fontSize: 11 }}>{descriptions[index]}</span>
-                    <span style={{ display: 'block', marginTop: 8, color: 'var(--primary)', fontWeight: 800, fontSize: 12 }}>{c.fee === 0 ? 'Gratis' : '+' + formatRupiah(c.fee)}</span>
-                  </button>
-                );
-              })}
+            <div className="field" style={{ marginTop: 16 }}>
+              <label className="field-label">Gaya dekorasi</label>
+              <div className="grid-3" style={{ gap: 8 }}>
+                {COMPLEXITY_OPTIONS.map((item, index) => {
+                  const isSelected = complexity.id === item.id;
+                  const labels = ['Simple', 'Medium', 'Complex'];
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setComplexity(item)}
+                      aria-pressed={isSelected}
+                      style={{
+                        cursor: 'pointer', padding: 12, borderRadius: 12,
+                        border: isSelected ? '2px solid var(--primary)' : '1px solid var(--border-soft)',
+                        background: isSelected ? 'var(--primary-soft)' : '#fff',
+                        textAlign: 'left', font: 'inherit',
+                      }}
+                    >
+                      <strong style={{ display: 'block', color: 'var(--cocoa)', fontSize: 13 }}>{labels[index]}</strong>
+                      <span style={{ display: 'block', marginTop: 6, color: 'var(--primary)', fontWeight: 800, fontSize: 12 }}>
+                        {item.fee === 0 ? 'Gratis' : '+' + formatRupiah(item.fee)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
 
-          <div className="grid-2" style={{ marginTop: 18, gap: 16 }}>
-            <div className="field">
-              <label className="field-label">Tulisan di atas kue</label>
-              <input type="text" className="input" placeholder="Contoh: Happy Birthday Sarah" value={cakeText} onChange={(e) => setCakeText(e.target.value)} maxLength={45} />
-              <div className="field-hint" style={{ textAlign: 'right' }}>{cakeText.length}/45</div>
+            <div className="grid-2" style={{ marginTop: 16, gap: 14 }}>
+              <div className="field">
+                <label className="field-label">Tulisan di kue</label>
+                <input type="text" className="input" placeholder="Happy Birthday!" value={cakeText} onChange={(e) => setCakeText(e.target.value)} maxLength={45} />
+                <div className="field-hint" style={{ textAlign: 'right' }}>{cakeText.length}/45</div>
+              </div>
+              <div className="field">
+                <label className="field-label">Link referensi (opsional)</label>
+                <input type="url" className="input" placeholder="Tempel link foto" value={referenceImageUrl} onChange={(e) => setReferenceImageUrl(e.target.value)} />
+              </div>
             </div>
-            <div className="field">
-              <label className="field-label">Link foto referensi (opsional)</label>
-              <input type="url" className="input" placeholder="Tempel link foto desain" value={referenceImageUrl} onChange={(e) => setReferenceImageUrl(e.target.value)} />
-            </div>
-          </div>
 
-          <div className="field" style={{ marginTop: 16 }}>
-            <label className="field-label">Inspirasi desain</label>
-            <div className="grid-2" style={{ gap: 10 }}>
-              {PRESET_REFERENCES.map((item) => {
-                const isSelected = referenceImageUrl === item.url;
-                return (
-                  <button
-                    key={item.url}
-                    type="button"
-                    onClick={() => setReferenceImageUrl(item.url)}
-                    aria-pressed={isSelected}
-                    style={{
-                      display: 'flex', alignItems: 'center', gap: 10, padding: 8, borderRadius: 12,
-                      border: isSelected ? '2px solid var(--primary)' : '1px solid var(--border-soft)',
-                      background: isSelected ? 'var(--primary-soft)' : '#fff',
-                      cursor: 'pointer', textAlign: 'left', color: 'var(--cocoa)', font: 'inherit',
-                    }}
-                  >
-                    <img src={item.url} alt="" loading="lazy" style={{ width: 64, height: 64, borderRadius: 8, objectFit: 'cover', flexShrink: 0 }} />
-                    <span style={{ fontSize: 12, fontWeight: 700 }}>{item.label}</span>
-                    {isSelected && <span style={{ marginLeft: 'auto', color: 'var(--primary)' }}>✓</span>}
-                  </button>
-                );
-              })}
+            <div className="field" style={{ marginTop: 16 }}>
+              <label className="field-label">Pilih inspirasi desain</label>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(125px, 1fr))', gap: 10 }}>
+                {PRESET_REFERENCES.map((item) => {
+                  const isSelected = referenceImageUrl === item.url;
+                  return (
+                    <button
+                      key={item.url}
+                      type="button"
+                      onClick={() => setReferenceImageUrl(item.url)}
+                      aria-pressed={isSelected}
+                      style={{
+                        position: 'relative', overflow: 'hidden', padding: 0, borderRadius: 12,
+                        border: isSelected ? '2px solid var(--primary)' : '1px solid var(--border-soft)',
+                        background: '#fff', cursor: 'pointer', textAlign: 'left',
+                      }}
+                    >
+                      <img src={item.url} alt={item.label} loading="lazy" style={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', display: 'block' }} />
+                      {isSelected && <span style={{ position: 'absolute', top: 7, right: 7, background: 'var(--primary)', color: '#fff', borderRadius: 99, width: 24, height: 24, display: 'grid', placeItems: 'center', fontWeight: 900 }}>✓</span>}
+                      <span style={{ display: 'block', padding: '8px 9px', color: 'var(--cocoa)', fontSize: 11, fontWeight: 700 }}>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            {referenceImageUrl && <div style={{ marginTop: 10, fontSize: 11, color: 'var(--text-muted)' }}>Referensi terpilih akan diteruskan ke Baker.</div>}
-          </div>
+          </details>
         </Card>
       )}
 
