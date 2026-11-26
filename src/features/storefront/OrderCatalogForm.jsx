@@ -75,6 +75,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
   // Terms Agreement
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [formError, setFormError] = useState('');
+  const [currentStep, setCurrentStep] = useState(1);
 
   // Sisa Kuota Slot Harian Real-time
   const dailyLoad = useMemo(() => {
@@ -120,6 +121,38 @@ export default function OrderCatalogForm({ onOrderCreated }) {
     setCakeText('HBD Putri ke-22 🌸');
     setAgreedToTerms(true);
     setFormError('');
+  };
+
+  const handleNextStep = () => {
+    setFormError('');
+    if (currentStep === 1 && !selectedProduct) {
+      setFormError('Silakan pilih salah satu produk kue terlebih dahulu.');
+      return;
+    }
+    if (currentStep === 2) {
+      if (!deliveryDate) {
+        setFormError('Silakan tentukan tanggal pengiriman kue.');
+        return;
+      }
+      if (dailyLoad.isFull) {
+        setFormError(`Slot produksi pada tanggal ${formatDateId(deliveryDate)} sudah penuh. Silakan pilih tanggal lain.`);
+        return;
+      }
+    }
+    if (currentStep === 3) {
+      if (!customerName.trim() || !customerInstagram.trim() || !customerPhone.trim()) {
+        setFormError('Lengkapi nama, Instagram, dan nomor WhatsApp terlebih dahulu.');
+        return;
+      }
+    }
+    setCurrentStep((step) => Math.min(4, step + 1));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handlePreviousStep = () => {
+    setFormError('');
+    setCurrentStep((step) => Math.max(1, step - 1));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleSubmit = (e) => {
@@ -202,14 +235,30 @@ export default function OrderCatalogForm({ onOrderCreated }) {
 
   return (
     <form onSubmit={handleSubmit} className="stack-md">
-      {/* Tombol Demo Cepat */}
-      <div className="row-between" style={{ padding: '8px 12px', background: 'var(--bg-subtle)', borderRadius: 10 }}>
-        <div style={{ fontSize: 13, color: 'var(--cocoa-soft)' }}>
-          💡 <strong>Tips Pengujian Cepat:</strong> Klik tombol di kanan untuk mengisi formulir simulasi secara instan.
+      <details style={{ marginBottom: 4, color: 'var(--text-muted)', fontSize: 12 }}>
+        <summary style={{ cursor: 'pointer', width: 'fit-content' }}>Mode demo</summary>
+        <div style={{ padding: '10px 0' }}>
+          <Button type="button" variant="secondary" size="sm" onClick={handleFillDemo}>
+            Isi data simulasi
+          </Button>
         </div>
-        <Button variant="secondary" size="sm" onClick={handleFillDemo}>
-          ⚡ Isi Otomatis Data Demo
-        </Button>
+      </details>
+
+      <div style={{ background: '#fff', border: '1px solid var(--border-soft)', borderRadius: 14, padding: '16px 18px', marginBottom: 4 }}>
+        <div className="row-between" style={{ marginBottom: 12 }}>
+          <div>
+            <div style={{ color: 'var(--text-muted)', fontSize: 11, fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase' }}>Pemesanan kue</div>
+            <strong style={{ color: 'var(--cocoa)', fontSize: 16 }}>{['Produk & desain', 'Jadwal pengiriman', 'Data pemesan', 'Konfirmasi pesanan'][currentStep - 1]}</strong>
+          </div>
+          <span style={{ color: 'var(--primary)', fontSize: 12, fontWeight: 700 }}>Langkah {currentStep} dari 4</span>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
+          {[1, 2, 3, 4].map((step) => <div key={step} style={{ height: 5, borderRadius: 99, background: step <= currentStep ? 'var(--primary)' : 'var(--bg-subtle)' }} />)}
+        </div>
+        <div className="row-between" style={{ marginTop: 12, fontSize: 12 }}>
+          <span style={{ color: 'var(--text-muted)' }}>{selectedProduct?.name || 'Pilih produk'} · {size.name}</span>
+          <strong style={{ color: 'var(--cocoa)' }}>{formatRupiah(totalPrice)}</strong>
+        </div>
       </div>
 
       {formError && (
@@ -219,6 +268,8 @@ export default function OrderCatalogForm({ onOrderCreated }) {
         </div>
       )}
 
+      {currentStep === 1 && (
+        <>
       {/* LANGKAH 1: PILIH PRODUK KATALOG */}
       <Card
         title="Langkah 1: Pilih Produk & Desain Dasar"
@@ -394,6 +445,11 @@ export default function OrderCatalogForm({ onOrderCreated }) {
         </div>
       </Card>
 
+        </>
+      )}
+
+      {currentStep === 2 && (
+        <>
       {/* LANGKAH 2: JADWAL & KUOTA SLOT */}
       <Card
         title="Langkah 2: Pilih Tanggal & Indikator Kuota Slot"
@@ -511,6 +567,11 @@ export default function OrderCatalogForm({ onOrderCreated }) {
         </div>
       </Card>
 
+        </>
+      )}
+
+      {currentStep === 3 && (
+        <>
       {/* LANGKAH 3: ADD-ONS & DATA PEMESAN */}
       <Card title="Langkah 3: Aksesoris & Data Pemesan" subtitle="Pastikan kontak aktif agar tidak terjadi kendala saat verifikasi">
         <div className="field">
@@ -611,6 +672,11 @@ export default function OrderCatalogForm({ onOrderCreated }) {
         </div>
       </Card>
 
+        </>
+      )}
+
+      {currentStep === 4 && (
+        <>
       {/* LANGKAH 4: RINCIAN 4 KOMPONEN BIAYA & PERSETUJUAN SYARAT */}
       <Card
         title="Langkah 4: Rincian 4 Komponen Biaya & Persetujuan Usaha"
@@ -681,12 +747,25 @@ export default function OrderCatalogForm({ onOrderCreated }) {
             variant="primary"
             size="lg"
             disabled={dailyLoad.isFull || !agreedToTerms}
-            style={{ minWidth: 260, fontSize: 15, fontWeight: 800 }}
+            style={{ minWidth: 220, fontSize: 14, fontWeight: 700 }}
           >
             Lanjut ke Pembayaran QRIS Dinamis ({formatRupiah(totalPrice)}) →
           </Button>
         </div>
       </Card>
+        </>
+      )}
+
+      <div className="row-between" style={{ paddingTop: 8 }}>
+        <Button type="button" variant="secondary" onClick={handlePreviousStep} disabled={currentStep === 1}>
+          Kembali
+        </Button>
+        {currentStep < 4 && (
+          <Button type="button" variant="primary" onClick={handleNextStep}>
+            Lanjutkan <span aria-hidden="true">→</span>
+          </Button>
+        )}
+      </div>
     </form>
   );
 }
