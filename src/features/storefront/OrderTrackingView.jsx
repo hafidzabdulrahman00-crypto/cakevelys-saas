@@ -460,6 +460,12 @@ export default function OrderTrackingView({ initialOrderCode = '', onPayOrder })
                     <span style={{ color: 'var(--text-muted)' }}>Metode Kirim:</span>
                     <Badge tone="neutral">{trackedOrder.deliveryMethod}</Badge>
                   </div>
+                  {trackedOrder.deliveryAddress && (
+                    <div style={{ paddingTop: 8, borderTop: '1px solid var(--border-soft)' }}>
+                      <div style={{ color: 'var(--text-muted)', marginBottom: 4 }}>Alamat pengiriman:</div>
+                      <div style={{ fontWeight: 600, lineHeight: 1.6 }}>{trackedOrder.deliveryAddress}</div>
+                    </div>
+                  )}
                   <div className="row-between">
                     <span style={{ color: 'var(--text-muted)' }}>Status Pembayaran:</span>
                     <Badge tone={paymentMeta?.tone || 'neutral'}>{paymentMeta?.label}</Badge>
