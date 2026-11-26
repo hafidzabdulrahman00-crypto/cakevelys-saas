@@ -3,7 +3,6 @@ import { CheckCircle2, ClipboardList, Clock3, Wallet } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import {
   AlertBanner,
-  Badge,
   Button,
   Card,
   EmptyState,
@@ -206,7 +205,7 @@ export default function OrdersAdminPage() {
           />
         </Card>
       ) : (
-        <div className="grid-2">
+        <div className="orders-list">
           {filteredOrders.map((order) => (
             <OrderCard
               key={order.id}
