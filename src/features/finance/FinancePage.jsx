@@ -13,29 +13,39 @@ const moneyShort = (value) => {
 };
 
 function FinanceTrendChart({ orders, purchases, complaints }) {
-  const months = useMemo(() => {
+  const [period, setPeriod] = React.useState(30);
+  const data = useMemo(() => {
     const now = new Date();
-    return Array.from({ length: 6 }, (_, index) => {
-      const date = new Date(now.getFullYear(), now.getMonth() - 5 + index, 1);
-      return {
-        key: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`,
-        label: date.toLocaleDateString('id-ID', { month: 'short' }),
+    now.setHours(0, 0, 0, 0);
+    const bucketSize = period <= 7 ? 1 : period <= 30 ? 2 : 5;
+    const buckets = [];
+    for (let offset = period - 1; offset >= 0; offset -= bucketSize) {
+      const startOffset = Math.min(offset, period - 1);
+      const endOffset = Math.max(0, offset - bucketSize + 1);
+      const date = new Date(now);
+      date.setDate(now.getDate() - startOffset);
+      const endDate = new Date(now);
+      endDate.setDate(now.getDate() - endOffset);
+      buckets.push({
+        key: date.toISOString().slice(0, 10),
+        label: bucketSize === 1
+          ? date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
+          : date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }),
+        rangeLabel: date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) +
+          (startOffset !== endOffset ? ' – ' + endDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) : ''),
         sales: 0,
         expenses: 0,
-      };
-    });
-  }, []);
-
-  const data = useMemo(() => {
-    const byMonth = Object.fromEntries(months.map((month) => [month.key, { ...month }]));
+        start: date,
+        end: endDate,
+      });
+    }
     const add = (dateValue, field, amount) => {
       if (!dateValue) return;
       const date = new Date(String(dateValue).slice(0, 10) + 'T00:00:00');
-      if (Number.isNaN(date.getTime())) return;
-      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-      if (byMonth[key]) byMonth[key][field] += Number(amount) || 0;
+      if (Number.isNaN(date.getTime()) || date < buckets[0].start || date > now) return;
+      const bucket = buckets.find((item) => date >= item.start && date <= item.end);
+      if (bucket) bucket[field] += Number(amount) || 0;
     };
-
     orders.filter((order) => order.paymentStatus === 'paid').forEach((order) => {
       add(order.deliveryDate, 'sales', order.pricing?.total);
     });
@@ -45,58 +55,71 @@ function FinanceTrendChart({ orders, purchases, complaints }) {
     complaints.filter((complaint) => complaint.resolutionType === 'refund_20').forEach((complaint) => {
       add(complaint.createdAt, 'expenses', complaint.compensationAmount);
     });
-    return months.map((month) => byMonth[month.key]);
-  }, [months, orders, purchases, complaints]);
+    return buckets;
+  }, [period, orders, purchases, complaints]);
 
   const max = Math.max(1, ...data.flatMap((item) => [item.sales, item.expenses]));
   const chartHeight = 170;
   const baseline = 190;
   const hasData = data.some((item) => item.sales > 0 || item.expenses > 0);
+  const chartWidth = Math.max(720, data.length * 42 + 70);
+  const step = (chartWidth - 80) / data.length;
 
   return (
     <section style={{ background: 'var(--bg-surface, #fff)', border: '1px solid var(--border-soft)', borderRadius: 16, padding: '20px 22px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap', marginBottom: 14 }}>
         <div>
           <div style={{ fontFamily: 'Georgia, serif', fontSize: 21, color: 'var(--text-primary)' }}>Arus keuangan</div>
-          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>Perbandingan penjualan dan pengeluaran · 6 bulan terakhir</div>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>Penjualan dan pengeluaran selama {period} hari terakhir</div>
         </div>
-        <div style={{ display: 'flex', gap: 16, alignItems: 'center', fontSize: 11, color: 'var(--text-muted)' }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><i style={{ width: 8, height: 8, borderRadius: 8, background: '#9a8064' }} /> Penjualan</span>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><i style={{ width: 8, height: 8, borderRadius: 8, background: '#d8c9b7' }} /> Pengeluaran</span>
+        <div style={{ display: 'flex', gap: 4, padding: 3, borderRadius: 10, background: 'var(--bg-muted, #f5f1ec)' }}>
+          {[7, 30, 60, 90].map((days) => (
+            <button key={days} type="button" onClick={() => setPeriod(days)} aria-pressed={period === days}
+              style={{ border: 0, borderRadius: 7, padding: '7px 10px', fontSize: 11, cursor: 'pointer', background: period === days ? '#fff' : 'transparent', color: period === days ? 'var(--text-primary)' : 'var(--text-muted)', boxShadow: period === days ? '0 1px 3px rgba(0,0,0,.08)' : 'none', fontWeight: period === days ? 600 : 400 }}>
+              {days === 7 ? '7 hari' : days === 30 ? '1 bulan' : days + ' hari'}
+            </button>
+          ))}
         </div>
+      </div>
+      <div style={{ display: 'flex', gap: 16, alignItems: 'center', fontSize: 11, color: 'var(--text-muted)', marginBottom: 8 }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><i style={{ width: 8, height: 8, borderRadius: 8, background: '#9a8064' }} /> Penjualan</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><i style={{ width: 8, height: 8, borderRadius: 8, background: '#d8c9b7' }} /> Pengeluaran</span>
       </div>
       {!hasData ? (
         <div style={{ minHeight: 170, display: 'grid', placeItems: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
-          Grafik akan muncul setelah ada transaksi pada periode ini.
+          Belum ada transaksi pada {period} hari terakhir.
         </div>
       ) : (
-        <div style={{ width: '100%', overflow: 'hidden' }}>
-          <svg viewBox="0 0 720 225" role="img" aria-label="Grafik penjualan dan pengeluaran enam bulan terakhir" style={{ width: '100%', display: 'block' }}>
+        <div style={{ width: '100%', overflowX: 'auto', overflowY: 'hidden' }}>
+          <svg viewBox={`0 0 ${chartWidth} 225`} role="img" aria-label={`Grafik penjualan dan pengeluaran ${period} hari terakhir`} style={{ width: '100%', minWidth: period > 30 ? 720 : '100%', display: 'block' }}>
             {[0, 1, 2, 3].map((tick) => {
               const y = baseline - (tick / 3) * chartHeight;
               return <g key={tick}>
-                <line x1="42" x2="704" y1={y} y2={y} stroke="var(--border-soft)" strokeDasharray="3 5" />
+                <line x1="42" x2={chartWidth - 12} y1={y} y2={y} stroke="var(--border-soft)" strokeDasharray="3 5" />
                 <text x="34" y={y + 4} textAnchor="end" fontSize="10" fill="var(--text-muted)">{moneyShort((max * tick) / 3)}</text>
               </g>;
             })}
             {data.map((item, index) => {
-              const center = 100 + index * 108;
+              const center = 48 + index * step + step / 2;
+              const barWidth = Math.max(4, Math.min(18, step * 0.32));
               const salesHeight = (item.sales / max) * chartHeight;
               const expenseHeight = (item.expenses / max) * chartHeight;
               return <g key={item.key}>
-                <rect x={center - 25} y={baseline - salesHeight} width="25" height={salesHeight} rx="4" fill="#9a8064">
-                  <title>{item.label}: penjualan {moneyShort(item.sales)}</title>
+                <rect x={center - barWidth - 2} y={baseline - salesHeight} width={barWidth} height={salesHeight} rx="3" fill="#9a8064">
+                  <title>{item.rangeLabel}: penjualan {moneyShort(item.sales)}</title>
                 </rect>
-                <rect x={center + 5} y={baseline - expenseHeight} width="25" height={expenseHeight} rx="4" fill="#d8c9b7">
-                  <title>{item.label}: pengeluaran {moneyShort(item.expenses)}</title>
+                <rect x={center + 2} y={baseline - expenseHeight} width={barWidth} height={expenseHeight} rx="3" fill="#d8c9b7">
+                  <title>{item.rangeLabel}: pengeluaran {moneyShort(item.expenses)}</title>
                 </rect>
-                <text x={center + 2} y="214" textAnchor="middle" fontSize="11" fill="var(--text-muted)">{item.label}</text>
+                {(index % (period <= 7 ? 1 : period <= 30 ? 2 : 2) === 0 || index === data.length - 1) && (
+                  <text x={center} y="214" textAnchor="middle" fontSize="10" fill="var(--text-muted)">{item.label}</text>
+                )}
               </g>;
             })}
           </svg>
         </div>
       )}
-      <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 5 }}>Penjualan dihitung dari pesanan lunas berdasarkan tanggal pengiriman. Pengeluaran dari nota bahan diterima dan kompensasi komplain.</div>
+      <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 5 }}>Penjualan dari pesanan lunas berdasarkan tanggal pengiriman. Pengeluaran dari nota bahan diterima dan kompensasi komplain.</div>
     </section>
   );
 }
