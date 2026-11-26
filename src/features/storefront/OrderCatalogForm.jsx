@@ -33,14 +33,14 @@ const ADDON_OPTIONS = [
   { id: 'add-topper', name: 'Topper Akrilik "Happy Birthday"', price: 15000 },
 ];
 
-const CATALOG_PHOTOS = [
-  { label: 'Custom character cake', url: '/images/catalog/IMG_9865.jpg', category: 'Cake' },
-  { label: 'Crown birthday cake', url: '/images/catalog/IMG_9867.jpg', category: 'Cake' },
-  { label: 'Custom portrait cake', url: '/images/catalog/IMG_9869.jpg', category: 'Cake' },
-  { label: 'Character face cake', url: '/images/catalog/IMG_9870.jpg', category: 'Cake' },
-  { label: 'Floral celebration cake', url: '/images/catalog/IMG_9871.jpg', category: 'Cake' },
-  { label: 'Custom message cookie', url: '/images/catalog/IMG_9866.jpg', category: 'Cookies' },
-  { label: 'Celebration cookie', url: '/images/catalog/IMG_9868.jpg', category: 'Cookies' },
+const PRESET_REFERENCES = [
+  { label: 'Custom Character Cake', url: '/images/catalog/IMG_9865.jpg' },
+  { label: 'Crown Birthday Cake', url: '/images/catalog/IMG_9867.jpg' },
+  { label: 'Custom Portrait Cake', url: '/images/catalog/IMG_9869.jpg' },
+  { label: 'Character Face Cake', url: '/images/catalog/IMG_9870.jpg' },
+  { label: 'Floral Celebration Cake', url: '/images/catalog/IMG_9871.jpg' },
+  { label: 'Custom Message Cookie', url: '/images/catalog/IMG_9866.jpg' },
+  { label: 'Celebration Cookie', url: '/images/catalog/IMG_9868.jpg' },
 ];
 
 const PRODUCT_IMAGES = {
