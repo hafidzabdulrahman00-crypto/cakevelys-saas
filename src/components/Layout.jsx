@@ -34,28 +34,28 @@ export default function Layout({ activePage, onNavigate, children }) {
 
   const navGroups = [
     {
-      label: 'Utama & SaaS (Anggota 1)',
+      label: 'Utama',
       items: [
-        { id: 'dashboard', label: 'Dashboard & Pengingat', icon: LayoutDashboard, pill: alertCount > 0 ? `${alertCount}` : 'ERP' },
-        { id: 'settings', label: 'Pengaturan Toko & QRIS', icon: Settings, pill: 'SaaS' },
+        { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, pill: alertCount > 0 ? `${alertCount}` : 'ERP' },
+        { id: 'settings', label: 'Pengaturan toko', icon: Settings, pill: 'SaaS' },
       ],
     },
     {
-      label: 'Sisi Pelanggan (Anggota 2)',
-      items: [{ id: 'storefront', label: 'Pesan Mandiri & Lacak', icon: Store, pill: 'Portal' }],
+      label: 'Pelanggan',
+      items: [{ id: 'storefront', label: 'Portal pelanggan', icon: Store, pill: 'Portal' }],
     },
     {
-      label: 'Order & Pelanggan (Anggota 3)',
+      label: 'Operasional',
       items: [
-        { id: 'orders-admin', label: 'Pesanan & Tracking', icon: ClipboardList, pill: waitingVerifyCount > 0 ? `${waitingVerifyCount} cek` : 'ERP' },
-        { id: 'crm', label: 'Pelanggan & Komplain', icon: Users, pill: 'CRM' },
+        { id: 'orders-admin', label: 'Pesanan', icon: ClipboardList, pill: waitingVerifyCount > 0 ? `${waitingVerifyCount} cek` : 'ERP' },
+        { id: 'crm', label: 'Pelanggan & komplain', icon: Users, pill: 'CRM' },
       ],
     },
     {
-      label: 'Bahan & Keuangan (Anggota 4)',
+      label: 'Bisnis',
       items: [
-        { id: 'scm', label: 'Pemasok & Stok Bahan', icon: Package, pill: lowStockCount > 0 ? `${lowStockCount} tipis` : 'SCM' },
-        { id: 'finance', label: 'Keuangan Bulanan', icon: Wallet, pill: 'ERP' },
+        { id: 'scm', label: 'Stok & pemasok', icon: Package, pill: lowStockCount > 0 ? `${lowStockCount} tipis` : 'SCM' },
+        { id: 'finance', label: 'Keuangan', icon: Wallet, pill: 'ERP' },
       ],
     },
   ];
@@ -78,7 +78,7 @@ export default function Layout({ activePage, onNavigate, children }) {
           <div className="brand-mark">C</div>
           <div style={{ minWidth: 0 }}>
             <div className="brand-title">Cakevelys SaaS</div>
-            <div className="brand-sub">ERP • SCM • CRM Kue Custom</div>
+            <div className="brand-sub">Manajemen bisnis kue</div>
           </div>
           <button
             type="button"
