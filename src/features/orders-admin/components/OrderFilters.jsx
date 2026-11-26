@@ -8,15 +8,15 @@ export default function OrderFilters({ filters, onChange, onClear, resultCount, 
 
   return (
     <Card
-      title="Filter Antrean Pesanan"
-      subtitle={`Menampilkan ${resultCount} dari ${totalCount} pesanan`}
+      title="Cari & filter"
+      subtitle={`${resultCount} dari ${totalCount} pesanan`}
       action={
         <Button size="sm" variant="ghost" onClick={onClear}>
-          <X size={14} /> Reset Filter
+          <X size={14} /> Reset
         </Button>
       }
     >
-      <div className="grid-3">
+      <div className="grid-3 orders-filter-grid">
         <div className="field">
           <label>Cari pesanan</label>
           <div style={{ position: 'relative' }}>
