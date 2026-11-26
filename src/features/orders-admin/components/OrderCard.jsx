@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CalendarDays, Check, Clock3, CreditCard, Instagram, Phone, RotateCcw, UserRound, X } from 'lucide-react';
+import { CalendarDays, Check, Clock3, CreditCard, Instagram, Phone, MapPin, RotateCcw, UserRound, X } from 'lucide-react';
 import {
   AlertBanner,
   Badge,
@@ -86,6 +86,11 @@ export default function OrderCard({
               <InfoLine icon={<CalendarDays size={15} />}>
                 {formatDateId(order.deliveryDate)} · {order.deliveryTime || '13:00'} WIB
               </InfoLine>
+              {order.deliveryAddress && (
+                <InfoLine icon={<MapPin size={15} />}>
+                  <span><strong>Alamat kirim:</strong> {order.deliveryAddress}</span>
+                </InfoLine>
+              )}
             </div>
             {customer?.notes && (
               <p style={{ marginTop: 10, fontSize: 12, color: 'var(--cocoa-soft)' }}>
