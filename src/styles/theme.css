@@ -1305,3 +1305,79 @@ body { background: var(--bg-canvas); }
   .storefront-content .catalog-product-card strong { font-size: 13px !important; }
   .storefront-content .catalog-product-card span { line-height: 1.5; }
 }
+
+
+/* Dashboard mobile: prevent clipped stats, panels and recent orders */
+@media (max-width: 600px) {
+  .admin-dashboard {
+    width: 100%;
+    min-width: 0;
+    gap: 22px !important;
+    overflow-x: clip;
+  }
+  .admin-dashboard > div,
+  .admin-dashboard section {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .admin-dashboard h1 {
+    max-width: 100%;
+    font-size: clamp(25px, 7vw, 32px) !important;
+    line-height: 1.2 !important;
+    overflow-wrap: anywhere;
+  }
+  .admin-dashboard > div:first-child {
+    align-items: flex-start !important;
+    gap: 12px !important;
+  }
+  .admin-dashboard > div:first-child > div { min-width: 0; }
+  .admin-dashboard > div:first-child .btn { flex: 0 0 auto; white-space: nowrap; }
+  .admin-dashboard .dashboard-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .admin-dashboard .dashboard-stats > div {
+    min-width: 0;
+    padding: 14px 10px !important;
+    border-left: 0 !important;
+  }
+  .admin-dashboard .dashboard-stats > div:nth-child(2) {
+    border-left: 1px solid var(--border-soft) !important;
+  }
+  .admin-dashboard .dashboard-stats > div:nth-child(3) {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--border-soft);
+    padding-left: 0 !important;
+  }
+  .admin-dashboard .dashboard-stats > div:nth-child(3) > div:last-child {
+    font-size: clamp(19px, 6vw, 24px) !important;
+    overflow-wrap: anywhere;
+  }
+  .admin-dashboard .dashboard-overview-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 22px !important;
+  }
+  .admin-dashboard .dashboard-overview-grid > section {
+    min-width: 0;
+    width: 100%;
+  }
+  .admin-dashboard .dashboard-overview-grid > section:last-child {
+    padding: 17px !important;
+  }
+  .admin-dashboard .dashboard-latest-order {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 8px 10px !important;
+    padding: 13px 0 !important;
+  }
+  .admin-dashboard .dashboard-latest-order > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .admin-dashboard .dashboard-latest-order > span:last-child {
+    align-items: flex-start !important;
+  }
+  .admin-dashboard .dashboard-latest-order .badge {
+    max-width: 100%;
+    white-space: normal;
+    text-align: left;
+  }
+}
