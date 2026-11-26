@@ -160,7 +160,7 @@ export default function OrdersAdminPage() {
         />
       )}
 
-      <div className="grid-4">
+      <div className="grid-4 orders-page-stats">
         <StatCard label="Total Pesanan" value={stats.total} hint="Semua status pembayaran" icon={<ClipboardList size={17} />} />
         <StatCard
           label="Menunggu Verifikasi"
@@ -177,20 +177,24 @@ export default function OrdersAdminPage() {
         />
       </div>
 
-      <ScheduleBoard
+      <div className="orders-page-schedule">
+        <ScheduleBoard
         orders={orders}
         getDailyLoad={getDailyLoad}
         selectedDate={filters.deliveryDate}
         onSelectDate={(deliveryDate) => setFilters((prev) => ({ ...prev, deliveryDate }))}
-      />
+        />
+      </div>
 
-      <OrderFilters
+      <div className="orders-page-filters">
+        <OrderFilters
         filters={filters}
         onChange={setFilters}
         onClear={() => setFilters(INITIAL_FILTERS)}
         resultCount={filteredOrders.length}
         totalCount={orders.length}
-      />
+        />
+      </div>
 
       {filteredOrders.length === 0 ? (
         <Card title="Hasil Filter">
