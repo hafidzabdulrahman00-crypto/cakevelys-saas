@@ -144,10 +144,8 @@ export default function OrdersAdminPage() {
   return (
     <div className="stack-md">
       <PageHeader
-        title="Manajemen Pesanan, Verifikasi & Tracking"
-        subtitle={`Antrean pesanan otomatis dari portal pelanggan ${currentTenant.name}.`}
-        module="ERP Order • Anggota 3"
-        actions={<Badge tone="primary">Full Payment • Tanpa DP</Badge>}
+        title="Pesanan"
+        subtitle={`Kelola pesanan dan jadwal produksi ${currentTenant.name}.`}
       />
 
       {notice && (
@@ -162,12 +160,6 @@ export default function OrdersAdminPage() {
           }
         />
       )}
-
-      <AlertBanner
-        tone="warning"
-        title="Kebijakan Pembatalan Pelanggan"
-        description="Pesanan lunas tidak dapat dibatalkan dan tidak ada refund. Satu-satunya perubahan yang tersedia adalah Reschedule maksimal H-1. Komplain kesalahan produksi dicatat terpisah di modul CRM."
-      />
 
       <div className="grid-4">
         <StatCard label="Total Pesanan" value={stats.total} hint="Semua status pembayaran" icon={<ClipboardList size={17} />} />
