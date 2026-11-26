@@ -25,8 +25,8 @@ export default function Layout({ activePage, onNavigate, children }) {
 
   return (
     <div className="app-shell">
-      <div className={\`sidebar-backdrop \${mobileOpen ? 'open' : ''}\`} onClick={() => setMobileOpen(false)} aria-hidden="true" />
-      <aside className={\`sidebar \${mobileOpen ? 'open' : ''}\`}>
+      <div className={`sidebar-backdrop ${mobileOpen ? 'open' : ''}`} onClick={() => setMobileOpen(false)} aria-hidden="true" />
+      <aside className={`sidebar ${mobileOpen ? 'open' : ''}`}>
         <div className="sidebar-brand">
           <div className="brand-mark">C</div>
           <div style={{ minWidth: 0 }}>
@@ -44,7 +44,7 @@ export default function Layout({ activePage, onNavigate, children }) {
             const Icon = item.icon;
             const isActive = activePage === item.id;
             return (
-              <button key={item.id} type="button" className={\`nav-item \${isActive ? 'active' : ''}\`} onClick={() => handleNav(item.id)}>
+              <button key={item.id} type="button" className={`nav-item ${isActive ? 'active' : ''}`} onClick={() => handleNav(item.id)}>
                 <span className="nav-item-left"><Icon size={16} /><span>{item.label}</span></span>
               </button>
             );
@@ -52,7 +52,7 @@ export default function Layout({ activePage, onNavigate, children }) {
         </nav>
 
         <div className="sidebar-secondary-link">
-          <button type="button" className={\`nav-item \${activePage === 'storefront' ? 'active' : ''}\`} onClick={() => handleNav('storefront')}>
+          <button type="button" className={`nav-item ${activePage === 'storefront' ? 'active' : ''}`} onClick={() => handleNav('storefront')}>
             <span className="nav-item-left"><Store size={16} /><span>Lihat toko</span></span>
             <span className="sidebar-external-mark">↗</span>
           </button>
