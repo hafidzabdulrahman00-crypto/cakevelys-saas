@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CalendarDays, Check, Clock3, CreditCard, Instagram, Phone, MapPin, RotateCcw, UserRound, X } from 'lucide-react';
+import { CalendarDays, Check, ChevronDown, ChevronUp, Clock3, CreditCard, Instagram, Phone, MapPin, RotateCcw, UserRound, X } from 'lucide-react';
 import {
   AlertBanner,
   Badge,
@@ -39,6 +39,7 @@ export default function OrderCard({
   onReschedule,
 }) {
   const [rescheduleOpen, setRescheduleOpen] = useState(false);
+  const [expanded, setExpanded] = useState(order.paymentStatus === 'waiting_verification');
   const paymentMeta = PAYMENT_STATUS_META[order.paymentStatus] || { label: order.paymentStatus, tone: 'neutral' };
   const statusMeta = ORDER_STATUS_META[order.orderStatus] || { label: order.orderStatus, tone: 'neutral' };
   const today = todayIso();
@@ -63,10 +64,30 @@ export default function OrderCard({
           <Button size="sm" variant="secondary" onClick={() => setRescheduleOpen(true)} disabled={!canReschedule}>
             <RotateCcw size={14} /> Reschedule
           </Button>
+          <Button size="sm" variant="ghost" onClick={() => setExpanded((value) => !value)}>
+            {expanded ? <><ChevronUp size={14} /> Tutup detail</> : <><ChevronDown size={14} /> Detail</>}
+          </Button>
         </div>
       }
     >
-      <div className="grid-2">
+      <div className="row-between" style={{ gap: 12, flexWrap: 'wrap', padding: '2px 0 4px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+          <div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Pemesan</div>
+            <strong style={{ fontSize: 14 }}>{order.customerName}</strong>
+          </div>
+          <div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Jadwal</div>
+            <strong style={{ fontSize: 13 }}>{formatDateId(order.deliveryDate)} · {order.deliveryTime || '13:00'} WIB</strong>
+          </div>
+          <div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Total</div>
+            <strong style={{ fontSize: 14 }}>{formatRupiah(order.pricing?.total)}</strong>
+          </div>
+        </div>
+        {order.deliveryAddress && <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Alamat: {order.deliveryAddress}</span>}
+      </div>
+      {expanded && <div className="grid-2">
         <div className="stack-md">
           <div
             style={{
@@ -212,7 +233,7 @@ export default function OrderCard({
             </span>
           </div>
         </div>
-      </div>
+      </div>}
 
       <RescheduleDialog
         open={rescheduleOpen}
