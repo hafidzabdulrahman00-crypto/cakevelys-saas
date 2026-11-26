@@ -73,6 +73,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
   const [customerName, setCustomerName] = useState('');
   const [customerInstagram, setCustomerInstagram] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
+  const [deliveryAddress, setDeliveryAddress] = useState('');
   const [customerNotes, setCustomerNotes] = useState('');
   const [referenceImageUrl, setReferenceImageUrl] = useState(PRESET_REFERENCES[0].url);
 
@@ -147,10 +148,14 @@ export default function OrderCatalogForm({ onOrderCreated }) {
         setFormError(`Slot produksi pada tanggal ${formatDateId(deliveryDate)} sudah penuh. Silakan pilih tanggal lain.`);
         return;
       }
+      if (deliveryMethod !== 'pickup' && !deliveryAddress.trim()) {
+        setFormError('Masukkan alamat lengkap untuk pengiriman kue.');
+        return;
+      }
     }
     if (currentStep === 3) {
-      if (!customerName.trim() || !customerInstagram.trim() || !customerPhone.trim()) {
-        setFormError('Lengkapi nama, Instagram, dan nomor WhatsApp terlebih dahulu.');
+      if (!customerName.trim() || !customerPhone.trim()) {
+        setFormError('Lengkapi nama dan nomor WhatsApp terlebih dahulu.');
         return;
       }
     }
@@ -176,16 +181,16 @@ export default function OrderCatalogForm({ onOrderCreated }) {
       setFormError('Nama lengkap pemesan wajib diisi.');
       return;
     }
-    if (!customerInstagram.trim()) {
-      setFormError('Akun Instagram wajib diisi (untuk konfirmasi preview foto kue sebelum kirim).');
-      return;
-    }
     if (!customerPhone.trim()) {
       setFormError('Nomor WhatsApp/telepon aktif wajib diisi untuk koordinasi pengiriman.');
       return;
     }
     if (!deliveryDate) {
       setFormError('Silakan tentukan tanggal pengiriman kue.');
+      return;
+    }
+    if (deliveryMethod !== 'pickup' && !deliveryAddress.trim()) {
+      setFormError('Masukkan alamat lengkap untuk pengiriman kue.');
       return;
     }
     if (dailyLoad.isFull) {
@@ -206,8 +211,9 @@ export default function OrderCatalogForm({ onOrderCreated }) {
 
     const orderPayload = {
       customerName: customerName.trim(),
-      customerInstagram: customerInstagram.trim().startsWith('@') ? customerInstagram.trim() : `@${customerInstagram.trim()}`,
+      customerInstagram: customerInstagram.trim() ? (customerInstagram.trim().startsWith('@') ? customerInstagram.trim() : `@${customerInstagram.trim()}`) : '-',
       customerPhone: customerPhone.trim(),
+      deliveryAddress: deliveryMethod === 'pickup' ? '' : deliveryAddress.trim(),
       customerNotes: customerNotes.trim(),
       deliveryDate,
       deliveryTime,
@@ -257,7 +263,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
         <div className="row-between" style={{ marginBottom: 12 }}>
           <div>
             <div style={{ color: 'var(--text-muted)', fontSize: 11, fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase' }}>Pemesanan kue</div>
-            <strong style={{ color: 'var(--cocoa)', fontSize: 16 }}>{['Produk & desain', 'Jadwal pengiriman', 'Data pemesan', 'Konfirmasi pesanan'][currentStep - 1]}</strong>
+            <strong style={{ color: 'var(--cocoa)', fontSize: 16 }}>{['Pilih kue', 'Jadwal & pengiriman', 'Data pemesan', 'Periksa pesanan'][currentStep - 1]}</strong>
           </div>
           <span style={{ color: 'var(--primary)', fontSize: 12, fontWeight: 700 }}>Langkah {currentStep} dari 4</span>
         </div>
@@ -304,7 +310,8 @@ export default function OrderCatalogForm({ onOrderCreated }) {
                   </div>
                   <div style={{ padding: '12px 13px 14px' }}>
                     <strong style={{ display: 'block', color: 'var(--cocoa)', fontSize: 14, lineHeight: 1.35 }}>{item.name}</strong>
-                    <span style={{ display: 'block', marginTop: 5, color: 'var(--primary)', fontSize: 13, fontWeight: 800 }}>Mulai {formatRupiah(item.basePrice)}</span>
+                    <span style={{ display: 'block', marginTop: 4, color: 'var(--text-muted)', fontSize: 11 }}>{item.description || (item.category === 'Cookies' ? 'Cookies pilihan untuk menemani momen spesial.' : 'Kue yang dapat disesuaikan dengan momen spesialmu.')}</span>
+                    <span style={{ display: 'block', marginTop: 8, color: 'var(--primary)', fontSize: 13, fontWeight: 800 }}>Mulai {formatRupiah(item.basePrice)}</span>
                   </div>
                 </button>
               );
@@ -406,8 +413,8 @@ export default function OrderCatalogForm({ onOrderCreated }) {
         <>
       {/* LANGKAH 2: JADWAL & KUOTA SLOT */}
       <Card
-        title="Langkah 2: Pilih Tanggal & Indikator Kuota Slot"
-        subtitle="Sistem membaca kapasitas dapur secara real-time untuk mencegah penumpukan pesanan"
+        title="Jadwal & pengiriman"
+        subtitle="Tentukan kapan dan bagaimana pesanan diterima."
       >
         <div className="grid-2" style={{ gap: 16 }}>
           <div className="field">
@@ -519,6 +526,13 @@ export default function OrderCatalogForm({ onOrderCreated }) {
             </div>
           </div>
         </div>
+        {deliveryMethod !== 'pickup' && (
+          <div className="field" style={{ marginTop: 16 }}>
+            <label className="field-label">Alamat lengkap pengiriman *</label>
+            <textarea className="textarea" rows={3} value={deliveryAddress} onChange={(e) => setDeliveryAddress(e.target.value)} placeholder="Nama jalan, nomor rumah/kos, RT/RW, kelurahan, kecamatan, kota, dan patokan lokasi" />
+            <div className="field-hint">Pastikan alamat dan patokan lokasi sudah benar agar kurir mudah menemukan tujuan.</div>
+          </div>
+        )}
       </Card>
 
         </>
@@ -589,7 +603,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
           </div>
 
           <div className="field">
-            <label className="field-label">Username Instagram (Wajib DM) *</label>
+            <label className="field-label">Username Instagram (opsional)</label>
             <input
               type="text"
               className="input"
@@ -598,7 +612,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
               onChange={(e) => setCustomerInstagram(e.target.value)}
               required
             />
-            <div className="field-hint">Untuk kirim foto hasil jadi sebelum diantar</div>
+            <div className="field-hint">Boleh dikosongkan. Konfirmasi utama dilakukan melalui WhatsApp.</div>
           </div>
 
           <div className="field">
@@ -638,7 +652,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
       >
         <div style={{ background: 'var(--bg-canvas)', borderRadius: 12, padding: 16, border: '1px solid var(--border-soft)' }}>
           <h4 style={{ fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.5, color: 'var(--cocoa-soft)', marginBottom: 12 }}>
-            Kalkulasi Transparan Pembayaran
+            Ringkasan pembayaran
           </h4>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13.5 }}>
             <div className="row-between">
@@ -675,7 +689,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
         {/* KOTAK KETENTUAN USAHA BAKERY */}
         <div style={{ marginTop: 16, padding: 14, background: 'var(--bg-blush)', borderRadius: 10, border: '1px solid var(--primary-soft)' }}>
           <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--primary)', marginBottom: 6 }}>
-            📜 Ketentuan Resmi Pemesanan ({currentTenant.name}):
+            Sebelum melanjutkan, perhatikan ketentuan berikut:
           </div>
           <div style={{ fontSize: 12, color: 'var(--cocoa-soft)', lineHeight: 1.55 }}>
             {currentTenant.termsText || '100% Homemade & Freshly Baked. Pembayaran penuh di muka (Full Payment). Pesanan TIDAK dapat dibatalkan & TIDAK ada refund setelah pembayaran. Perubahan jadwal (Reschedule) hanya diperkenankan MAKSIMAL H-1 sebelum tanggal kirim.'}
@@ -716,7 +730,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
         </Button>
         {currentStep < 4 && (
           <Button type="button" variant="primary" onClick={handleNextStep}>
-            {currentStep === 1 ? 'Lanjut: Jadwal & Pengiriman' : currentStep === 2 ? 'Lanjut: Data Pemesan' : 'Lanjut: Konfirmasi Pesanan'} <span aria-hidden="true">→</span>
+            {currentStep === 1 ? 'Lanjut ke jadwal' : currentStep === 2 ? 'Lanjut ke data pemesan' : 'Periksa pesanan'} <span aria-hidden="true">→</span>
           </Button>
         )}
       </div>
