@@ -1273,3 +1273,35 @@ body { background: var(--bg-canvas); }
   .storefront-content button { max-width: 100%; }
   .storefront-footer { padding: 16px 0 22px; font-size: 9px; }
 }
+
+
+/* Mobile cake catalog: horizontal swipe cards */
+@media (max-width: 600px) {
+  .storefront-content .catalog-product-strip {
+    display: flex !important;
+    gap: 12px !important;
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin: 0 -16px;
+    padding: 3px 16px 14px;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .storefront-content .catalog-product-strip::-webkit-scrollbar { display: none; }
+  .storefront-content .catalog-product-card {
+    flex: 0 0 72%;
+    min-width: 0;
+    max-width: 260px;
+    scroll-snap-align: start;
+  }
+  .storefront-content .catalog-product-card > div:first-child {
+    aspect-ratio: 1 / 1.05 !important;
+  }
+  .storefront-content .catalog-product-card > div:last-child {
+    padding: 10px 11px 12px !important;
+  }
+  .storefront-content .catalog-product-card strong { font-size: 13px !important; }
+  .storefront-content .catalog-product-card span { line-height: 1.5; }
+}
