@@ -329,7 +329,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
 
       {currentStep === 1 && (
         <Card title="Pilih kue favoritmu" subtitle="Pilih salah satu koleksi di bawah, lalu atur detail sesuai keinginanmu.">
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 14 }}>
+          <div className="catalog-product-strip" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 14 }}>
             {currentTenant.catalog.map((item) => {
               const isSelected = selectedProduct?.id === item.id;
               const imageUrl = PRODUCT_IMAGES[item.category] || PRODUCT_IMAGES.Cake;
@@ -337,6 +337,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
                 <button
                   key={item.id}
                   type="button"
+                  className="catalog-product-card"
                   onClick={() => setSelectedProduct(item)}
                   aria-pressed={isSelected}
                   style={{
