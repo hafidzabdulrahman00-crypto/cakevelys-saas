@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef } from 'react';
+import { Bike, Sparkles, Store, Truck } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { Badge, Button, Card, formatRupiah, formatDateId } from '../../components/ui';
 
@@ -475,7 +476,10 @@ export default function OrderCatalogForm({ onOrderCreated }) {
 
             <details open style={{ marginTop: 20, borderTop: '1px solid var(--border-soft)', paddingTop: 16 }} className="order-customize-panel">
               <summary style={{ cursor: 'pointer', color: 'var(--cocoa)', fontSize: 14, fontWeight: 800, listStylePosition: 'inside' }}>
-                <span className="customize-summary-title">✦ Sesuaikan kue pilihanmu</span>
+                <span className="customize-summary-title">
+                  <span className="inline-icon-chip" aria-hidden="true"><Sparkles size={14} /></span>
+                  Sesuaikan kue pilihanmu
+                </span>
                 <span className="customize-summary-hint">Atur rasa, ukuran, dekorasi, tulisan, dan inspirasi desain di sini</span>
               </summary>
               <div className="grid-2" style={{ marginTop: 16, gap: 14 }}>
@@ -676,8 +680,13 @@ export default function OrderCatalogForm({ onOrderCreated }) {
                   onClick={() => setDeliveryMethod('instant')}
                   aria-pressed={deliveryMethod === 'instant'}
                 >
-                  <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--cocoa)' }}>🚗 Kurir Instant (+Rp25.000)</div>
-                  <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>Rekomendasi kue bertingkat / bento</div>
+                  <div className="choice-card-head">
+                    <span className="choice-icon-badge" aria-hidden="true"><Truck size={16} /></span>
+                    <div>
+                      <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--cocoa)' }}>Kurir Instant (+Rp25.000)</div>
+                      <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>Rekomendasi kue bertingkat / bento</div>
+                    </div>
+                  </div>
                 </button>
 
                 <button
@@ -686,8 +695,13 @@ export default function OrderCatalogForm({ onOrderCreated }) {
                   onClick={() => setDeliveryMethod('sameday')}
                   aria-pressed={deliveryMethod === 'sameday'}
                 >
-                  <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--cocoa)' }}>🛵 Same-Day (+Rp15.000)</div>
-                  <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>Untuk cookies atau kue tahan guncangan</div>
+                  <div className="choice-card-head">
+                    <span className="choice-icon-badge" aria-hidden="true"><Bike size={16} /></span>
+                    <div>
+                      <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--cocoa)' }}>Same-Day (+Rp15.000)</div>
+                      <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>Untuk cookies atau kue tahan guncangan</div>
+                    </div>
+                  </div>
                 </button>
 
                 <button
@@ -696,8 +710,13 @@ export default function OrderCatalogForm({ onOrderCreated }) {
                   onClick={() => setDeliveryMethod('pickup')}
                   aria-pressed={deliveryMethod === 'pickup'}
                 >
-                  <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--cocoa)' }}>🏠 Ambil Sendiri (Rp0)</div>
-                  <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>Pick-up langsung ke studio Cakevelys</div>
+                  <div className="choice-card-head">
+                    <span className="choice-icon-badge" aria-hidden="true"><Store size={16} /></span>
+                    <div>
+                      <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--cocoa)' }}>Ambil Sendiri (Rp0)</div>
+                      <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>Pick-up langsung ke studio Cakevelys</div>
+                    </div>
+                  </div>
                 </button>
               </div>
             </div>

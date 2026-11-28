@@ -1,5 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, CakeSlice, CreditCard, Search } from 'lucide-react';
+import {
+  ArrowLeft,
+  Award,
+  CakeSlice,
+  CalendarClock,
+  CreditCard,
+  Crown,
+  QrCode,
+  Search,
+  Sparkles,
+} from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import OrderCatalogForm from './OrderCatalogForm';
 import QrisPaymentView from './QrisPaymentView';
@@ -19,66 +29,104 @@ export default function StorefrontPage({ onBackToAdmin }) {
 
   const shellRef = useRef(null);
   const orderSectionRef = useRef(null);
-  const pointerRafRef = useRef(0);
+  const parallaxCtrlRef = useRef(null);
 
-  // Passive scroll parallax updating CSS custom properties without React re-renders
+  // Damped inertial rAF lerp parallax engine (scroll + pointer, auto-idle at rest, 0 React re-renders)
   useEffect(() => {
     const shellEl = shellRef.current;
     if (!shellEl || typeof window === 'undefined') return undefined;
 
     const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    if (prefersReduced) return undefined;
+    if (prefersReduced) {
+      shellEl.style.setProperty('--p-scroll', '0');
+      shellEl.style.setProperty('--p-x', '0');
+      shellEl.style.setProperty('--p-y', '0');
+      return undefined;
+    }
 
-    let scrollRafId = 0;
-    const applyScrollParallax = () => {
-      scrollRafId = 0;
-      const clamped = Math.min(window.scrollY || 0, 700);
-      shellEl.style.setProperty('--parallax-slow', `${(clamped * 0.08).toFixed(1)}px`);
-      shellEl.style.setProperty('--parallax-med', `${(clamped * 0.14 - 18).toFixed(1)}px`);
-      shellEl.style.setProperty('--parallax-fast', `${(clamped * -0.11).toFixed(1)}px`);
+    const target = { scroll: 0, x: 0, y: 0 };
+    const current = { scroll: 0, x: 0, y: 0 };
+    let rafId = 0;
+
+    const writeVars = () => {
+      shellEl.style.setProperty('--p-scroll', current.scroll.toFixed(4));
+      shellEl.style.setProperty('--p-x', current.x.toFixed(4));
+      shellEl.style.setProperty('--p-y', current.y.toFixed(4));
     };
 
-    const handleScroll = () => {
-      if (!scrollRafId) {
-        scrollRafId = window.requestAnimationFrame(applyScrollParallax);
+    const tick = () => {
+      current.scroll += (target.scroll - current.scroll) * 0.08;
+      current.x += (target.x - current.x) * 0.075;
+      current.y += (target.y - current.y) * 0.075;
+
+      writeVars();
+
+      const stillMoving =
+        Math.abs(target.scroll - current.scroll) > 0.0006 ||
+        Math.abs(target.x - current.x) > 0.0006 ||
+        Math.abs(target.y - current.y) > 0.0006;
+
+      if (stillMoving) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        current.scroll = target.scroll;
+        current.x = target.x;
+        current.y = target.y;
+        writeVars();
+        rafId = 0;
       }
     };
 
-    applyScrollParallax();
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    const ensureLoop = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const updateScrollTarget = () => {
+      target.scroll = Math.min(Math.max((window.scrollY || 0) / 520, 0), 1.35);
+      ensureLoop();
+    };
+
+    parallaxCtrlRef.current = {
+      setPointer: (nx, ny) => {
+        target.x = Math.max(-1, Math.min(1, nx));
+        target.y = Math.max(-1, Math.min(1, ny));
+        ensureLoop();
+      },
+      resetPointer: () => {
+        target.x = 0;
+        target.y = 0;
+        ensureLoop();
+      },
+    };
+
+    target.scroll = Math.min(Math.max((window.scrollY || 0) / 520, 0), 1.35);
+    current.scroll = target.scroll;
+    writeVars();
+
+    window.addEventListener('scroll', updateScrollTarget, { passive: true });
 
     return () => {
-      window.removeEventListener('scroll', handleScroll);
-      if (scrollRafId) window.cancelAnimationFrame(scrollRafId);
-      if (pointerRafRef.current) window.cancelAnimationFrame(pointerRafRef.current);
+      window.removeEventListener('scroll', updateScrollTarget);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      parallaxCtrlRef.current = null;
     };
   }, []);
 
   const handleHeroPointerMove = (event) => {
-    const shellEl = shellRef.current;
-    if (!shellEl || typeof window === 'undefined') return;
+    if (typeof window === 'undefined') return;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
     if (!window.matchMedia?.('(hover: hover)')?.matches) return;
 
     const rect = event.currentTarget.getBoundingClientRect();
-    const ratioX = (event.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
-    const offsetX = Math.max(-6, Math.min(6, ratioX * 12));
-
-    if (pointerRafRef.current) window.cancelAnimationFrame(pointerRafRef.current);
-    pointerRafRef.current = window.requestAnimationFrame(() => {
-      pointerRafRef.current = 0;
-      shellEl.style.setProperty('--pointer-x', `${offsetX.toFixed(1)}px`);
-    });
+    const nx = ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+    const ny = ((event.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+    parallaxCtrlRef.current?.setPointer(nx, ny);
   };
 
   const handleHeroPointerLeave = () => {
-    const shellEl = shellRef.current;
-    if (!shellEl) return;
-    if (pointerRafRef.current) window.cancelAnimationFrame(pointerRafRef.current);
-    pointerRafRef.current = window.requestAnimationFrame(() => {
-      pointerRafRef.current = 0;
-      shellEl.style.setProperty('--pointer-x', '0px');
-    });
+    parallaxCtrlRef.current?.resetPointer();
   };
 
   const scrollToContent = () => {
@@ -145,34 +193,102 @@ export default function StorefrontPage({ onBackToAdmin }) {
           onPointerMove={handleHeroPointerMove}
           onPointerLeave={handleHeroPointerLeave}
         >
-          <div className="storefront-hero-glow" aria-hidden="true" />
-          <div className="storefront-hero-copy">
+          <div
+            className="storefront-hero-glow parallax-layer"
+            style={{ '--depth-x': '12px', '--depth-y': '10px', '--depth-scroll': '-18px' }}
+            aria-hidden="true"
+          />
+
+          <div
+            className="storefront-hero-copy parallax-layer"
+            style={{ '--depth-x': '-5px', '--depth-y': '-4px', '--depth-scroll': '-10px' }}
+          >
             <span className="storefront-eyebrow"><span className="storefront-eyebrow-line" /> THE ART OF CELEBRATION</span>
             <h1>Made to make<br /><em>moments sweeter.</em></h1>
             <p>Setiap perayaan punya ceritanya sendiri. Kami hadirkan kue custom yang dibuat dengan detail, rasa, dan sentuhan personal.</p>
             <button className="storefront-hero-cta" type="button" onClick={handleExploreCatalog}>
-              Temukan kue istimewa <span aria-hidden="true">→</span>
+              <Sparkles size={15} className="cta-icon-sparkle" aria-hidden="true" />
+              Temukan kue istimewa
+              <span className="cta-icon-arrow" aria-hidden="true">→</span>
             </button>
-            <div className="storefront-hero-note"><span>01</span> HANDCRAFTED WITH LOVE · MADE FOR YOUR MOMENT</div>
+
+            <div className="storefront-hero-highlights">
+              <div
+                className="hero-highlight-pill parallax-layer"
+                style={{ '--depth-x': '-4px', '--depth-y': '-4px', '--depth-scroll': '-6px' }}
+              >
+                <span className="hero-pill-icon" aria-hidden="true"><Sparkles size={14} /></span>
+                <span>100% Homemade</span>
+              </div>
+              <div
+                className="hero-highlight-pill parallax-layer"
+                style={{ '--depth-x': '4px', '--depth-y': '-6px', '--depth-scroll': '-11px' }}
+              >
+                <span className="hero-pill-icon" aria-hidden="true"><CalendarClock size={14} /></span>
+                <span>Slot Harian Terjaga</span>
+              </div>
+              <div
+                className="hero-highlight-pill parallax-layer"
+                style={{ '--depth-x': '8px', '--depth-y': '-4px', '--depth-scroll': '-16px' }}
+              >
+                <span className="hero-pill-icon" aria-hidden="true"><QrCode size={14} /></span>
+                <span>QRIS Nominal Pas</span>
+              </div>
+            </div>
           </div>
 
           <div className="storefront-hero-visual">
-            <div className="storefront-hero-img-frame">
-              <img
-                src="/images/catalog/IMG_9867.jpg"
-                alt="Koleksi custom cake Cakevelys"
-                decoding="async"
-                fetchPriority="high"
-              />
-            </div>
-            <div className="storefront-hero-mini-card" aria-hidden="true">
-              <img src="/images/catalog/IMG_9871.jpg" alt="" decoding="async" />
-              <div>
-                <strong>Floral & Custom</strong>
-                <small>100% Homemade</small>
+            <div
+              className="storefront-hero-mat parallax-layer"
+              style={{ '--depth-x': '6px', '--depth-y': '6px', '--depth-scroll': '12px' }}
+            >
+              <div className="storefront-hero-img-frame">
+                <img
+                  src="/images/catalog/IMG_9867.jpg"
+                  alt="Koleksi custom cake Cakevelys"
+                  decoding="async"
+                  fetchPriority="high"
+                />
               </div>
             </div>
-            <div className="storefront-hero-stamp"><span>CAKEVELYS</span><small>Custom cake studio</small></div>
+
+            <div
+              className="hero-float-badge badge-tl parallax-layer"
+              style={{ '--depth-x': '-16px', '--depth-y': '-12px', '--depth-scroll': '-24px' }}
+            >
+              <span className="hero-float-icon icon-gold" aria-hidden="true"><Crown size={16} /></span>
+              <div>
+                <strong>Custom Design</strong>
+                <small>Sesuai request</small>
+              </div>
+            </div>
+
+            <div
+              className="hero-float-orb orb-tr parallax-layer"
+              style={{ '--depth-x': '18px', '--depth-y': '-16px', '--depth-scroll': '-32px' }}
+              aria-hidden="true"
+            >
+              <Sparkles size={17} />
+            </div>
+
+            <div
+              className="hero-float-orb orb-bl parallax-layer"
+              style={{ '--depth-x': '-14px', '--depth-y': '15px', '--depth-scroll': '-16px' }}
+              aria-hidden="true"
+            >
+              <Award size={17} />
+            </div>
+
+            <div
+              className="hero-float-badge badge-br parallax-layer"
+              style={{ '--depth-x': '14px', '--depth-y': '12px', '--depth-scroll': '-20px' }}
+            >
+              <span className="hero-float-icon icon-espresso" aria-hidden="true"><CakeSlice size={16} /></span>
+              <div>
+                <strong>CAKEVELYS</strong>
+                <small>Custom cake studio</small>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -188,8 +304,8 @@ export default function StorefrontPage({ onBackToAdmin }) {
                 onClick={() => handleSelectTab(item.id)}
                 aria-current={isActive ? 'page' : undefined}
               >
-                <Icon size={16} />
-                {item.label}
+                <span className="storefront-nav-icon" aria-hidden="true"><Icon size={15} /></span>
+                <span>{item.label}</span>
               </button>
             );
           })}
