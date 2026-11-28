@@ -205,46 +205,26 @@ export default function QrisPaymentView({ order, onTrackOrder }) {
             </div>
 
             {/* QR Code Container */}
-            <div
-              style={{
-                display: 'inline-block',
-                margin: '10px auto',
-                padding: 16,
-                backgroundColor: '#ffffff',
-                borderRadius: 16,
-                boxShadow: '0 4px 16px rgba(61, 44, 33, 0.08)',
-                border: '2px solid var(--border-soft)',
-                position: 'relative',
-              }}
-            >
+            <div className="qris-frame-card">
               {isGenerating ? (
-                <div style={{ width: 260, height: 260, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div style={{ minHeight: 220, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>Membuat QRIS Dinamis...</p>
                 </div>
               ) : qrisError ? (
-                <div style={{ width: 260, padding: 20, color: 'var(--danger)', fontSize: 12 }}>
+                <div style={{ minHeight: 160, padding: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--danger-text)', fontSize: 12 }}>
                   {qrisError}
                 </div>
               ) : qrisDataUrl ? (
                 <>
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      marginBottom: 8,
-                      borderBottom: '1px solid #eee',
-                      paddingBottom: 6,
-                    }}
-                  >
+                  <div className="qris-header-bar">
                     <span style={{ fontSize: 13, fontWeight: 900, letterSpacing: 1, color: '#d90429' }}>QRIS</span>
-                    <span style={{ fontSize: 10, color: '#666', fontWeight: 600 }}>GPN / STANDAR PEMBAYARAN NASIONAL</span>
+                    <span style={{ fontSize: 10, color: '#666', fontWeight: 600 }}>GPN · STANDAR NASIONAL</span>
                   </div>
                   <img
                     src={qrisDataUrl}
                     alt={`QRIS Dinamis ${currentOrder.orderCode}`}
+                    className="qris-code-image"
                     decoding="async"
-                    style={{ width: 240, height: 240, display: 'block', margin: '0 auto', borderRadius: 8 }}
                   />
                   <div style={{ marginTop: 8, fontSize: 11, fontWeight: 700, color: 'var(--cocoa)' }}>
                     {qrisResult?.merchantName || currentTenant.name}
@@ -441,7 +421,7 @@ export default function QrisPaymentView({ order, onTrackOrder }) {
                   />
                 </div>
 
-                <div className="row-between" style={{ marginTop: 8 }}>
+                <div className="row-between payment-action-row" style={{ marginTop: 8 }}>
                   <Button type="submit" variant="primary" disabled={isUploading}>
                     {isUploading ? 'Mengunggah...' : '📤 Kirim Bukti Pembayaran'}
                   </Button>

@@ -155,11 +155,11 @@ export default function OrderTrackingView({ initialOrderCode = '', onPayOrder })
         title="Lacak Status Pesanan Anda"
         subtitle={`Masukkan kode pesanan Anda (contoh: ${recentStoreOrders[0]?.orderCode || 'CV-2026-001'})`}
       >
-        <form onSubmit={handleSearch} style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        <form onSubmit={handleSearch} className="tracking-search-form">
           <input
             type="text"
             className="input"
-            style={{ flex: 1, minWidth: 220, textTransform: 'uppercase', fontWeight: 700, letterSpacing: 1 }}
+            style={{ textTransform: 'uppercase', fontWeight: 700, letterSpacing: 1 }}
             placeholder="Ketik kode pesanan (misal: CV-2026-001)"
             value={inputCode}
             onChange={(e) => setInputCode(e.target.value)}
@@ -263,14 +263,7 @@ export default function OrderTrackingView({ initialOrderCode = '', onPayOrder })
           {/* Linimasa / Visual Progress Stepper 6 Tahap */}
           <Card title="Status Progres Pengerjaan & Pengiriman" subtitle="Pantau setiap tahap pesanan Anda secara real-time.">
             <div style={{ padding: '10px 0' }}>
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
-                  gap: 12,
-                  position: 'relative',
-                }}
-              >
+              <div className="tracking-stages-grid">
                 {TRACKING_STAGES.map((stage, idx) => {
                   const isPassed = idx < currentStageIndex;
                   const isCurrent = idx === currentStageIndex;
@@ -295,42 +288,29 @@ export default function OrderTrackingView({ initialOrderCode = '', onPayOrder })
                   return (
                     <div
                       key={stage.key}
+                      className={`tracking-stage-card ${isPassed ? 'is-passed' : ''} ${isCurrent ? 'is-current' : ''}`}
                       style={{
-                        padding: 12,
-                        borderRadius: 10,
-                        border: `2px solid ${borderCol}`,
+                        borderColor: borderCol,
                         backgroundColor: bgCol,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        textAlign: 'center',
-                        position: 'relative',
                       }}
                     >
                       <div
+                        className="tracking-stage-icon"
                         style={{
-                          width: 36,
-                          height: 36,
-                          borderRadius: '50%',
                           backgroundColor: isPassed || isCurrent ? iconBg : '#e2d9cf',
                           color: isPassed || isCurrent ? '#ffffff' : '#8c7e74',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          fontSize: 16,
-                          fontWeight: 800,
-                          marginBottom: 8,
                         }}
                       >
                         {isPassed ? '✓' : stage.icon}
                       </div>
 
-                      <div style={{ fontSize: 12, fontWeight: 700, color: textColor, marginBottom: 4 }}>
-                        {stage.title}
-                      </div>
-
-                      <div style={{ fontSize: 10, color: 'var(--text-muted)', lineHeight: 1.3 }}>
-                        {isCurrent ? <strong>Sedang Berjalan</strong> : stage.desc}
+                      <div className="tracking-stage-copy">
+                        <div className="tracking-stage-title" style={{ color: textColor }}>
+                          {stage.title}
+                        </div>
+                        <div className="tracking-stage-desc">
+                          {isCurrent ? <strong>Sedang Berjalan</strong> : stage.desc}
+                        </div>
                       </div>
                     </div>
                   );

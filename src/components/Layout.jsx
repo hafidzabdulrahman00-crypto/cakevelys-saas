@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   LayoutDashboard, Store, ClipboardList, Users, Package, Wallet,
   Settings, Menu, X, Building2, UserCheck,
@@ -8,6 +8,20 @@ import { useStore } from '../context/StoreContext';
 export default function Layout({ activePage, onNavigate, children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { tenants, currentTenant, currentRole, switchTenant, switchRole } = useStore();
+
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [mobileOpen]);
 
   const navItems = [
     { id: 'dashboard', label: 'Ringkasan', icon: LayoutDashboard },
@@ -89,6 +103,14 @@ export default function Layout({ activePage, onNavigate, children }) {
           </div>
           <div className="topbar-controls">
             <span className="admin-topbar-status"><span /> Toko aktif</span>
+            <button
+              type="button"
+              className="topbar-store-btn"
+              onClick={() => handleNav('storefront')}
+            >
+              <Store size={14} />
+              <span>Lihat toko</span>
+            </button>
           </div>
         </header>
         <main className="page-content">{children}</main>

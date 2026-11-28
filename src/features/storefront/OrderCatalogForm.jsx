@@ -641,6 +641,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
             </div>
 
             <div
+              className="daily-quota-banner"
               style={{
                 marginTop: 14,
                 padding: 14,
@@ -649,7 +650,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
                 background: dailyLoad.isFull ? 'var(--danger-bg)' : dailyLoad.isWarning ? 'var(--warning-bg)' : 'var(--success-bg)',
               }}
             >
-              <div className="row-between">
+              <div className="row-between daily-quota-row">
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span style={{ fontSize: 18 }}>{dailyLoad.isFull ? '🔴' : dailyLoad.isWarning ? '🟡' : '🟢'}</span>
                   <div>
@@ -930,22 +931,22 @@ export default function OrderCatalogForm({ onOrderCreated }) {
               </label>
             </div>
 
-            <div style={{ marginTop: 20, display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
+            <div className="wizard-submit-wrap">
               <Button
                 type="submit"
                 variant="primary"
                 size="lg"
+                className="wizard-submit-btn"
                 disabled={dailyLoad.isFull || !agreedToTerms}
-                style={{ minWidth: 220, fontSize: 14, fontWeight: 700 }}
               >
-                Lanjut ke Pembayaran QRIS Dinamis ({formatRupiah(totalPrice)}) →
+                Lanjut ke Pembayaran QRIS ({formatRupiah(totalPrice)}) →
               </Button>
             </div>
           </Card>
         )}
       </div>
 
-      <div className="row-between" style={{ paddingTop: 8 }}>
+      <div className="row-between wizard-nav-bar" style={{ paddingTop: 8 }}>
         <Button type="button" variant="secondary" onClick={handlePreviousStep} disabled={currentStep === 1}>
           Kembali
         </Button>

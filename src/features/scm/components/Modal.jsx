@@ -16,6 +16,7 @@ export default function Modal({ open, title, subtitle, onClose, children, footer
 
   return (
     <div
+      className="app-modal-backdrop"
       style={{
         position: 'fixed',
         inset: 0,
@@ -34,6 +35,7 @@ export default function Modal({ open, title, subtitle, onClose, children, footer
         role="dialog"
         aria-modal="true"
         aria-label={title}
+        className="app-modal-panel"
         style={{
           width: '100%',
           maxWidth: width,
@@ -46,6 +48,7 @@ export default function Modal({ open, title, subtitle, onClose, children, footer
         }}
       >
         <div
+          className="app-modal-header"
           style={{
             display: 'flex',
             alignItems: 'flex-start',
@@ -66,10 +69,11 @@ export default function Modal({ open, title, subtitle, onClose, children, footer
           </Button>
         </div>
 
-        <div style={{ padding: '18px 20px' }}>{children}</div>
+        <div className="app-modal-body" style={{ padding: '18px 20px' }}>{children}</div>
 
         {footer && (
           <div
+            className="app-modal-footer"
             style={{
               display: 'flex',
               justifyContent: 'flex-end',

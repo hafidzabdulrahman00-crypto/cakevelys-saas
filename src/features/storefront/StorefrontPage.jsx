@@ -183,7 +183,9 @@ export default function StorefrontPage({ onBackToAdmin }) {
           </span>
         </a>
         <button className="storefront-admin-link" type="button" onClick={onBackToAdmin}>
-          <ArrowLeft size={15} /> Kembali ke admin
+          <ArrowLeft size={15} />
+          <span className="admin-link-full">Kembali ke admin</span>
+          <span className="admin-link-short">Admin</span>
         </button>
       </header>
 

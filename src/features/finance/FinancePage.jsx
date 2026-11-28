@@ -69,13 +69,13 @@ function FinanceTrendChart({ orders, purchases, complaints }) {
     <section style={{ background: 'var(--bg-surface, #fff)', border: '1px solid var(--border-soft)', borderRadius: 16, padding: '20px 22px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap', marginBottom: 14 }}>
         <div>
-          <div style={{ fontFamily: 'Georgia, serif', fontSize: 21, color: 'var(--text-primary)' }}>Arus keuangan</div>
+          <div style={{ fontFamily: 'Georgia, serif', fontSize: 21, color: 'var(--cocoa)' }}>Arus keuangan</div>
           <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>Penjualan dan pengeluaran selama {period} hari terakhir</div>
         </div>
-        <div style={{ display: 'flex', gap: 4, padding: 3, borderRadius: 10, background: 'var(--bg-muted, #f5f1ec)' }}>
+        <div className="finance-period-tabs" style={{ display: 'flex', flexWrap: 'wrap', gap: 4, padding: 3, borderRadius: 10, background: 'var(--bg-subtle, #f5f1ec)' }}>
           {[7, 30, 60, 90].map((days) => (
             <button key={days} type="button" onClick={() => setPeriod(days)} aria-pressed={period === days}
-              style={{ border: 0, borderRadius: 7, padding: '7px 10px', fontSize: 11, cursor: 'pointer', background: period === days ? '#fff' : 'transparent', color: period === days ? 'var(--text-primary)' : 'var(--text-muted)', boxShadow: period === days ? '0 1px 3px rgba(0,0,0,.08)' : 'none', fontWeight: period === days ? 600 : 400 }}>
+              style={{ border: 0, borderRadius: 7, padding: '7px 10px', fontSize: 11, cursor: 'pointer', background: period === days ? '#fff' : 'transparent', color: period === days ? 'var(--cocoa)' : 'var(--text-muted)', boxShadow: period === days ? '0 1px 3px rgba(0,0,0,.08)' : 'none', fontWeight: period === days ? 600 : 400 }}>
               {days === 7 ? '7 hari' : days === 30 ? '1 bulan' : days + ' hari'}
             </button>
           ))}
