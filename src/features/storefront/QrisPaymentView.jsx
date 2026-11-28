@@ -10,6 +10,12 @@ const DEMO_PROOF_PRESETS = [
   'bukti_bayar_dana_transaksi.jpg',
 ];
 
+function formatIgDisplay(ig) {
+  const clean = String(ig || '').trim();
+  if (!clean || clean === '-') return '';
+  return ` (${clean.startsWith('@') ? clean : `@${clean}`})`;
+}
+
 export default function QrisPaymentView({ order, onTrackOrder }) {
   const { currentTenant, uploadPaymentProof, orders } = useStore();
 
@@ -94,7 +100,7 @@ export default function QrisPaymentView({ order, onTrackOrder }) {
       uploadPaymentProof(currentOrder.id, finalProofName);
       setIsUploading(false);
       setUploadSuccessMsg('Bukti pembayaran berhasil diunggah! Status pesanan kini Menunggu Verifikasi.');
-    }, 400);
+    }, 180);
   };
 
   if (!currentOrder) {
@@ -148,7 +154,7 @@ export default function QrisPaymentView({ order, onTrackOrder }) {
         <Card
           title="QRIS Dinamis — Nominal Pas"
           subtitle={`Merchant: ${currentTenant.name} (${currentTenant.city || 'Kota'})`}
-          headerAction={<Badge tone={paymentMeta.tone}>{paymentMeta.label}</Badge>}
+          action={<Badge tone={paymentMeta.tone}>{paymentMeta.label}</Badge>}
         >
           <div className="stack-md" style={{ textAlign: 'center' }}>
             {/* Countdown Box */}
@@ -237,6 +243,7 @@ export default function QrisPaymentView({ order, onTrackOrder }) {
                   <img
                     src={qrisDataUrl}
                     alt={`QRIS Dinamis ${currentOrder.orderCode}`}
+                    decoding="async"
                     style={{ width: 240, height: 240, display: 'block', margin: '0 auto', borderRadius: 8 }}
                   />
                   <div style={{ marginTop: 8, fontSize: 11, fontWeight: 700, color: 'var(--cocoa)' }}>
@@ -306,7 +313,7 @@ export default function QrisPaymentView({ order, onTrackOrder }) {
             <div className="stack-sm" style={{ fontSize: 13 }}>
               <div className="row-between">
                 <span style={{ color: 'var(--text-muted)' }}>Pemesan:</span>
-                <span style={{ fontWeight: 600 }}>{currentOrder.customerName} (@{currentOrder.customerInstagram})</span>
+                <span style={{ fontWeight: 600 }}>{currentOrder.customerName}{formatIgDisplay(currentOrder.customerInstagram)}</span>
               </div>
               <div className="row-between">
                 <span style={{ color: 'var(--text-muted)' }}>Produk:</span>

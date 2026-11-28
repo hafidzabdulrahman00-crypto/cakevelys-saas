@@ -52,6 +52,12 @@ const TRACKING_STAGES = [
   },
 ];
 
+function formatIgDisplay(ig) {
+  const clean = String(ig || '').trim();
+  if (!clean || clean === '-') return '';
+  return ` (${clean.startsWith('@') ? clean : `@${clean}`})`;
+}
+
 export default function OrderTrackingView({ initialOrderCode = '', onPayOrder }) {
   const { currentTenant, orders, trackOrderByCode } = useStore();
 
@@ -175,16 +181,7 @@ export default function OrderTrackingView({ initialOrderCode = '', onPayOrder })
                   key={ord.id}
                   type="button"
                   onClick={() => handleSelectQuickCode(ord.orderCode)}
-                  style={{
-                    background: searchedCode === ord.orderCode ? 'var(--primary)' : 'var(--bg-canvas)',
-                    color: searchedCode === ord.orderCode ? '#ffffff' : 'var(--cocoa)',
-                    border: '1px solid var(--border-soft)',
-                    borderRadius: 6,
-                    padding: '3px 8px',
-                    fontSize: 11,
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                  }}
+                  className={`tracking-quick-chip ${searchedCode === ord.orderCode ? 'is-active' : ''}`}
                 >
                   {ord.orderCode} ({ord.customerName})
                 </button>
@@ -350,7 +347,7 @@ export default function OrderTrackingView({ initialOrderCode = '', onPayOrder })
                 <div className="row-between">
                   <span style={{ color: 'var(--text-muted)' }}>Pemesan:</span>
                   <span style={{ fontWeight: 600 }}>
-                    {trackedOrder.customerName} (@{trackedOrder.customerInstagram})
+                    {trackedOrder.customerName}{formatIgDisplay(trackedOrder.customerInstagram)}
                   </span>
                 </div>
                 <div className="row-between">
@@ -430,13 +427,8 @@ export default function OrderTrackingView({ initialOrderCode = '', onPayOrder })
                     <img
                       src={trackedOrder.referenceImageUrl}
                       alt="Referensi Desain Pelanggan"
-                      style={{
-                        width: '100%',
-                        maxHeight: 200,
-                        objectFit: 'cover',
-                        borderRadius: 10,
-                        border: '1px solid var(--border-soft)',
-                      }}
+                      className="tracking-ref-frame"
+                      decoding="async"
                     />
                   </div>
                 )}
@@ -574,7 +566,7 @@ export default function OrderTrackingView({ initialOrderCode = '', onPayOrder })
                         📱 WhatsApp: <strong>{currentTenant.phone || '0812-3456-7890'}</strong>
                       </div>
                       <div>
-                        📸 Instagram: <strong>@{currentTenant.instagram || 'cakevelys'}</strong>
+                        📸 Instagram: <strong>@{currentTenant.instagram?.replace(/^@/, '') || 'cakevelys'}</strong>
                       </div>
                       <div style={{ marginTop: 4, color: 'var(--text-muted)' }}>
                         Format chat: "Halo Admin {currentTenant.name}, saya ingin konsultasi reschedule pesanan{' '}
