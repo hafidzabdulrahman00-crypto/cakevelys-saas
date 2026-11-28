@@ -3,7 +3,6 @@ import { CheckCircle2, ClipboardList, Clock3, Wallet } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import {
   AlertBanner,
-  Badge,
   Button,
   Card,
   EmptyState,
@@ -144,10 +143,8 @@ export default function OrdersAdminPage() {
   return (
     <div className="stack-md">
       <PageHeader
-        title="Manajemen Pesanan, Verifikasi & Tracking"
-        subtitle={`Antrean pesanan otomatis dari portal pelanggan ${currentTenant.name}.`}
-        module="ERP Order • Anggota 3"
-        actions={<Badge tone="primary">Full Payment • Tanpa DP</Badge>}
+        title="Pesanan"
+        subtitle={`Kelola pesanan dan jadwal produksi ${currentTenant.name}.`}
       />
 
       {notice && (
@@ -163,13 +160,7 @@ export default function OrdersAdminPage() {
         />
       )}
 
-      <AlertBanner
-        tone="warning"
-        title="Kebijakan Pembatalan Pelanggan"
-        description="Pesanan lunas tidak dapat dibatalkan dan tidak ada refund. Satu-satunya perubahan yang tersedia adalah Reschedule maksimal H-1. Komplain kesalahan produksi dicatat terpisah di modul CRM."
-      />
-
-      <div className="grid-4">
+      <div className="grid-4 orders-page-stats">
         <StatCard label="Total Pesanan" value={stats.total} hint="Semua status pembayaran" icon={<ClipboardList size={17} />} />
         <StatCard
           label="Menunggu Verifikasi"
@@ -186,20 +177,24 @@ export default function OrdersAdminPage() {
         />
       </div>
 
-      <ScheduleBoard
+      <div className="orders-page-schedule">
+        <ScheduleBoard
         orders={orders}
         getDailyLoad={getDailyLoad}
         selectedDate={filters.deliveryDate}
         onSelectDate={(deliveryDate) => setFilters((prev) => ({ ...prev, deliveryDate }))}
-      />
+        />
+      </div>
 
-      <OrderFilters
+      <div className="orders-page-filters">
+        <OrderFilters
         filters={filters}
         onChange={setFilters}
         onClear={() => setFilters(INITIAL_FILTERS)}
         resultCount={filteredOrders.length}
         totalCount={orders.length}
-      />
+        />
+      </div>
 
       {filteredOrders.length === 0 ? (
         <Card title="Hasil Filter">
@@ -214,7 +209,7 @@ export default function OrdersAdminPage() {
           />
         </Card>
       ) : (
-        <div className="grid-2">
+        <div className="orders-list">
           {filteredOrders.map((order) => (
             <OrderCard
               key={order.id}

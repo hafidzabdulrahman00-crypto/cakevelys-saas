@@ -19,7 +19,7 @@ export default function App() {
       case 'settings':
         return <SettingsPage />;
       case 'storefront':
-        return <StorefrontPage />;
+        return <StorefrontPage onBackToAdmin={() => setActivePage('dashboard')} />;
       case 'orders-admin':
         return <OrdersAdminPage />;
       case 'crm':
@@ -35,9 +35,13 @@ export default function App() {
 
   return (
     <StoreProvider>
-      <Layout activePage={activePage} onNavigate={setActivePage}>
-        {renderPage()}
-      </Layout>
+      {activePage === 'storefront' ? (
+        renderPage()
+      ) : (
+        <Layout activePage={activePage} onNavigate={setActivePage}>
+          {renderPage()}
+        </Layout>
+      )}
     </StoreProvider>
   );
 }

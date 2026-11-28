@@ -334,7 +334,8 @@ export function StoreProvider({ children }) {
       const existing = state.customers.find(
         (c) =>
           c.businessId === tenantId &&
-          c.instagramHandle.toLowerCase() === String(payload.customerInstagram || '').toLowerCase()
+          ((payload.customerPhone && payload.customerPhone !== '-' && c.phone === payload.customerPhone) ||
+            (payload.customerInstagram && payload.customerInstagram !== '-' && c.instagramHandle.toLowerCase() === String(payload.customerInstagram).toLowerCase()))
       );
       if (existing) {
         resolvedCustomerId = existing.id;
@@ -371,6 +372,7 @@ export function StoreProvider({ children }) {
       customerId: resolvedCustomerId,
       customerName: payload.customerName,
       customerInstagram: payload.customerInstagram || '-',
+      deliveryAddress: payload.deliveryAddress || '',
       deliveryDate: payload.deliveryDate,
       deliveryTime: payload.deliveryTime || '13:00',
       deliveryMethod: payload.deliveryMethod || 'Kurir Instant',

@@ -34,8 +34,8 @@ export default function ScheduleBoard({ orders, getDailyLoad, selectedDate, onSe
 
   return (
     <Card
-      title="Jadwal Produksi & Kuota Harian"
-      subtitle="Klik tanggal untuk menyaring antrean. Beban dihitung otomatis dari pesanan aktif."
+      title="Jadwal produksi"
+      subtitle="Pilih tanggal untuk melihat antrean dan kapasitas dapur."
       action={
         <div className="row-gap">
           <Button size="sm" variant="ghost" onClick={() => setOffset((value) => Math.max(0, value - 7))} disabled={offset === 0}>
@@ -69,12 +69,12 @@ export default function ScheduleBoard({ orders, getDailyLoad, selectedDate, onSe
               type="button"
               onClick={() => onSelectDate(isSelected ? '' : date)}
               style={{
-                minWidth: 104,
+                minWidth: 88,
                 textAlign: 'left',
                 cursor: 'pointer',
                 border: `1px solid ${isSelected ? 'var(--primary)' : 'var(--border-soft)'}`,
                 borderRadius: 'var(--radius-sm)',
-                padding: 10,
+                padding: 9,
                 background: isSelected
                   ? 'var(--primary-soft)'
                   : load.isFull

@@ -87,6 +87,7 @@ function mapOrderRow(row) {
     customerId: row.customer_id,
     customerName: row.customer_name,
     customerInstagram: row.customer_instagram || '-',
+    deliveryAddress: row.delivery_address || '',
     deliveryDate: row.delivery_date,
     deliveryTime: row.delivery_time || '13:00',
     deliveryMethod: row.delivery_method || 'Kurir Instant',
@@ -839,10 +840,9 @@ export default {
           let createdCustomer = null;
           if (!customerId) {
             const ig = String(body.customerInstagram || '-').trim();
-            const existingCust = await db
-              .prepare('SELECT * FROM customers WHERE business_id = ? AND lower(instagram_handle) = lower(?)')
-              .bind(businessId, ig)
-              .first();
+            const existingCust = body.customerPhone && body.customerPhone !== '-'
+              ? await db.prepare('SELECT * FROM customers WHERE business_id = ? AND phone = ?').bind(businessId, body.customerPhone).first()
+              : (ig !== '-' ? await db.prepare('SELECT * FROM customers WHERE business_id = ? AND lower(instagram_handle) = lower(?)').bind(businessId, ig).first() : null);
             if (existingCust) {
               customerId = existingCust.id;
             } else {
@@ -880,8 +880,8 @@ export default {
 
           await db
             .prepare(
-              `INSERT INTO orders (id, business_id, order_code, customer_id, customer_name, customer_instagram, delivery_date, delivery_time, delivery_method, is_same_day, items_json, reference_image_url, pricing_json, payment_status, payment_deadline, payment_proof_name, order_status, reschedule_history_json, created_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+              `INSERT INTO orders (id, business_id, order_code, customer_id, customer_name, customer_instagram, delivery_address, delivery_date, delivery_time, delivery_method, is_same_day, items_json, reference_image_url, pricing_json, payment_status, payment_deadline, payment_proof_name, order_status, reschedule_history_json, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
             )
             .bind(
               orderId,
@@ -890,6 +890,7 @@ export default {
               customerId,
               body.customerName || 'Pelanggan',
               body.customerInstagram || '-',
+              body.deliveryAddress || '',
               body.deliveryDate,
               body.deliveryTime || '13:00',
               body.deliveryMethod || 'Kurir Instant',

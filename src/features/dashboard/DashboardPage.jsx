@@ -1,317 +1,141 @@
 import React from 'react';
-import {
-  ClipboardCheck,
-  Clock,
-  Wallet,
-  AlertTriangle,
-  ArrowRight,
-  CalendarDays,
-  Layers,
-} from 'lucide-react';
+import { ArrowUpRight, AlertCircle, Package, Clock3 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import {
-  AlertBanner,
-  Badge,
-  Button,
-  Card,
-  PageHeader,
-  StatCard,
-  formatDateId,
-  formatRupiah,
-  ORDER_STATUS_META,
-  PAYMENT_STATUS_META,
+  Badge, Button, PageHeader,
+  formatDateId, formatRupiah, ORDER_STATUS_META, PAYMENT_STATUS_META,
 } from '../../components/ui';
 
 function getOffsetIso(days) {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return date.toISOString().slice(0, 10);
 }
 
 export default function DashboardPage({ onNavigate }) {
-  const {
-    currentTenant,
-    orders,
-    customers,
-    suppliers,
-    inventory,
-    complaints,
-    getDailyLoad,
-    getAlerts,
-    getMonthlyFinanceSummary,
-  } = useStore();
-
+  const { currentTenant, orders, inventory, getDailyLoad, getAlerts, getMonthlyFinanceSummary } = useStore();
   const today = getOffsetIso(0);
-  const tomorrow = getOffsetIso(1);
-  const dayAfter = getOffsetIso(2);
-
+  const todayLoad = getDailyLoad(today);
   const alerts = getAlerts();
   const finance = getMonthlyFinanceSummary();
-  const activeOrders = orders.filter((o) => o.orderStatus !== 'completed' && o.paymentStatus !== 'expired');
-  const waitingVerifyCount = orders.filter((o) => o.paymentStatus === 'waiting_verification').length;
-  const lowStockCount = inventory.filter((i) => Number(i.currentStock) <= Number(i.minThreshold)).length;
-
-  const scheduleDays = [
-    { label: 'Hari Ini', load: getDailyLoad(today) },
-    { label: 'Besok (H-1)', load: getDailyLoad(tomorrow) },
-    { label: 'Lusa (H+2)', load: getDailyLoad(dayAfter) },
-  ];
+  const waitingPayment = orders.filter((order) => order.paymentStatus === 'waiting_verification');
+  const activeOrders = orders.filter((order) => order.paymentStatus === 'paid' && order.orderStatus !== 'completed');
+  const lowStock = inventory.filter((item) => Number(item.currentStock) <= Number(item.minThreshold));
+  const otherAlerts = alerts.filter((alert) => !['payment', 'inventory'].includes(alert.module?.toLowerCase()));
+  const latestOrders = [...orders]
+    .sort((a, b) => new Date(b.createdAt || b.created_at || 0) - new Date(a.createdAt || a.created_at || 0))
+    .slice(0, 4);
+  const attentionCount = waitingPayment.length + lowStock.length + otherAlerts.length;
 
   return (
-    <div className="stack-md">
-      <PageHeader
-        title="Dashboard & Pengingat Otomatis"
-        subtitle={`Ringkasan terpadu Portal Pelanggan, ERP, SCM, dan CRM untuk ${currentTenant.name}.`}
-        module="ERP + SCM + CRM"
-        actions={
-          <>
-            <Button variant="secondary" onClick={() => onNavigate('storefront')}>
-              Buka Portal Pelanggan
-            </Button>
-            <Button variant="primary" onClick={() => onNavigate('settings')}>
-              Uji QRIS Dinamis
-            </Button>
-          </>
-        }
-      />
-
-      {/* 4 Ringkasan Utama */}
-      <div className="grid-4">
-        <StatCard
-          label="Pesanan Aktif"
-          value={activeOrders.length}
-          hint={`Dari total ${orders.length} pesanan tersimpan otomatis`}
-          icon={<ClipboardCheck size={18} />}
-        />
-        <StatCard
-          label="Perlu Verifikasi QRIS"
-          value={waitingVerifyCount}
-          hint="Sudah unggah bukti bayar, menunggu 1 klik Admin"
-          icon={<Clock size={18} />}
-        />
-        <StatCard
-          label="Penjualan Selesai"
-          value={formatRupiah(finance.totalSalesCompleted)}
-          hint={`Rata-rata ${formatRupiah(finance.averageOrderValue)} / order selesai`}
-          icon={<Wallet size={18} />}
-        />
-        <StatCard
-          label="Stok Bahan Menipis"
-          value={lowStockCount}
-          hint={`Dari ${inventory.length} bahan terpantau (batas <= min)`}
-          icon={<AlertTriangle size={18} />}
-        />
+    <div className="stack-md admin-dashboard" style={{ gap: 30 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16, flexWrap: 'wrap' }}>
+        <div>
+          <div style={{ color: 'var(--text-muted)', fontSize: 11, letterSpacing: '.16em', textTransform: 'uppercase', marginBottom: 8 }}>RINGKASAN TOKO</div>
+          <h1 style={{ font: '500 clamp(28px, 3vw, 38px)/1.15 Georgia, serif', letterSpacing: '-.04em', color: 'var(--cocoa)' }}>Selamat datang di Cakevelys.</h1>
+          <p style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: 8 }}>Aktivitas {currentTenant.name} · {formatDateId(today)}</p>
+        </div>
+        <Button variant="secondary" onClick={() => onNavigate('storefront')}>Lihat toko <ArrowUpRight size={14} /></Button>
       </div>
 
-      {/* Panel Pengingat Otomatis */}
-      <Card
-        title="Panel Pengingat Otomatis"
-        subtitle="Menggantikan pengecekan manual pagi & sore — memantau batas bayar, jadwal padat, same-day, dan stok tipis."
-        action={<Badge tone={alerts.length > 0 ? 'warning' : 'success'}>{alerts.length} Peringatan Aktif</Badge>}
-      >
-        {alerts.length === 0 ? (
-          <AlertBanner
-            tone="success"
-            title="Semua operasional terpantau aman"
-            description="Tidak ada pembayaran menggantung, jadwal penuh, atau bahan baku menipis saat ini."
-          />
-        ) : (
-          <div className="stack-sm">
-            {alerts.map((al) => (
-              <AlertBanner
-                key={al.id}
-                tone={al.tone}
-                title={`[${al.module}] ${al.title}`}
-                description={al.description}
-                action={
-                  <Button variant="secondary" size="sm" onClick={() => onNavigate(al.targetPage)}>
-                    Lihat <ArrowRight size={13} />
-                  </Button>
-                }
-              />
-            ))}
-          </div>
-        )}
-      </Card>
+      <div className="dashboard-stats" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', borderTop: '1px solid var(--border-soft)', borderBottom: '1px solid var(--border-soft)' }}>
+        <div style={{ padding: '18px 20px 18px 0' }}>
+          <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>Pesanan aktif</div>
+          <div style={{ color: 'var(--cocoa)', font: '500 30px Georgia, serif', marginTop: 5 }}>{activeOrders.length}</div>
+        </div>
+        <div style={{ padding: '18px 20px', borderLeft: '1px solid var(--border-soft)' }}>
+          <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>Perlu dicek</div>
+          <div style={{ color: 'var(--cocoa)', font: '500 30px Georgia, serif', marginTop: 5 }}>{attentionCount}</div>
+        </div>
+        <div style={{ padding: '18px 0 18px 20px', borderLeft: '1px solid var(--border-soft)' }}>
+          <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>Penjualan selesai</div>
+          <div style={{ color: 'var(--cocoa)', font: '500 23px Georgia, serif', marginTop: 9 }}>{formatRupiah(finance.totalSalesCompleted)}</div>
+        </div>
+      </div>
 
-      {/* Beban Slot Harian + Keterhubungan ERP-SCM-CRM */}
-      <div className="grid-2">
-        <Card
-          title="Kuota Slot & Estimasi Jam Kerja (3 Hari ke Depan)"
-          subtitle="Slot otomatis terbaca di halaman pemesanan pelanggan agar tidak melebihi kapasitas harian."
-          action={<CalendarDays size={18} color="var(--primary)" />}
-        >
-          <div className="stack-md">
-            {scheduleDays.map(({ label, load }) => {
-              const orderPct = Math.min(100, Math.round((load.orderCount / load.maxOrders) * 100));
-              const hourPct = Math.min(100, Math.round((load.totalHours / load.maxHours) * 100));
-              const tone = load.isFull ? 'danger' : load.isWarning ? 'warning' : 'success';
+      <div className="dashboard-overview-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.2fr) minmax(260px, .8fr)', gap: 34, alignItems: 'start' }}>
+        <section>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingBottom: 13, borderBottom: '1px solid var(--border-soft)' }}>
+            <h2 style={{ font: '500 21px Georgia, serif', color: 'var(--cocoa)' }}>Perlu perhatian</h2>
+            <span style={{ color: 'var(--text-muted)', fontSize: 11 }}>{attentionCount} hal</span>
+          </div>
+          {attentionCount === 0 ? (
+            <p style={{ padding: '20px 0', color: 'var(--text-muted)', fontSize: 13 }}>Tidak ada hal mendesak. Semua berjalan baik.</p>
+          ) : (
+            <div>
+              {waitingPayment.length > 0 && (
+                <button type="button" onClick={() => onNavigate('orders-admin')} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '16px 0', border: 0, borderBottom: '1px solid var(--border-soft)', background: 'transparent', textAlign: 'left', cursor: 'pointer', color: 'inherit' }}>
+                  <Clock3 size={17} color="var(--cocoa-soft)" />
+                  <span style={{ flex: 1, fontSize: 13 }}>{waitingPayment.length} pembayaran menunggu verifikasi</span>
+                  <ArrowUpRight size={15} color="var(--text-muted)" />
+                </button>
+              )}
+              {lowStock.length > 0 && (
+                <button type="button" onClick={() => onNavigate('scm')} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '16px 0', border: 0, borderBottom: '1px solid var(--border-soft)', background: 'transparent', textAlign: 'left', cursor: 'pointer', color: 'inherit' }}>
+                  <Package size={17} color="var(--cocoa-soft)" />
+                  <span style={{ flex: 1, fontSize: 13 }}>{lowStock.length} bahan perlu ditambah</span>
+                  <ArrowUpRight size={15} color="var(--text-muted)" />
+                </button>
+              )}
+              {otherAlerts.map((alert) => (
+                <button key={alert.id} type="button" onClick={() => onNavigate(alert.targetPage)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '16px 0', border: 0, borderBottom: '1px solid var(--border-soft)', background: 'transparent', textAlign: 'left', cursor: 'pointer', color: 'inherit' }}>
+                  <AlertCircle size={17} color="var(--cocoa-soft)" />
+                  <span style={{ flex: 1, fontSize: 13 }}>{alert.title}</span>
+                  <ArrowUpRight size={15} color="var(--text-muted)" />
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section style={{ padding: '20px 22px', background: '#f4eee6' }}>
+          <div style={{ color: 'var(--text-muted)', fontSize: 10, letterSpacing: '.13em', textTransform: 'uppercase' }}>KAPASITAS HARI INI</div>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 7, marginTop: 13 }}>
+            <span style={{ font: '500 38px Georgia, serif', color: 'var(--cocoa)' }}>{todayLoad.orderCount}</span>
+            <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>dari {todayLoad.maxOrders} pesanan</span>
+          </div>
+          <div style={{ height: 3, background: '#e2d8cc', marginTop: 14 }}>
+            <div style={{ height: '100%', width: Math.min(100, Math.round((todayLoad.orderCount / Math.max(1, todayLoad.maxOrders)) * 100)) + '%', background: 'var(--primary)' }} />
+          </div>
+          <p style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 12 }}>
+            {todayLoad.isFull ? 'Jadwal produksi hari ini sudah penuh.' : todayLoad.remainingSlots + ' slot masih tersedia.'}
+          </p>
+          <button type="button" onClick={() => onNavigate('orders-admin')} style={{ marginTop: 18, padding: 0, border: 0, background: 'transparent', color: 'var(--cocoa)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
+            Lihat jadwal <span aria-hidden="true">→</span>
+          </button>
+        </section>
+      </div>
+
+      <section>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingBottom: 13, borderBottom: '1px solid var(--border-soft)' }}>
+          <h2 style={{ font: '500 21px Georgia, serif', color: 'var(--cocoa)' }}>Pesanan terbaru</h2>
+          <button type="button" onClick={() => onNavigate('orders-admin')} style={{ border: 0, background: 'transparent', color: 'var(--cocoa-soft)', fontSize: 12, cursor: 'pointer' }}>Lihat semua →</button>
+        </div>
+        {latestOrders.length === 0 ? (
+          <p style={{ padding: '20px 0', color: 'var(--text-muted)', fontSize: 13 }}>Belum ada pesanan masuk.</p>
+        ) : (
+          <div>
+            {latestOrders.map((order) => {
+              const payment = PAYMENT_STATUS_META[order.paymentStatus] || { label: order.paymentStatus, tone: 'neutral' };
+              const status = ORDER_STATUS_META[order.orderStatus] || { label: order.orderStatus, tone: 'neutral' };
               return (
-                <div
-                  key={load.date}
-                  style={{
-                    padding: 12,
-                    borderRadius: 'var(--radius-sm)',
-                    border: '1px solid var(--border-soft)',
-                    background: 'var(--bg-canvas)',
-                  }}
-                >
-                  <div className="row-between" style={{ marginBottom: 8 }}>
-                    <div>
-                      <strong>{label}</strong>{' '}
-                      <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>({formatDateId(load.date)})</span>
-                    </div>
-                    <Badge tone={tone}>
-                      {load.isFull ? 'Penuh' : `Sisa ${load.remainingSlots} slot`}
-                    </Badge>
-                  </div>
-                  <div style={{ fontSize: 12, marginBottom: 4, display: 'flex', justifyContent: 'space-between' }}>
-                    <span>Jumlah Pesanan</span>
-                    <strong>
-                      {load.orderCount} / {load.maxOrders} order
-                    </strong>
-                  </div>
-                  <div className="progress-track" style={{ marginBottom: 8 }}>
-                    <div className={`progress-fill ${tone === 'success' ? '' : tone}`} style={{ width: `${orderPct}%` }} />
-                  </div>
-                  <div style={{ fontSize: 12, marginBottom: 4, display: 'flex', justifyContent: 'space-between' }}>
-                    <span>Estimasi Jam Kerja (Cake 3,5–6 jam | Cookies/Mentai 1–2 jam)</span>
-                    <strong>
-                      {load.totalHours} / {load.maxHours} jam
-                    </strong>
-                  </div>
-                  <div className="progress-track">
-                    <div className={`progress-fill ${tone === 'success' ? '' : tone}`} style={{ width: `${hourPct}%` }} />
-                  </div>
-                </div>
+                <button key={order.id} type="button" className="dashboard-latest-order" onClick={() => onNavigate('orders-admin')} style={{ width: '100%', display: 'grid', gridTemplateColumns: 'minmax(120px, 1fr) minmax(120px, 1.2fr) auto auto', alignItems: 'center', gap: 16, padding: '15px 0', border: 0, borderBottom: '1px solid var(--border-soft)', background: 'transparent', textAlign: 'left', cursor: 'pointer', color: 'inherit' }}>
+                  <span>
+                    <strong style={{ display: 'block', color: 'var(--cocoa)', fontSize: 12 }}>{order.orderCode}</strong>
+                    <small style={{ color: 'var(--text-muted)', fontSize: 11 }}>{order.customerName}</small>
+                  </span>
+                  <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>{formatDateId(order.deliveryDate)}</span>
+                  <span style={{ color: 'var(--cocoa)', fontSize: 12, fontWeight: 600 }}>{formatRupiah(order.pricing?.total)}</span>
+                  <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
+                    <Badge tone={payment.tone}>{payment.label}</Badge>
+                    <small style={{ color: 'var(--text-muted)', fontSize: 10 }}>{status.label}</small>
+                  </span>
+                </button>
               );
             })}
           </div>
-        </Card>
-
-        <Card
-          title="Status Integrasi 1 Data Pesanan (SIM)"
-          subtitle="Satu transaksi pesanan menghubungkan Portal Pelanggan, CRM, ERP, dan SCM pada bisnis yang aktif."
-          action={<Layers size={18} color="var(--primary)" />}
-        >
-          <div className="stack-sm">
-            <div className="row-between" style={{ padding: '10px 12px', background: 'var(--bg-subtle)', borderRadius: 8 }}>
-              <div>
-                <strong>CRM — Pelanggan & Komplain</strong>
-                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                  Profil tersimpan otomatis dari order + catatan komplain terpisah dari pembatalan.
-                </div>
-              </div>
-              <Badge tone="info">
-                {customers.length} pelanggan • {complaints.length} komplain
-              </Badge>
-            </div>
-
-            <div className="row-between" style={{ padding: '10px 12px', background: 'var(--bg-subtle)', borderRadius: 8 }}>
-              <div>
-                <strong>ERP — Pesanan, QRIS & Keuangan</strong>
-                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                  Order lunas masuk antrean → selesai otomatis menambah total & rata-rata bulanan.
-                </div>
-              </div>
-              <Badge tone="success">
-                {finance.paidOrderCount} lunas • {finance.completedOrderCount} selesai
-              </Badge>
-            </div>
-
-            <div className="row-between" style={{ padding: '10px 12px', background: 'var(--bg-subtle)', borderRadius: 8 }}>
-              <div>
-                <strong>SCM — Pemasok & Stok Terbaca</strong>
-                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                  Pembelian diterima otomatis menambah stok & masuk pengeluaran bahan (tanpa potong resep otomatis).
-                </div>
-              </div>
-              <Badge tone={lowStockCount > 0 ? 'danger' : 'success'}>
-                {suppliers.length} pemasok • {formatRupiah(finance.totalMaterialExpense)} belanja
-              </Badge>
-            </div>
-
-            <AlertBanner
-              tone="info"
-              title="Coba uji isolasi SaaS Multi-Bisnis sekarang!"
-              description="Ubah pilihan 'Toko' di pojok kanan atas ke 'Dapur Melati (Demo Multi-Tenant B)' — seluruh angka di dashboard ini langsung terpisah total."
-            />
-          </div>
-        </Card>
-      </div>
-
-      {/* Tabel Pesanan Terbaru */}
-      <Card
-        title="Pesanan Masuk Terbaru (Data Simulasi Fiktif)"
-        subtitle="Seluruh pesanan masuk dari halaman pelanggan langsung muncul di sini beserta status pembayaran & tracking."
-        action={
-          <Button variant="secondary" size="sm" onClick={() => onNavigate('orders-admin')}>
-            Kelola Semua Pesanan
-          </Button>
-        }
-      >
-        <div className="table-wrap">
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Kode Order</th>
-                <th>Pelanggan</th>
-                <th>Produk & Detail</th>
-                <th>Jadwal Kirim</th>
-                <th>Total</th>
-                <th>Pembayaran</th>
-                <th>Tracking</th>
-              </tr>
-            </thead>
-            <tbody>
-              {orders.slice(0, 5).map((order) => {
-                const payMeta = PAYMENT_STATUS_META[order.paymentStatus] || { label: order.paymentStatus, tone: 'neutral' };
-                const ordMeta = ORDER_STATUS_META[order.orderStatus] || { label: order.orderStatus, tone: 'neutral' };
-                const firstItem = order.items?.[0];
-                return (
-                  <tr key={order.id}>
-                    <td>
-                      <strong>{order.orderCode}</strong>
-                      {order.isSameDay && (
-                        <div style={{ marginTop: 4 }}>
-                          <Badge tone="warning">Same-Day</Badge>
-                        </div>
-                      )}
-                    </td>
-                    <td>
-                      <div>{order.customerName}</div>
-                      <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{order.customerInstagram}</div>
-                    </td>
-                    <td>
-                      <div>
-                        <strong>{firstItem?.category}</strong> — {firstItem?.name}
-                      </div>
-                      <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                        Rasa: {firstItem?.flavor} • Estimasi {firstItem?.estimatedHours} jam
-                      </div>
-                    </td>
-                    <td>
-                      <div>{formatDateId(order.deliveryDate)}</div>
-                      <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                        Jam {order.deliveryTime} ({order.deliveryMethod})
-                      </div>
-                    </td>
-                    <td>
-                      <strong>{formatRupiah(order.pricing?.total)}</strong>
-                    </td>
-                    <td>
-                      <Badge tone={payMeta.tone}>{payMeta.label}</Badge>
-                    </td>
-                    <td>
-                      <Badge tone={ordMeta.tone}>{ordMeta.label}</Badge>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+        )}
+      </section>
     </div>
   );
 }
