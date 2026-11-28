@@ -9,6 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "deploy": "vite build && wrangler deploy",
+    "build:pages": "vite build && node scripts/prepare-pages.mjs",
+    "deploy:pages": "npm run build:pages && wrangler pages deploy . --cwd dist/client --project-name=cakevelys-saas --branch=main",
     "db:migrate:local": "wrangler d1 migrations apply cakevelys-saas-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply cakevelys-saas-db --remote"
   },

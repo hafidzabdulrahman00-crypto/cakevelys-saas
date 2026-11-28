@@ -14,7 +14,8 @@ Seluruh aplikasi (tampilan website + API server + database) berjalan dalam **1 e
 - **Frontend:** React + Vite (`src/`)
 - **Hosting Web & API Server:** **Cloudflare Workers + Static Assets** (`worker/index.js`, `wrangler.jsonc`, `@cloudflare/vite-plugin`)
 - **Database Utama:** **Cloudflare D1 (`cakevelys-saas-db`)** dengan skema SQL di `migrations/0001_initial_schema.sql` (seluruh tabel bisnis berkolom `business_id` dan diakses eksklusif melalui API Worker dengan *parameterized query*)
-- **Link Web Live:** `https://cakevelys-saas.cakevelys-sim.workers.dev`
+- **Link Web Live (Ramah HP Android — Cloudflare Pages + D1):** `https://cakevelys-saas.pages.dev`
+- **Link Alternatif (Cloudflare Workers + D1):** `https://cakevelys-saas.cakevelys-sim.workers.dev`
 
 ## Cara Menjalankan Aplikasi di Laptop (Untuk Anggota 1, 2, 3 & 4)
 
