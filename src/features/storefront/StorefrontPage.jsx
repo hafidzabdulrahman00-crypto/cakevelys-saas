@@ -2,10 +2,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Award,
+  BookOpen,
   CakeSlice,
   CalendarClock,
   CreditCard,
   Crown,
+  ExternalLink,
+  MapPin,
   QrCode,
   Search,
   Sparkles,
@@ -14,11 +17,13 @@ import { useStore } from '../../context/StoreContext';
 import OrderCatalogForm from './OrderCatalogForm';
 import QrisPaymentView from './QrisPaymentView';
 import OrderTrackingView from './OrderTrackingView';
+import StorefrontInfoView from './StorefrontInfoView';
 
 const NAV_ITEMS = [
-  { id: 'order', label: 'Pesan kue', icon: CakeSlice },
-  { id: 'payment', label: 'Pembayaran', icon: CreditCard },
-  { id: 'tracking', label: 'Lacak pesanan', icon: Search },
+  { id: 'order', label: 'Pesan kue', shortLabel: 'Pesan', icon: CakeSlice },
+  { id: 'info', label: 'Pricelist & lokasi', shortLabel: 'Pricelist', icon: BookOpen },
+  { id: 'payment', label: 'Pembayaran', shortLabel: 'Bayar', icon: CreditCard },
+  { id: 'tracking', label: 'Lacak pesanan', shortLabel: 'Lacak', icon: Search },
 ];
 
 export default function StorefrontPage({ onBackToAdmin }) {
@@ -236,6 +241,18 @@ export default function StorefrontPage({ onBackToAdmin }) {
                 <span className="hero-pill-icon" aria-hidden="true"><QrCode size={14} /></span>
                 <span>QRIS Nominal Pas</span>
               </div>
+              <button
+                type="button"
+                className="hero-highlight-pill hero-location-pill parallax-layer"
+                style={{ '--depth-x': '10px', '--depth-y': '-5px', '--depth-scroll': '-20px' }}
+                onClick={() => {
+                  setActiveTab('info');
+                  scrollToContent();
+                }}
+              >
+                <span className="hero-pill-icon" aria-hidden="true"><MapPin size={14} /></span>
+                <span>{currentTenant.city || 'Banyumanik, Semarang'}</span>
+              </button>
             </div>
           </div>
 
@@ -307,7 +324,8 @@ export default function StorefrontPage({ onBackToAdmin }) {
                 aria-current={isActive ? 'page' : undefined}
               >
                 <span className="storefront-nav-icon" aria-hidden="true"><Icon size={15} /></span>
-                <span>{item.label}</span>
+                <span className="nav-label-full">{item.label}</span>
+                <span className="nav-label-short">{item.shortLabel}</span>
               </button>
             );
           })}
@@ -316,6 +334,7 @@ export default function StorefrontPage({ onBackToAdmin }) {
         <section ref={orderSectionRef} className="storefront-content" id="katalog-kue">
           <div key={activeTab} className="storefront-tab-stage">
             {activeTab === 'order' && <OrderCatalogForm onOrderCreated={handleOrderCreated} />}
+            {activeTab === 'info' && <StorefrontInfoView onStartOrder={handleExploreCatalog} />}
             {activeTab === 'payment' && (
               <QrisPaymentView order={activeOrder} onTrackOrder={handleNavigateToTrack} />
             )}
@@ -326,7 +345,24 @@ export default function StorefrontPage({ onBackToAdmin }) {
         </section>
 
         <footer className="storefront-footer">
-          © {new Date().getFullYear()} {currentTenant.name}. Made with care.
+          <span>© {new Date().getFullYear()} {currentTenant.name}</span>
+          <span>·</span>
+          <span>📍 {currentTenant.city || 'Banyumanik, Semarang'}</span>
+          <span>·</span>
+          <span>@{currentTenant.instagram || 'cakevelys'}</span>
+          {currentTenant.mapsUrl && (
+            <>
+              <span>·</span>
+              <a
+                href={currentTenant.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="storefront-footer-link"
+              >
+                Google Maps <ExternalLink size={11} />
+              </a>
+            </>
+          )}
         </footer>
       </main>
     </div>

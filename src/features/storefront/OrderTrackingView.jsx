@@ -432,10 +432,25 @@ export default function OrderTrackingView({ initialOrderCode = '', onPayOrder })
                     <span style={{ color: 'var(--text-muted)' }}>Metode Kirim:</span>
                     <Badge tone="neutral">{trackedOrder.deliveryMethod}</Badge>
                   </div>
-                  {trackedOrder.deliveryAddress && (
+                  {trackedOrder.deliveryAddress ? (
                     <div style={{ paddingTop: 8, borderTop: '1px solid var(--border-soft)' }}>
                       <div style={{ color: 'var(--text-muted)', marginBottom: 4 }}>Alamat pengiriman:</div>
                       <div style={{ fontWeight: 600, lineHeight: 1.6 }}>{trackedOrder.deliveryAddress}</div>
+                    </div>
+                  ) : String(trackedOrder.deliveryMethod || '').toLowerCase().includes('pick') && (
+                    <div style={{ paddingTop: 8, borderTop: '1px solid var(--border-soft)' }}>
+                      <div style={{ color: 'var(--text-muted)', marginBottom: 4 }}>Lokasi Pengambilan (Self Pick Up):</div>
+                      <div style={{ fontWeight: 600 }}>📍 {currentTenant.city || 'Banyumanik, Semarang'}</div>
+                      {currentTenant.mapsUrl && (
+                        <a
+                          href={currentTenant.mapsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ display: 'inline-block', marginTop: 4, fontSize: 12, fontWeight: 700, color: 'var(--primary)' }}
+                        >
+                          Buka Cakevelys di Google Maps ↗
+                        </a>
+                      )}
                     </div>
                   )}
                   <div className="row-between">
@@ -494,15 +509,13 @@ export default function OrderTrackingView({ initialOrderCode = '', onPayOrder })
               >
                 <div className="stack-sm" style={{ fontSize: 12, color: 'var(--cocoa-soft)' }}>
                   <p>
-                    <strong>🚫 Kebijakan Pembatalan:</strong> Pesanan yang sudah dibayar dan diverifikasi{' '}
-                    <strong>tidak dapat dibatalkan (No-Cancel)</strong> dan uang pembayaran{' '}
-                    <strong>tidak dapat dikembalikan (No-Refund)</strong> karena bahan baku dan slot dapur langsung
-                    dialokasikan.
+                    <strong>🚫 Kebijakan Pembatalan:</strong> No Hit &amp; Run! Semua pembayaran yang sudah dilakukan{' '}
+                    <strong>tidak dapat dibatalkan (No-Cancel)</strong> dan <strong>tidak dapat dikembalikan (No-Refund)</strong>.
+                    Tidak menerima penambahan/perubahan desain saat Hari-H pengerjaan.
                   </p>
                   <p>
-                    <strong>📅 Kebijakan Reschedule:</strong> Perubahan tanggal atau jam pengiriman{' '}
-                    <strong>hanya dilayani maksimal H-1</strong> sebelum pukul 18.00 WIB, dengan syarat slot dapur pada
-                    tanggal baru masih tersedia.
+                    <strong>📅 Kebijakan Reschedule &amp; Ketahanan:</strong> Reschedule hanya dilayani{' '}
+                    <strong>maksimal H-1</strong> sesuai ketersediaan slot. Cake tahan ±5 hari kulkas, Cookies 2 minggu kulkas, Mentai 1 hari suhu ruang / 2 hari kulkas.
                   </p>
 
                   <div
@@ -541,12 +554,15 @@ export default function OrderTrackingView({ initialOrderCode = '', onPayOrder })
                         fontSize: 12,
                       }}
                     >
-                      <strong>Kontak Resmi {currentTenant.name}:</strong>
+                      <strong>Kontak &amp; Lokasi Resmi {currentTenant.name}:</strong>
                       <div style={{ marginTop: 4 }}>
-                        📱 WhatsApp: <strong>{currentTenant.phone || '0812-3456-7890'}</strong>
+                        📍 Lokasi: <strong>{currentTenant.city || 'Banyumanik, Semarang'}</strong>
                       </div>
                       <div>
                         📸 Instagram: <strong>@{currentTenant.instagram?.replace(/^@/, '') || 'cakevelys'}</strong>
+                      </div>
+                      <div>
+                        📱 WhatsApp: <strong>{currentTenant.phone || '0812-3456-7890'}</strong>
                       </div>
                       <div style={{ marginTop: 4, color: 'var(--text-muted)' }}>
                         Format chat: "Halo Admin {currentTenant.name}, saya ingin konsultasi reschedule pesanan{' '}

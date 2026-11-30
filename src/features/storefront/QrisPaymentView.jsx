@@ -153,7 +153,7 @@ export default function QrisPaymentView({ order, onTrackOrder }) {
         {/* Kolom Kiri: Tampilan QRIS Dinamis & Instruksi */}
         <Card
           title="QRIS Dinamis — Nominal Pas"
-          subtitle={`Merchant: ${currentTenant.name} (${currentTenant.city || 'Kota'})`}
+          subtitle={`Merchant: ${currentTenant.name} (${currentTenant.city || 'Banyumanik, Semarang'})`}
           action={<Badge tone={paymentMeta.tone}>{paymentMeta.label}</Badge>}
         >
           <div className="stack-md" style={{ textAlign: 'center' }}>
@@ -300,8 +300,11 @@ export default function QrisPaymentView({ order, onTrackOrder }) {
                 <span style={{ fontWeight: 600 }}>{currentOrder.items?.[0]?.name || 'Custom Cake'}</span>
               </div>
               <div className="row-between">
-                <span style={{ color: 'var(--text-muted)' }}>Varian & Ukuran:</span>
-                <span>{currentOrder.items?.[0]?.flavor || '-'} ({currentOrder.items?.[0]?.size || '-'})</span>
+                <span style={{ color: 'var(--text-muted)' }}>Varian &amp; Ukuran:</span>
+                <span>
+                  {currentOrder.items?.[0]?.flavor || '-'}
+                  {currentOrder.items?.[0]?.shape ? ` · ${currentOrder.items[0].shape}` : ''} ({currentOrder.items?.[0]?.size || '-'})
+                </span>
               </div>
               <div className="row-between">
                 <span style={{ color: 'var(--text-muted)' }}>Metode Kirim:</span>

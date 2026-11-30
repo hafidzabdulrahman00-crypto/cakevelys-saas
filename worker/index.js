@@ -6,8 +6,84 @@
  *   terverifikasi di sisi server (bukan hanya dari parameter URL/header).
  */
 
-const DEMO_STATIC_QRIS =
-  '00020101021126580011ID.DEMO.SIM01189360000000000000010210DEMO0000010303UMI51440014ID.CO.QRIS.WWW0215ID10200000000010303UMI5204546253033605802ID5921CAKEVELYS DEMO STUDIO6007JAKARTA61051011063042023';
+function serializeTlv(tag, value) {
+  const strVal = String(value);
+  return `${tag}${String(strVal.length).padStart(2, '0')}${strVal}`;
+}
+
+function calculateCrc16Ccitt(payload) {
+  let crc = 0xffff;
+  for (let i = 0; i < payload.length; i += 1) {
+    crc ^= payload.charCodeAt(i) << 8;
+    for (let bit = 0; bit < 8; bit += 1) {
+      if ((crc & 0x8000) !== 0) {
+        crc = ((crc << 1) ^ 0x1021) & 0xffff;
+      } else {
+        crc = (crc << 1) & 0xffff;
+      }
+    }
+  }
+  return crc.toString(16).toUpperCase().padStart(4, '0');
+}
+
+function buildDemoStaticQris() {
+  const merchant26 =
+    serializeTlv('00', 'ID.DEMO.SIM') +
+    serializeTlv('01', '936000000000000001') +
+    serializeTlv('02', 'DEMO000001') +
+    serializeTlv('03', 'UMI');
+  const merchant51 =
+    serializeTlv('00', 'ID.CO.QRIS.WWW') +
+    serializeTlv('02', 'ID1020000000001') +
+    serializeTlv('03', 'UMI');
+  const body =
+    serializeTlv('00', '01') +
+    serializeTlv('01', '11') +
+    serializeTlv('26', merchant26) +
+    serializeTlv('51', merchant51) +
+    serializeTlv('52', '5462') +
+    serializeTlv('53', '360') +
+    serializeTlv('58', 'ID') +
+    serializeTlv('59', 'CAKEVELYS STUDIO') +
+    serializeTlv('60', 'SEMARANG') +
+    serializeTlv('61', '50269') +
+    '6304';
+  return `${body}${calculateCrc16Ccitt(body)}`;
+}
+
+const DEMO_STATIC_QRIS = buildDemoStaticQris();
+
+const CAKEVELYS_PRICELIST_2026 = [
+  {
+    id: 'cat-1',
+    category: 'Cake',
+    name: 'Custom Cake',
+    basePrice: 58000,
+    timeNote: '±3,5–6 jam',
+    description: 'Ukuran 10 cm (Bento) s/d 18 cm & Custom Size · Bentuk Circle / Heart · Free pisau & greeting card.',
+  },
+  {
+    id: 'cat-2',
+    category: 'Cookies',
+    name: 'Custom Cookie',
+    basePrice: 45000,
+    timeNote: '±1–2 jam',
+    description: 'Bento 12 cm, Giant 18 cm & Custom Size · 6 varian rasa cookie · Free pisau & greeting card.',
+  },
+  {
+    id: 'cat-3',
+    category: 'Mentai Cake',
+    name: 'Custom Mentai Cake',
+    basePrice: 50000,
+    timeNote: '±1–2 jam',
+    description: 'Ukuran 10 cm & 14 cm · Pilihan Crabstick atau Chicken · Free pisau & greeting card.',
+  },
+];
+
+const CAKEVELYS_TAGLINE_2026 = 'Custom Cake, Custom Cookie & Custom Mentai Cake — Banyumanik, Semarang';
+
+const CAKEVELYS_TERMS_2026 =
+  '1. No Hit & Run! Wajib pembayaran penuh (Full Payment) — semua pembayaran yang sudah dilakukan tidak dapat dikembalikan (No-Cancel & No-Refund).\n2. Harga tertera belum termasuk Design Fee (menyesuaikan kerumitan desain). Setiap pembelian sudah termasuk Pisau Kue & Greeting Card gratis.\n3. Semua desain dan gambar tidak bisa 100% sama dengan referensi karena produk kami 100% handmade.\n4. Tidak menerima tambahan atau perubahan desain saat Hari-H pengerjaan.\n5. Pemesanan maksimal H-1 (bisa order di hari yang sama / Same-Day tergantung stok & slot tersedia). Reschedule maksimal H-1.\n6. Ketahanan produk: Cake tahan ± 5 hari di dalam kulkas, Cookies tahan 2 minggu di dalam kulkas, Mentai tahan 1 hari di suhu ruang & 2 hari di dalam kulkas.\n7. Pengiriman: Self Pick Up di Banyumanik, Semarang (cek "Cakevelys" di Google Maps) atau Ojol (Shopee Express, Gosend, Grab, dll). Cake ukuran besar (16 cm ke atas) & Mentai Cake ukuran 14 cm disarankan menggunakan Mobil atau Self Pick Up — apabila tetap menggunakan motor, segala kerusakan di luar tanggung jawab kami.';
 
 const PRODUCT_TIME_ESTIMATES = {
   Cake: { sederhana: 3.5, simple: 3.5, sedang: 4.5, rumit: 6.0 },
@@ -69,7 +145,8 @@ function safeJsonParse(raw, fallback) {
 }
 
 function mapBusinessRow(row) {
-  const handle = row.instagram_handle || '@cakevelys.demo';
+  const isCakevelys = row.slug === 'cakevelys';
+  const handle = row.instagram_handle || (isCakevelys ? '@cakevelys' : '@dapurmelati.demo');
   return {
     id: row.id,
     name: row.name,
@@ -78,6 +155,11 @@ function mapBusinessRow(row) {
     ownerName: row.owner_name || '',
     instagramHandle: handle,
     instagram: handle.replace(/^@/, ''),
+    city: isCakevelys ? 'Banyumanik, Semarang' : 'Semarang',
+    pickupAddress: isCakevelys
+      ? 'Banyumanik, Semarang (Cek "Cakevelys" di Google Maps)'
+      : 'Studio Dapur Melati (Simulasi Tenant B)',
+    mapsUrl: isCakevelys ? 'https://share.google/IE0uQyELsgOeJ95qe' : '',
     maxOrdersPerDay: Number(row.max_orders_per_day) || 5,
     maxHoursPerDay: Number(row.max_hours_per_day) || 9,
     paymentDeadlineHours: Number(row.payment_deadline_hours) || 6,
@@ -320,18 +402,13 @@ async function seedDemoData(db, forceReset = false) {
   const dayAfter = offsetDate(2);
   const yesterday = offsetDate(-1);
 
-  const cakevelysCatalog = [
-    { id: 'cat-1', category: 'Cake', name: 'Custom Cake 14–16 cm', basePrice: 150000, timeNote: '±3,5–6 jam' },
-    { id: 'cat-2', category: 'Cookies', name: 'Custom Decorated Cookies (Box)', basePrice: 85000, timeNote: '±1–2 jam' },
-    { id: 'cat-3', category: 'Mentai Cake', name: 'Mentai Cake Custom', basePrice: 120000, timeNote: '±1–2 jam' },
-  ];
+  const cakevelysCatalog = CAKEVELYS_PRICELIST_2026;
   const melatiCatalog = [
     { id: 'cat-m1', category: 'Cake', name: 'Bento Cake 10 cm', basePrice: 75000, timeNote: '±2–3 jam' },
     { id: 'cat-m2', category: 'Cookies', name: 'Soft Cookies Gift Box', basePrice: 65000, timeNote: '±1 jam' },
   ];
 
-  const termsCakevelys =
-    '1. Wajib pembayaran penuh (Full Payment) di muka sebelum pesanan masuk jadwal produksi.\n2. Pesanan yang sudah dibayar tidak dapat dibatalkan dan tidak ada refund.\n3. Perubahan tanggal (reschedule) dapat diajukan maksimal H-1 sesuai ketersediaan slot.\n4. Seluruh produk 100% homemade sehingga hasil dekorasi tidak selalu 100% identik dengan foto referensi.';
+  const termsCakevelys = CAKEVELYS_TERMS_2026;
   const termsMelati =
     '1. Pembayaran lunas di muka.\n2. Tidak melayani pembatalan sepihak.\n3. Ubah jadwal maksimal H-1.';
 
@@ -345,9 +422,9 @@ async function seedDemoData(db, forceReset = false) {
         'tenant-cakevelys-demo',
         'Cakevelys (Demo Simulasi)',
         'cakevelys',
-        'Kue Custom 100% Homemade — Cake, Cookies & Mentai Cake',
+        CAKEVELYS_TAGLINE_2026,
         'Kak Namira (Simulasi)',
-        '@cakevelys.demo',
+        '@cakevelys',
         5,
         9,
         6,
@@ -715,8 +792,37 @@ async function seedDemoData(db, forceReset = false) {
   ]);
 }
 
+async function syncCakevelysPricelist2026(db) {
+  const row = await db
+    .prepare('SELECT catalog_json, static_qris_string FROM businesses WHERE id = ?')
+    .bind('tenant-cakevelys-demo')
+    .first();
+  if (!row) return;
+  const catalog = safeJsonParse(row.catalog_json, []);
+  const firstPrice = Number(catalog[0]?.basePrice || 0);
+  const needsUpgrade = firstPrice !== 58000 || String(row.static_qris_string || '').includes('JAKARTA');
+  if (!needsUpgrade) return;
+
+  await db
+    .prepare(
+      `UPDATE businesses
+       SET tagline = ?, instagram_handle = ?, static_qris_string = ?, terms_text = ?, catalog_json = ?
+       WHERE id = ?`
+    )
+    .bind(
+      CAKEVELYS_TAGLINE_2026,
+      '@cakevelys',
+      DEMO_STATIC_QRIS,
+      CAKEVELYS_TERMS_2026,
+      JSON.stringify(CAKEVELYS_PRICELIST_2026),
+      'tenant-cakevelys-demo'
+    )
+    .run();
+}
+
 async function fetchFullState(db) {
   await seedDemoData(db, false);
+  await syncCakevelysPricelist2026(db);
   const [bizRes, custRes, ordRes, cmpRes, supRes, invRes, purRes] = await db.batch([
     db.prepare('SELECT * FROM businesses ORDER BY created_at ASC'),
     db.prepare('SELECT * FROM customers ORDER BY created_at DESC'),

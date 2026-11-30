@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { createInitialSeedData, PRODUCT_TIME_ESTIMATES } from '../data/seedData';
+import { CAKEVELYS_LOCATION, createInitialSeedData, PRODUCT_TIME_ESTIMATES } from '../data/seedData';
 
 const STORAGE_KEY = 'cakevelys_saas_state_v1';
 const StoreContext = createContext(null);
@@ -101,9 +101,13 @@ export function StoreProvider({ children }) {
   const currentTenant = useMemo(() => {
     const found = state.tenants.find((t) => t.id === state.activeTenantId) || state.tenants[0];
     if (!found) return createInitialSeedData().tenants[0];
+    const isCakevelys = found.slug === 'cakevelys';
     return {
       ...found,
-      instagram: found.instagram || String(found.instagramHandle || 'cakevelys.demo').replace(/^@/, ''),
+      instagram: found.instagram || String(found.instagramHandle || (isCakevelys ? 'cakevelys' : 'dapurmelati.demo')).replace(/^@/, ''),
+      city: found.city || (isCakevelys ? CAKEVELYS_LOCATION.city : 'Semarang'),
+      pickupAddress: found.pickupAddress || (isCakevelys ? CAKEVELYS_LOCATION.pickupAddress : 'Studio Toko'),
+      mapsUrl: found.mapsUrl || (isCakevelys ? CAKEVELYS_LOCATION.mapsUrl : ''),
     };
   }, [state.tenants, state.activeTenantId]);
 

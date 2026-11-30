@@ -9,6 +9,12 @@ function offsetDate(daysFromToday) {
   return `${year}-${month}-${day}`;
 }
 
+export const CAKEVELYS_LOCATION = {
+  city: 'Banyumanik, Semarang',
+  pickupAddress: 'Banyumanik, Semarang (Cek "Cakevelys" di Google Maps)',
+  mapsUrl: 'https://share.google/IE0uQyELsgOeJ95qe',
+};
+
 export const PRODUCT_TIME_ESTIMATES = {
   Cake: { sederhana: 3.5, sedang: 4.5, rumit: 6.0 },
   Cookies: { sederhana: 1.0, sedang: 1.5, rumit: 2.0 },
@@ -33,10 +39,13 @@ export function createInitialSeedData() {
         id: 'tenant-cakevelys-demo',
         name: 'Cakevelys (Demo Simulasi)',
         slug: 'cakevelys',
-        tagline: 'Kue Custom 100% Homemade — Cake, Cookies & Mentai Cake',
+        tagline: 'Custom Cake, Custom Cookie & Custom Mentai Cake — Banyumanik, Semarang',
         ownerName: 'Kak Namira (Simulasi)',
-        instagramHandle: '@cakevelys.demo',
-        instagram: 'cakevelys.demo',
+        instagramHandle: '@cakevelys',
+        instagram: 'cakevelys',
+        city: CAKEVELYS_LOCATION.city,
+        pickupAddress: CAKEVELYS_LOCATION.pickupAddress,
+        mapsUrl: CAKEVELYS_LOCATION.mapsUrl,
         maxOrdersPerDay: 5,
         maxHoursPerDay: 9,
         paymentDeadlineHours: 6,
@@ -44,11 +53,32 @@ export function createInitialSeedData() {
         staticQrisString: DEMO_STATIC_QRIS,
         bankFallbackInfo: 'Transfer Bank Simulasi 0000-1234-5678 a.n. Cakevelys Demo',
         termsText:
-          '1. Wajib pembayaran penuh (Full Payment) di muka sebelum pesanan masuk jadwal produksi.\n2. Pesanan yang sudah dibayar tidak dapat dibatalkan dan tidak ada refund.\n3. Perubahan tanggal (reschedule) dapat diajukan maksimal H-1 sesuai ketersediaan slot.\n4. Seluruh produk 100% homemade sehingga hasil dekorasi tidak selalu 100% identik dengan foto referensi.',
+          '1. No Hit & Run! Wajib pembayaran penuh (Full Payment) — semua pembayaran yang sudah dilakukan tidak dapat dikembalikan (No-Cancel & No-Refund).\n2. Harga tertera belum termasuk Design Fee (menyesuaikan kerumitan desain). Setiap pembelian sudah termasuk Pisau Kue & Greeting Card gratis.\n3. Semua desain dan gambar tidak bisa 100% sama dengan referensi karena produk kami 100% handmade.\n4. Tidak menerima tambahan atau perubahan desain saat Hari-H pengerjaan.\n5. Pemesanan maksimal H-1 (bisa order di hari yang sama / Same-Day tergantung stok & slot tersedia). Reschedule maksimal H-1.\n6. Ketahanan produk: Cake tahan ± 5 hari di dalam kulkas, Cookies tahan 2 minggu di dalam kulkas, Mentai tahan 1 hari di suhu ruang & 2 hari di dalam kulkas.\n7. Pengiriman: Self Pick Up di Banyumanik, Semarang (cek "Cakevelys" di Google Maps) atau Ojol (Shopee Express, Gosend, Grab, dll). Cake ukuran besar (16 cm ke atas) & Mentai Cake ukuran 14 cm disarankan menggunakan Mobil atau Self Pick Up — apabila tetap menggunakan motor, segala kerusakan di luar tanggung jawab kami.',
         catalog: [
-          { id: 'cat-1', category: 'Cake', name: 'Custom Cake 14–16 cm', basePrice: 150000, timeNote: '±3,5–6 jam' },
-          { id: 'cat-2', category: 'Cookies', name: 'Custom Decorated Cookies (Box)', basePrice: 85000, timeNote: '±1–2 jam' },
-          { id: 'cat-3', category: 'Mentai Cake', name: 'Mentai Cake Custom', basePrice: 120000, timeNote: '±1–2 jam' },
+          {
+            id: 'cat-1',
+            category: 'Cake',
+            name: 'Custom Cake',
+            basePrice: 58000,
+            timeNote: '±3,5–6 jam',
+            description: 'Ukuran 10 cm (Bento) s/d 18 cm & Custom Size · Bentuk Circle / Heart · Free pisau & greeting card.',
+          },
+          {
+            id: 'cat-2',
+            category: 'Cookies',
+            name: 'Custom Cookie',
+            basePrice: 45000,
+            timeNote: '±1–2 jam',
+            description: 'Bento 12 cm, Giant 18 cm & Custom Size · 6 varian rasa cookie · Free pisau & greeting card.',
+          },
+          {
+            id: 'cat-3',
+            category: 'Mentai Cake',
+            name: 'Custom Mentai Cake',
+            basePrice: 50000,
+            timeNote: '±1–2 jam',
+            description: 'Ukuran 10 cm & 14 cm · Pilihan Crabstick atau Chicken · Free pisau & greeting card.',
+          },
         ],
       },
       {
@@ -59,6 +89,9 @@ export function createInitialSeedData() {
         ownerName: 'Siti Simulasi',
         instagramHandle: '@dapurmelati.demo',
         instagram: 'dapurmelati.demo',
+        city: 'Semarang',
+        pickupAddress: 'Studio Dapur Melati (Simulasi Tenant B)',
+        mapsUrl: '',
         maxOrdersPerDay: 6,
         maxHoursPerDay: 10,
         paymentDeadlineHours: 4,

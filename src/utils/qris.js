@@ -43,9 +43,9 @@ function buildDemoStaticQris() {
     serializeTlv('52', '5462') +
     serializeTlv('53', '360') +
     serializeTlv('58', 'ID') +
-    serializeTlv('59', 'CAKEVELYS DEMO STUDIO') +
-    serializeTlv('60', 'JAKARTA') +
-    serializeTlv('61', '10110') +
+    serializeTlv('59', 'CAKEVELYS STUDIO') +
+    serializeTlv('60', 'SEMARANG') +
+    serializeTlv('61', '50269') +
     '6304';
   return `${body}${calculateCrc16Ccitt(body)}`;
 }
