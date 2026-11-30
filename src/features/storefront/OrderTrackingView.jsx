@@ -129,19 +129,19 @@ export default function OrderTrackingView({ initialOrderCode = '', onPayOrder })
     if (diffDays <= 0) {
       return {
         eligible: false,
-        reason: 'Hari pengiriman adalah hari ini (Same-Day). Reschedule hanya dilayani maksimal H-1.',
+        reason: 'Hari pengiriman adalah hari ini. Perubahan jadwal hanya dilayani paling lambat satu hari sebelum pengiriman.',
       };
     }
     if (diffDays < 1) {
       return {
         eligible: false,
-        reason: 'Batas reschedule maksimal H-1 telah terlewati.',
+        reason: 'Batas waktu perubahan jadwal satu hari sebelum pengiriman telah terlewati.',
       };
     }
 
     return {
       eligible: true,
-      reason: `Memenuhi syarat (${diffDays} hari sebelum pengiriman). Segera hubungi admin via WhatsApp untuk konfirmasi tanggal baru.`,
+      reason: `Memenuhi syarat (${diffDays} hari sebelum pengiriman). Tolong segera hubungi admin lewat WhatsApp untuk konfirmasi tanggal baru.`,
     };
   }, [trackedOrder]);
 
@@ -338,21 +338,21 @@ export default function OrderTrackingView({ initialOrderCode = '', onPayOrder })
                 </div>
                 <div className="row-between">
                   <span style={{ color: 'var(--text-muted)' }}>Varian Rasa:</span>
-                  <span>{trackedOrder.items?.[0]?.flavor || '-'}</span>
+                  <span>{trackedOrder.items?.[0]?.flavor || 'Standar'}</span>
                 </div>
                 <div className="row-between">
-                  <span style={{ color: 'var(--text-muted)' }}>Ukuran Cake:</span>
-                  <span>{trackedOrder.items?.[0]?.size || '-'}</span>
+                  <span style={{ color: 'var(--text-muted)' }}>Ukuran Kue:</span>
+                  <span>{trackedOrder.items?.[0]?.size || 'Standar'}</span>
                 </div>
                 <div className="row-between">
                   <span style={{ color: 'var(--text-muted)' }}>Tingkat Kerumitan:</span>
-                  <Badge tone="info">{trackedOrder.items?.[0]?.complexity || 'Standard'}</Badge>
+                  <Badge tone="info">{trackedOrder.items?.[0]?.complexity || 'Standar'}</Badge>
                 </div>
 
                 {/* Tulisan di Atas Kue */}
                 <div style={{ marginTop: 6 }}>
                   <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: 12 }}>
-                    Tulisan / Lettering pada Kue:
+                    Tulisan pada Kue atau Cookie:
                   </span>
                   <div
                     style={{
@@ -366,7 +366,7 @@ export default function OrderTrackingView({ initialOrderCode = '', onPayOrder })
                       color: 'var(--cocoa)',
                     }}
                   >
-                    "{trackedOrder.items?.[0]?.cakeText || '-'}"
+                    &ldquo;{trackedOrder.items?.[0]?.cakeText || 'Tanpa tulisan'}&rdquo;
                   </div>
                 </div>
 
@@ -502,20 +502,20 @@ export default function OrderTrackingView({ initialOrderCode = '', onPayOrder })
                 </div>
               </Card>
 
-              {/* Edukasi Ketentuan Toko & Reschedule H-1 */}
+              {/* Edukasi Ketentuan Toko & Ubah Jadwal */}
               <Card
-                title="Ketentuan Reschedule & Pembatalan"
-                subtitle="Sesuai kesepakatan pemesanan kue custom Cakevelys"
+                title="Ketentuan Pembatalan dan Ubah Jadwal"
+                subtitle="Sesuai ketentuan resmi pemesanan kue custom Cakevelys"
               >
                 <div className="stack-sm" style={{ fontSize: 12, color: 'var(--cocoa-soft)' }}>
                   <p>
-                    <strong>🚫 Kebijakan Pembatalan:</strong> No Hit &amp; Run! Semua pembayaran yang sudah dilakukan{' '}
-                    <strong>tidak dapat dibatalkan (No-Cancel)</strong> dan <strong>tidak dapat dikembalikan (No-Refund)</strong>.
-                    Tidak menerima penambahan/perubahan desain saat Hari-H pengerjaan.
+                    <strong>Kebijakan Pembatalan:</strong> Semua pembayaran yang sudah dilakukan{' '}
+                    <strong>tidak dapat dibatalkan maupun dikembalikan</strong>.
+                    Kami tidak menerima tambahan atau perubahan desain pada hari pengerjaan.
                   </p>
                   <p>
-                    <strong>📅 Kebijakan Reschedule &amp; Ketahanan:</strong> Reschedule hanya dilayani{' '}
-                    <strong>maksimal H-1</strong> sesuai ketersediaan slot. Cake tahan ±5 hari kulkas, Cookies 2 minggu kulkas, Mentai 1 hari suhu ruang / 2 hari kulkas.
+                    <strong>Kebijakan Ubah Jadwal dan Ketahanan Produk:</strong> Perubahan jadwal hanya dilayani{' '}
+                    <strong>paling lambat satu hari sebelum pengiriman</strong> sesuai ketersediaan slot. Cake bertahan kurang lebih 5 hari di kulkas, Cookies 2 minggu di kulkas, serta Mentai 1 hari di suhu ruang atau 2 hari di kulkas.
                   </p>
 
                   <div
@@ -539,7 +539,7 @@ export default function OrderTrackingView({ initialOrderCode = '', onPayOrder })
                       onClick={() => setShowRescheduleModal(!showRescheduleModal)}
                       style={{ width: '100%' }}
                     >
-                      {showRescheduleModal ? 'Tutup Info Kontak' : '💬 Hubungi Admin Toko untuk Reschedule (Maks H-1)'}
+                      {showRescheduleModal ? 'Tutup Info Kontak' : 'Hubungi Admin Toko untuk Ubah Jadwal'}
                     </Button>
                   </div>
 
@@ -554,19 +554,19 @@ export default function OrderTrackingView({ initialOrderCode = '', onPayOrder })
                         fontSize: 12,
                       }}
                     >
-                      <strong>Kontak &amp; Lokasi Resmi {currentTenant.name}:</strong>
+                      <strong>Kontak dan Lokasi Resmi {currentTenant.name}:</strong>
                       <div style={{ marginTop: 4 }}>
-                        📍 Lokasi: <strong>{currentTenant.city || 'Banyumanik, Semarang'}</strong>
+                        Lokasi: <strong>{currentTenant.city || 'Banyumanik, Semarang'}</strong>
                       </div>
                       <div>
-                        📸 Instagram: <strong>@{currentTenant.instagram?.replace(/^@/, '') || 'cakevelys'}</strong>
+                        Instagram: <strong>@{currentTenant.instagram?.replace(/^@/, '') || 'cakevelys'}</strong>
                       </div>
                       <div>
-                        📱 WhatsApp: <strong>{currentTenant.phone || '0812-3456-7890'}</strong>
+                        WhatsApp: <strong>{currentTenant.phone || '0812 3456 7890'}</strong>
                       </div>
                       <div style={{ marginTop: 4, color: 'var(--text-muted)' }}>
-                        Format chat: "Halo Admin {currentTenant.name}, saya ingin konsultasi reschedule pesanan{' '}
-                        {trackedOrder.orderCode} atas nama {trackedOrder.customerName}."
+                        Format pesan: &ldquo;Halo Admin {currentTenant.name}, saya ingin konsultasi perubahan jadwal pesanan{' '}
+                        {trackedOrder.orderCode} atas nama {trackedOrder.customerName}.&rdquo;
                       </div>
                     </div>
                   )}

@@ -3,119 +3,155 @@ import { Bike, ExternalLink, Gift, MapPin, Sparkles, Store, Truck } from 'lucide
 import { useStore } from '../../context/StoreContext';
 import { Badge, Button, Card, formatDateId, formatRupiah } from '../../components/ui';
 
-const CAKE_SIZES = [
-  { id: 'cake-10', name: '10 cm (Bento)', price: 58000, multiplier: 0.75, needsCar: false, note: 'Bento Cake · Start Rp58.000' },
-  { id: 'cake-12', name: '12 cm', price: 78000, multiplier: 0.9, needsCar: false, note: 'Start Rp78.000' },
-  { id: 'cake-14', name: '14 cm', price: 110000, multiplier: 1.0, needsCar: false, note: 'Start Rp110.000' },
-  { id: 'cake-16', name: '16 cm', price: 150000, multiplier: 1.25, needsCar: true, note: 'Start Rp150.000 · Disarankan Mobil / Self Pick Up' },
-  { id: 'cake-18', name: '18 cm', price: 180000, multiplier: 1.5, needsCar: true, note: 'Start Rp180.000 · Disarankan Mobil / Self Pick Up' },
-  { id: 'cake-custom', name: 'Custom Size (20 cm+)', price: 200000, multiplier: 1.8, needsCar: true, note: 'Start Rp200.000++ · Disarankan Mobil / Self Pick Up' },
-];
-
 const CAKE_SHAPES = [
   { id: 'circle', name: 'Circle (Bulat)' },
   { id: 'heart', name: 'Heart (Hati)' },
 ];
 
 const CAKE_FLAVORS = [
-  { id: 'f-vanilla', name: 'Vanilla Sponge Cake', extraFee: 0, note: 'Sponge cake vanilla lembut' },
-  { id: 'f-redvelvet', name: 'Redvelvet Sponge Cake', extraFee: 0, note: 'Sponge cake redvelvet klasik' },
-  { id: 'f-choco', name: 'Chocolate Sponge Cake', extraFee: 0, note: 'Sponge cake cokelat moist' },
-];
-
-const COOKIE_SIZES = [
-  { id: 'cookie-12', name: '12 cm (Bento Cookie)', price: 45000, multiplier: 0.8, needsCar: false, note: 'Bento Cookie · Start Rp45.000' },
-  { id: 'cookie-18', name: '18 cm (Giant Cookie)', price: 78000, multiplier: 1.0, needsCar: false, note: 'Giant Cookie · Start Rp78.000' },
-  { id: 'cookie-custom', name: 'Custom Size', price: 150000, multiplier: 1.8, needsCar: false, note: 'Custom Size · Start Rp150.000++' },
+  { id: 'f-vanilla', name: 'Vanilla Sponge Cake', extraFee: 0, note: 'Sponge cake vanilla lembut.' },
+  { id: 'f-redvelvet', name: 'Redvelvet Sponge Cake', extraFee: 0, note: 'Sponge cake redvelvet klasik.' },
+  { id: 'f-choco', name: 'Chocolate Sponge Cake', extraFee: 0, note: 'Sponge cake cokelat moist.' },
 ];
 
 const COOKIE_FLAVORS = [
-  { id: 'cf-classic', name: 'Signature Classic', extraFee: 0, note: 'OG Brown Sugar Cookie' },
-  { id: 'cf-seasalt', name: 'Sea Salt Monster', extraFee: 0, note: 'Blue Cookie Dough with sea salt' },
-  { id: 'cf-smores', name: 'Smores (+Rp5.000)', extraFee: 5000, note: 'OG Brown Sugar Cookie with marshmallows' },
-  { id: 'cf-cnc', name: 'Cookies & Cream (+Rp5.000)', extraFee: 5000, note: 'OG Brown Sugar Cookie with cookies & cream' },
-  { id: 'cf-redvelvet', name: 'Redvelvet (+Rp10.000)', extraFee: 10000, note: 'Redvelvet cookie with cheese filling' },
-  { id: 'cf-choco', name: 'Choco Paradise (+Rp10.000)', extraFee: 10000, note: 'Chocolate cookie with chocolate filling' },
-];
-
-const MENTAI_SIZES = [
-  { id: 'mentai-10', name: '10 cm', price: 50000, chickenExtra: 5000, multiplier: 1.0, needsCar: false, note: 'Crabstick Rp50.000 · Chicken Rp55.000' },
-  { id: 'mentai-14', name: '14 cm', price: 100000, chickenExtra: 10000, multiplier: 1.8, needsCar: true, note: 'Crabstick Rp100.000 · Chicken Rp110.000 · Disarankan Mobil / Self Pick Up' },
+  { id: 'cf-classic', name: 'Signature Classic', extraFee: 0, note: 'OG Brown Sugar Cookie (termasuk harga dasar).' },
+  { id: 'cf-seasalt', name: 'Sea Salt Monster', extraFee: 0, note: 'Blue Cookie Dough with sea salt (termasuk harga dasar).' },
+  { id: 'cf-smores', name: 'Smores (+Rp5.000)', extraFee: 5000, note: 'OG Brown Sugar Cookie with marshmallows.' },
+  { id: 'cf-cnc', name: 'Cookies and Cream (+Rp5.000)', extraFee: 5000, note: 'OG Brown Sugar Cookie with cookies and cream.' },
+  { id: 'cf-redvelvet', name: 'Redvelvet (+Rp10.000)', extraFee: 10000, note: 'Redvelvet cookie with cheese filling.' },
+  { id: 'cf-choco', name: 'Choco Paradise (+Rp10.000)', extraFee: 10000, note: 'Chocolate cookie with chocolate filling.' },
 ];
 
 const MENTAI_FLAVORS = [
-  { id: 'mf-crab', name: 'Crabstick', isChicken: false, extraFee: 0, note: 'Savory mentai topping crabstick' },
-  { id: 'mf-chicken', name: 'Chicken', isChicken: true, extraFee: 0, note: 'Savory mentai topping chicken (+5k di 10 cm / +10k di 14 cm)' },
+  { id: 'mf-crab', name: 'Crabstick', isChicken: false, extraFee: 0, note: 'Mentai gurih pilihan topping Crabstick.' },
+  { id: 'mf-chicken', name: 'Chicken', isChicken: true, extraFee: 0, note: 'Mentai gurih pilihan topping Chicken (+Rp5.000 di 10 cm atau +Rp10.000 di 14 cm).' },
 ];
 
 const COMPLEXITY_OPTIONS = [
-  { id: 'simple', label: 'Simple Minimalist (Polos / Tulisan Standar)', fee: 0, complexity: 'simple', hours: 2.0 },
-  { id: 'sedang', label: 'Design Sedang (Piping Vintage / Gambar 2D)', fee: 15000, complexity: 'sedang', hours: 3.5 },
-  { id: 'rumit', label: 'Design Karakter / Portrait / Detail Khusus', fee: 35000, complexity: 'rumit', hours: 5.0 },
+  {
+    id: 'simple',
+    title: 'Simple Minimalist',
+    desc: 'Tulisan rapi dan piping standar.',
+    fee: 0,
+    complexity: 'simple',
+    hours: 2.0,
+  },
+  {
+    id: 'sedang',
+    title: 'Design Sedang',
+    desc: 'Piping vintage atau gambar dua dimensi.',
+    fee: 15000,
+    complexity: 'sedang',
+    hours: 3.5,
+  },
+  {
+    id: 'rumit',
+    title: 'Design Khusus',
+    desc: 'Gambar karakter, potret wajah, atau detail rumit.',
+    fee: 35000,
+    complexity: 'rumit',
+    hours: 5.0,
+  },
 ];
 
 const ADDON_OPTIONS = [
-  { id: 'add-candle', name: 'Candle (Lilin Kue)', price: 2000, perPcs: true, note: 'Rp2.000 / pcs' },
-  { id: 'add-topper', name: 'Topper Custom', price: 10000, note: 'Mulai >10k' },
-  { id: 'add-fruit', name: 'Fresh Fruit (Topping Buah)', price: 10000, note: 'Mulai >10k' },
-  { id: 'add-crown', name: 'Crown (Mahkota Kue)', price: 50000, note: 'Mulai >50k' },
+  {
+    id: 'add-candle',
+    name: 'Candle (Lilin Kue)',
+    price: 2000,
+    perPcs: true,
+    note: 'Rp2.000 per pcs',
+    imageUrl: '/images/pricelist/addon-candle.jpg',
+    pos: 'center 50%',
+  },
+  {
+    id: 'add-topper',
+    name: 'Topper Custom',
+    price: 10000,
+    note: 'Mulai dari Rp10.000',
+    imageUrl: '/images/pricelist/addon-topper.jpg',
+    pos: 'center 45%',
+  },
+  {
+    id: 'add-fruit',
+    name: 'Fresh Fruit',
+    price: 10000,
+    note: 'Mulai dari Rp10.000',
+    imageUrl: '/images/pricelist/addon-fruit.jpg',
+    pos: 'center 50%',
+  },
+  {
+    id: 'add-crown',
+    name: 'Crown (Mahkota Kue)',
+    price: 50000,
+    note: 'Mulai dari Rp50.000',
+    imageUrl: '/images/pricelist/addon-crown.jpg',
+    pos: 'center 45%',
+  },
 ];
 
 const PRESET_REFERENCES = [
-  { label: 'Custom Character Cake', url: '/images/catalog/IMG_9865.jpg', pos: 'center 42%' },
-  { label: 'Crown Birthday Cake', url: '/images/catalog/IMG_9867.jpg', pos: 'center 45%' },
-  { label: 'Custom Portrait Cake', url: '/images/catalog/IMG_9869.jpg', pos: 'center 50%' },
-  { label: 'Character Face Cake', url: '/images/catalog/IMG_9870.jpg', pos: 'center 48%' },
-  { label: 'Floral Celebration Cake', url: '/images/catalog/IMG_9871.jpg', pos: 'center 62%' },
-  { label: 'Custom Message Cookie', url: '/images/catalog/IMG_9866.jpg', pos: 'center 50%' },
-  { label: 'Celebration Cookie', url: '/images/catalog/IMG_9868.jpg', pos: 'center 50%' },
+  { label: 'Bento Cake 10 cm', url: '/images/pricelist/cake-10cm.jpg', pos: 'center 55%' },
+  { label: 'Custom Cake 12 cm', url: '/images/pricelist/cake-12cm.jpg', pos: 'center 50%' },
+  { label: 'Custom Cake 14 cm', url: '/images/pricelist/cake-14cm.jpg', pos: 'center 50%' },
+  { label: 'Butterfly Cake 16 cm', url: '/images/pricelist/cake-16cm.jpg', pos: 'center 52%' },
+  { label: 'Character Cake 18 cm', url: '/images/pricelist/cake-18cm.jpg', pos: 'center 50%' },
+  { label: 'Two Tier Floral Cake', url: '/images/pricelist/cake-custom.jpg', pos: 'center 55%' },
+  { label: 'Bento Cookie 12 cm', url: '/images/pricelist/cookie-12cm.jpg', pos: 'center 50%' },
+  { label: 'Giant Cookie 18 cm', url: '/images/pricelist/cookie-18cm.jpg', pos: 'center 50%' },
+  { label: 'Cookie Stack Custom', url: '/images/pricelist/cookie-custom.jpg', pos: 'center 55%' },
+  { label: 'Mentai Cake 10 cm', url: '/images/pricelist/mentai-10cm.jpg', pos: 'center 52%' },
+  { label: 'Mentai Cake 14 cm', url: '/images/pricelist/mentai-14cm.jpg', pos: 'center 50%' },
+  { label: 'Mentai Portrait Box', url: '/images/pricelist/mentai-showcase.jpg', pos: 'center 55%' },
 ];
 
-const PRODUCT_MEDIA_BY_ID = {
-  'cat-1': { url: '/images/catalog/IMG_9865.jpg', pos: 'center 42%', badge: 'Custom Cake' },
-  'cat-2': { url: '/images/catalog/IMG_9868.jpg', pos: 'center 50%', badge: 'Custom Cookie' },
-  'cat-3': { url: '/images/catalog/IMG_9870.jpg', pos: 'center 48%', badge: 'Mentai Cake' },
-  'cat-m1': { url: '/images/catalog/IMG_9871.jpg', pos: 'center 62%', badge: 'Bento Cake' },
-  'cat-m2': { url: '/images/catalog/IMG_9866.jpg', pos: 'center 50%', badge: 'Gift Box' },
-};
-
-const PRODUCT_MEDIA_BY_CATEGORY = {
-  Cake: { url: '/images/catalog/IMG_9865.jpg', pos: 'center 42%', badge: 'Custom Cake' },
-  Cookies: { url: '/images/catalog/IMG_9868.jpg', pos: 'center 50%', badge: 'Custom Cookie' },
-  'Mentai Cake': { url: '/images/catalog/IMG_9870.jpg', pos: 'center 48%', badge: 'Mentai Cake' },
-};
+const CATEGORY_TABS = [
+  { id: 'all', label: 'Semua Menu' },
+  { id: 'Cake', label: 'Custom Cake' },
+  { id: 'Cookies', label: 'Custom Cookie' },
+  { id: 'Mentai Cake', label: 'Custom Mentai Cake' },
+];
 
 const WIZARD_STEPS = [
-  { step: 1, label: 'Pilih kue' },
-  { step: 2, label: 'Jadwal & kirim' },
-  { step: 3, label: 'Data pemesan' },
+  { step: 1, label: 'Pilih menu' },
+  { step: 2, label: 'Jadwal dan lokasi' },
+  { step: 3, label: 'Tambahan dan data' },
   { step: 4, label: 'Konfirmasi' },
 ];
 
 function getProductMedia(item) {
-  if (!item) return PRODUCT_MEDIA_BY_CATEGORY.Cake;
-  return PRODUCT_MEDIA_BY_ID[item.id] || PRODUCT_MEDIA_BY_CATEGORY[item.category] || PRODUCT_MEDIA_BY_CATEGORY.Cake;
+  if (item?.imageUrl) {
+    return {
+      url: item.imageUrl,
+      pos: 'center 50%',
+      badge: item.category === 'Cookies' ? 'Custom Cookie' : item.category === 'Mentai Cake' ? 'Mentai Cake' : 'Custom Cake',
+    };
+  }
+  if (item?.category === 'Cookies') {
+    return { url: '/images/pricelist/cookie-18cm.jpg', pos: 'center 50%', badge: 'Custom Cookie' };
+  }
+  if (item?.category === 'Mentai Cake') {
+    return { url: '/images/pricelist/mentai-14cm.jpg', pos: 'center 50%', badge: 'Mentai Cake' };
+  }
+  return { url: '/images/pricelist/cake-16cm.jpg', pos: 'center 50%', badge: 'Custom Cake' };
 }
 
-function getCategoryConfig(category) {
-  if (category === 'Cookies') {
-    return { sizes: COOKIE_SIZES, flavors: COOKIE_FLAVORS, defaultSizeIndex: 1 };
-  }
-  if (category === 'Mentai Cake') {
-    return { sizes: MENTAI_SIZES, flavors: MENTAI_FLAVORS, defaultSizeIndex: 0 };
-  }
-  return { sizes: CAKE_SIZES, flavors: CAKE_FLAVORS, defaultSizeIndex: 2 };
+function getFlavorsForCategory(category) {
+  if (category === 'Cookies') return COOKIE_FLAVORS;
+  if (category === 'Mentai Cake') return MENTAI_FLAVORS;
+  return CAKE_FLAVORS;
 }
 
 function validateWhatsAppPhone(rawValue, { requireFilled = false } = {}) {
   if (rawValue.length > 0 && !/^\d+$/.test(rawValue)) {
-    return 'Nomor WhatsApp wajib menggunakan angka saja (0–9). Huruf, spasi, atau tanda baca tidak diperbolehkan.';
+    return 'Tolong isi nomor WhatsApp menggunakan angka 0 sampai 9 saja, tanpa huruf, spasi, atau tanda baca.';
   }
   if (requireFilled && !rawValue.trim()) {
-    return 'Nomor WhatsApp aktif wajib diisi untuk koordinasi pengiriman.';
+    return 'Tolong isi nomor WhatsApp aktif untuk koordinasi pengiriman atau pengambilan pesanan.';
   }
   if ((requireFilled || rawValue.length > 0) && rawValue.length > 0 && (rawValue.length < 9 || rawValue.length > 15)) {
-    return 'Nomor WhatsApp harus terdiri dari 9–15 digit angka (contoh: 081234567890).';
+    return 'Tolong pastikan nomor WhatsApp terdiri dari 9 sampai 15 digit angka, misalnya 081234567890.';
   }
   return '';
 }
@@ -135,12 +171,12 @@ export default function OrderCatalogForm({ onOrderCreated }) {
   const phoneInputRef = useRef(null);
 
   const initialProduct = currentTenant.catalog[0] || null;
-  const initialConfig = getCategoryConfig(initialProduct?.category);
+  const initialFlavors = getFlavorsForCategory(initialProduct?.category);
 
   // Form State
+  const [categoryFilter, setCategoryFilter] = useState('all');
   const [selectedProduct, setSelectedProduct] = useState(initialProduct);
-  const [flavorId, setFlavorId] = useState(initialConfig.flavors[0].id);
-  const [sizeId, setSizeId] = useState(initialConfig.sizes[initialConfig.defaultSizeIndex]?.id || initialConfig.sizes[0].id);
+  const [flavorId, setFlavorId] = useState(initialFlavors[0].id);
   const [shape, setShape] = useState(CAKE_SHAPES[0].name);
   const [complexity, setComplexity] = useState(COMPLEXITY_OPTIONS[1]);
   const [cakeText, setCakeText] = useState('Happy Birthday!');
@@ -168,37 +204,38 @@ export default function OrderCatalogForm({ onOrderCreated }) {
   const [formError, setFormError] = useState('');
   const [currentStep, setCurrentStep] = useState(1);
 
-  // Sync product when tenant switches
   useEffect(() => {
     const first = currentTenant.catalog[0] || null;
+    setCategoryFilter('all');
     setSelectedProduct(first);
-    const cfg = getCategoryConfig(first?.category);
-    setSizeId(cfg.sizes[cfg.defaultSizeIndex]?.id || cfg.sizes[0].id);
-    setFlavorId(cfg.flavors[0].id);
+    setFlavorId(getFlavorsForCategory(first?.category)[0].id);
     setShape(CAKE_SHAPES[0].name);
   }, [currentTenant.id]);
 
-  const categoryConfig = useMemo(
-    () => getCategoryConfig(selectedProduct?.category),
+  const filteredCatalog = useMemo(() => {
+    if (categoryFilter === 'all') return currentTenant.catalog;
+    return currentTenant.catalog.filter((item) => item.category === categoryFilter);
+  }, [currentTenant.catalog, categoryFilter]);
+
+  const flavorOptions = useMemo(
+    () => getFlavorsForCategory(selectedProduct?.category),
     [selectedProduct?.category]
   );
 
-  const size = useMemo(
-    () => categoryConfig.sizes.find((s) => s.id === sizeId) || categoryConfig.sizes[0],
-    [categoryConfig, sizeId]
-  );
-
   const flavorObj = useMemo(
-    () => categoryConfig.flavors.find((f) => f.id === flavorId) || categoryConfig.flavors[0],
-    [categoryConfig, flavorId]
+    () => flavorOptions.find((f) => f.id === flavorId) || flavorOptions[0],
+    [flavorOptions, flavorId]
   );
 
   const handleSelectProduct = (item) => {
     setSelectedProduct(item);
-    const cfg = getCategoryConfig(item?.category);
-    setSizeId(cfg.sizes[cfg.defaultSizeIndex]?.id || cfg.sizes[0].id);
-    setFlavorId(cfg.flavors[0].id);
-    if (item?.category === 'Cake') setShape(CAKE_SHAPES[0].name);
+    const nextFlavors = getFlavorsForCategory(item?.category);
+    if (!nextFlavors.some((f) => f.id === flavorId)) {
+      setFlavorId(nextFlavors[0].id);
+    }
+    if (item?.category === 'Cake' && !shape) {
+      setShape(CAKE_SHAPES[0].name);
+    }
   };
 
   const hasNonDigitPhone = customerPhone.length > 0 && !/^\d+$/.test(customerPhone);
@@ -208,37 +245,31 @@ export default function OrderCatalogForm({ onOrderCreated }) {
       : '';
   const isPhoneValid = /^\d{9,15}$/.test(customerPhone);
 
-  // Sisa Kuota Slot Harian Real-time
   const dailyLoad = useMemo(() => {
     return getDailyLoad(deliveryDate);
   }, [deliveryDate, getDailyLoad]);
 
   const isSameDay = deliveryDate === today;
 
-  // Kalkulasi 4 Komponen Biaya sesuai Pricelist Cakevelys 2026
+  // Harga Dasar Menu + Tambahan Varian Rasa / Topping
   const basePriceCalculated = useMemo(() => {
-    if (!selectedProduct || !size) return 0;
-    const isCakevelys = currentTenant.slug === 'cakevelys';
-    const base = isCakevelys
-      ? size.price
-      : Math.round((Number(selectedProduct.basePrice) || 0) * (size.multiplier || 1));
-
+    if (!selectedProduct) return 0;
+    const base = Number(selectedProduct.basePrice) || 0;
     const flavorExtra =
       selectedProduct.category === 'Mentai Cake'
         ? flavorObj?.isChicken
-          ? size.chickenExtra || 0
+          ? Number(selectedProduct.chickenExtra || 0)
           : 0
-        : flavorObj?.extraFee || 0;
-
+        : Number(flavorObj?.extraFee || 0);
     return base + flavorExtra;
-  }, [currentTenant.slug, selectedProduct, size, flavorObj]);
+  }, [selectedProduct, flavorObj]);
 
   const designFee = complexity.fee;
 
   const deliveryFee = useMemo(() => {
     if (deliveryMethod === 'pickup') return 0;
     if (deliveryMethod === 'ojol_motor') return 15000;
-    return 25000; // ojol_car
+    return 25000;
   }, [deliveryMethod]);
 
   const addonsFee = useMemo(() => {
@@ -252,7 +283,8 @@ export default function OrderCatalogForm({ onOrderCreated }) {
 
   const totalPrice = basePriceCalculated + designFee + deliveryFee + addonsFee;
 
-  const isLargeSizeWarning = deliveryMethod === 'ojol_motor' && Boolean(size?.needsCar);
+  const sizeLabelDisplay = selectedProduct?.sizeLabel || selectedProduct?.name || 'Ukuran standar';
+  const isLargeSizeWarning = deliveryMethod === 'ojol_motor' && Boolean(selectedProduct?.needsCar);
   const pickupMapsUrl = currentTenant.mapsUrl || 'https://share.google/IE0uQyELsgOeJ95qe';
   const pickupCity = currentTenant.city || 'Banyumanik, Semarang';
 
@@ -274,11 +306,11 @@ export default function OrderCatalogForm({ onOrderCreated }) {
     setCustomerPhone('081298765432');
     setPhoneTouched(false);
     if (deliveryMethod !== 'pickup' && !deliveryAddress.trim()) {
-      setDeliveryAddress('Jl. Setiabudi No. 45, Banyumanik, Semarang (dekat gerbang perumahan)');
+      setDeliveryAddress('Jalan Setiabudi Nomor 45, Banyumanik, Semarang (dekat gerbang perumahan)');
     }
-    setCustomerNotes('Tolong krim dekorasi warna pastel lilac ya, tidak terlalu manis.');
-    setCakeText('HBD Putri ke-22');
-    setCustomAddonText('Selamat ulang tahun ke-22! Sehat & bahagia selalu.');
+    setCustomerNotes('Tolong krim dekorasi warna pastel lilac, tidak terlalu manis.');
+    setCakeText('HBD Putri ke 22');
+    setCustomAddonText('Selamat ulang tahun ke 22! Sehat dan bahagia selalu.');
     setAgreedToTerms(true);
     setFormError('');
   };
@@ -293,26 +325,26 @@ export default function OrderCatalogForm({ onOrderCreated }) {
   const handleNextStep = () => {
     setFormError('');
     if (currentStep === 1 && !selectedProduct) {
-      setFormError('Silakan pilih salah satu produk terlebih dahulu.');
+      setFormError('Tolong pilih salah satu menu produk terlebih dahulu.');
       return;
     }
     if (currentStep === 2) {
       if (!deliveryDate) {
-        setFormError('Silakan tentukan tanggal pengiriman / pengambilan.');
+        setFormError('Tolong tentukan tanggal pengambilan atau pengiriman pesanan.');
         return;
       }
       if (dailyLoad.isFull) {
-        setFormError(`Slot produksi pada tanggal ${formatDateId(deliveryDate)} sudah penuh. Silakan pilih tanggal lain.`);
+        setFormError(`Slot produksi pada tanggal ${formatDateId(deliveryDate)} sudah penuh. Tolong pilih tanggal lain.`);
         return;
       }
       if (deliveryMethod !== 'pickup' && !deliveryAddress.trim()) {
-        setFormError('Masukkan alamat lengkap untuk pengiriman Ojol.');
+        setFormError('Tolong masukkan alamat lengkap untuk pengiriman Ojol.');
         return;
       }
     }
     if (currentStep === 3) {
       if (!customerName.trim()) {
-        setFormError('Nama lengkap pemesan wajib diisi.');
+        setFormError('Tolong isi nama lengkap pemesan terlebih dahulu.');
         return;
       }
       const waErr = validateWhatsAppPhone(customerPhone, { requireFilled: true });
@@ -332,12 +364,12 @@ export default function OrderCatalogForm({ onOrderCreated }) {
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      setFormError('Pilih file gambar seperti JPG, PNG, atau WEBP.');
+      setFormError('Tolong pilih file gambar dengan format JPG, PNG, atau WEBP.');
       event.target.value = '';
       return;
     }
     if (file.size > 8 * 1024 * 1024) {
-      setFormError('Ukuran gambar maksimal 8 MB. Silakan pilih gambar yang lebih kecil.');
+      setFormError('Ukuran gambar maksimal 8 MB. Tolong pilih gambar dengan ukuran lebih kecil.');
       event.target.value = '';
       return;
     }
@@ -354,7 +386,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
         canvas.height = Math.max(1, Math.round(image.height * scale));
         const context = canvas.getContext('2d');
         if (!context) {
-          setFormError('Gambar tidak dapat diproses. Coba pilih gambar lain.');
+          setFormError('Gambar tidak dapat diproses. Tolong coba gambar lain.');
           return;
         }
         context.fillStyle = '#ffffff';
@@ -363,10 +395,10 @@ export default function OrderCatalogForm({ onOrderCreated }) {
         setReferenceImageUrl(canvas.toDataURL('image/jpeg', 0.78));
         setReferenceImageName(file.name);
       };
-      image.onerror = () => setFormError('Gambar tidak dapat dibaca. Coba pilih file lain.');
+      image.onerror = () => setFormError('Gambar tidak dapat dibaca. Tolong pilih file lain.');
       image.src = String(reader.result);
     };
-    reader.onerror = () => setFormError('Gagal membaca gambar. Silakan coba lagi.');
+    reader.onerror = () => setFormError('Gagal membaca gambar. Tolong coba lagi.');
     reader.readAsDataURL(file);
   };
 
@@ -381,12 +413,12 @@ export default function OrderCatalogForm({ onOrderCreated }) {
     setFormError('');
 
     if (!selectedProduct) {
-      setFormError('Silakan pilih salah satu produk terlebih dahulu.');
+      setFormError('Tolong pilih salah satu menu produk terlebih dahulu.');
       setCurrentStep(1);
       return;
     }
     if (!customerName.trim()) {
-      setFormError('Nama lengkap pemesan wajib diisi.');
+      setFormError('Tolong isi nama lengkap pemesan terlebih dahulu.');
       setCurrentStep(3);
       return;
     }
@@ -399,22 +431,22 @@ export default function OrderCatalogForm({ onOrderCreated }) {
       return;
     }
     if (!deliveryDate) {
-      setFormError('Silakan tentukan tanggal pengiriman / pengambilan.');
+      setFormError('Tolong tentukan tanggal pengambilan atau pengiriman.');
       setCurrentStep(2);
       return;
     }
     if (deliveryMethod !== 'pickup' && !deliveryAddress.trim()) {
-      setFormError('Masukkan alamat lengkap untuk pengiriman Ojol.');
+      setFormError('Tolong masukkan alamat lengkap untuk pengiriman Ojol.');
       setCurrentStep(2);
       return;
     }
     if (dailyLoad.isFull) {
-      setFormError(`Slot produksi pada tanggal ${formatDateId(deliveryDate)} sudah PENUH (${dailyLoad.orderCount}/${dailyLoad.maxOrders} pesanan). Silakan pilih tanggal lain.`);
+      setFormError(`Slot produksi pada tanggal ${formatDateId(deliveryDate)} sudah penuh (${dailyLoad.orderCount} dari ${dailyLoad.maxOrders} pesanan). Tolong pilih tanggal lain.`);
       setCurrentStep(2);
       return;
     }
     if (!agreedToTerms) {
-      setFormError('Anda harus mencentang persetujuan ketentuan usaha Cakevelys terlebih dahulu.');
+      setFormError('Tolong centang persetujuan ketentuan pemesanan Cakevelys terlebih dahulu.');
       return;
     }
 
@@ -422,8 +454,8 @@ export default function OrderCatalogForm({ onOrderCreated }) {
       deliveryMethod === 'pickup'
         ? `Self Pick Up (${pickupCity})`
         : deliveryMethod === 'ojol_motor'
-        ? 'Pengiriman Ojol Motor (Shopee Express / Gosend / Grab)'
-        : 'Pengiriman Ojol Mobil (Shopee Express / GrabCar / GoCar)';
+        ? 'Pengiriman Ojol Motor (Shopee Express, Gosend, atau Grab)'
+        : 'Pengiriman Ojol Mobil (Shopee Express, GrabCar, atau GoCar)';
 
     const addonNames = selectedAddons
       .map((id) => {
@@ -439,7 +471,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
         ? customerInstagram.trim().startsWith('@')
           ? customerInstagram.trim()
           : `@${customerInstagram.trim()}`
-        : '-',
+        : '',
       customerPhone: customerPhone.trim(),
       deliveryAddress: deliveryMethod === 'pickup' ? '' : deliveryAddress.trim(),
       customerNotes: customerNotes.trim(),
@@ -450,16 +482,16 @@ export default function OrderCatalogForm({ onOrderCreated }) {
       items: [
         {
           id: `item-${Date.now()}`,
-          name: `${selectedProduct.name} (${size.name})`,
+          name: selectedProduct.name,
           category: selectedProduct.category,
           flavor: flavorObj.name,
           shape: selectedProduct.category === 'Cake' ? shape : '',
-          size: size.name,
+          size: sizeLabelDisplay,
           complexity: complexity.complexity,
-          cakeText: cakeText.trim() || 'Tanpa Tulisan',
+          cakeText: cakeText.trim() || 'Tanpa tulisan',
           estimatedHours: complexity.hours,
-          addons: ['Free Pisau Kue & Greeting Card', ...addonNames],
-          notes: customAddonText ? `Pesan Greeting Card: "${customAddonText}"` : '',
+          addons: ['Gratis Pisau Kue dan Kartu Ucapan', ...addonNames],
+          notes: customAddonText ? `Pesan Kartu Ucapan: "${customAddonText}"` : '',
         },
       ],
       pricing: {
@@ -486,10 +518,10 @@ export default function OrderCatalogForm({ onOrderCreated }) {
   return (
     <form ref={formTopRef} onSubmit={handleSubmit} className="stack-md" noValidate>
       <details style={{ marginBottom: 2, color: 'var(--text-muted)', fontSize: 12 }}>
-        <summary style={{ cursor: 'pointer', width: 'fit-content' }}>Mode demo</summary>
+        <summary style={{ cursor: 'pointer', width: 'fit-content' }}>Mode simulasi demo</summary>
         <div style={{ padding: '10px 0' }}>
           <Button type="button" variant="secondary" size="sm" onClick={handleFillDemo}>
-            Isi data simulasi
+            Isi data contoh
           </Button>
         </div>
       </details>
@@ -501,7 +533,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
               Pemesanan kue
             </div>
             <strong style={{ color: 'var(--cocoa)', fontSize: 16 }}>
-              {['Pilih kue', 'Jadwal & pengiriman', 'Data pemesan', 'Periksa pesanan'][currentStep - 1]}
+              {['Pilih menu dan detail pesanan', 'Jadwal, pengiriman, dan lokasi toko', 'Tambahan dekorasi dan data pemesan', 'Periksa pesanan dan ketentuan'][currentStep - 1]}
             </strong>
           </div>
           <span style={{ color: 'var(--primary)', fontSize: 12, fontWeight: 700 }}>
@@ -531,7 +563,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
 
         <div className="row-between" style={{ marginTop: 12, fontSize: 12 }}>
           <span style={{ color: 'var(--text-muted)' }}>
-            {selectedProduct?.name || 'Pilih produk'} · {size.name}
+            {selectedProduct?.name || 'Belum ada menu dipilih'}
             {selectedProduct?.category === 'Cake' ? ` · ${shape.split(' ')[0]}` : ''}
           </span>
           <strong style={{ color: 'var(--cocoa)' }}>{formatRupiah(totalPrice)}</strong>
@@ -547,19 +579,46 @@ export default function OrderCatalogForm({ onOrderCreated }) {
 
       <div key={currentStep} className="storefront-step-stage">
         {currentStep === 1 && (
-          <Card title="Pilih menu favoritmu" subtitle="Harga dasar belum termasuk design fee. Setiap pembelian gratis pisau kue & greeting card.">
+          <Card
+            title="Pilih menu sesuai pricelist resmi"
+            subtitle="Tolong pilih produk serta ukuran di bawah ini. Harga dasar belum termasuk biaya desain."
+          >
             <div className="free-inclusion-banner" style={{ marginBottom: 16 }}>
               <span className="free-inclusion-icon" aria-hidden="true"><Gift size={17} /></span>
               <div>
-                <strong>Gratis Pisau Kue &amp; Greeting Card</strong>
-                <div>Sudah termasuk di setiap pembelian Custom Cake, Custom Cookie, dan Custom Mentai Cake.</div>
+                <strong>Gratis Pisau Kue dan Kartu Ucapan</strong>
+                <div>Setiap pembelian Custom Cake, Custom Cookie, maupun Custom Mentai Cake sudah termasuk pisau kue dan kartu ucapan gratis.</div>
               </div>
             </div>
 
+            <div className="catalog-filter-row" role="tablist" aria-label="Kategori menu">
+              {CATEGORY_TABS.map((tab) => {
+                const count =
+                  tab.id === 'all'
+                    ? currentTenant.catalog.length
+                    : currentTenant.catalog.filter((i) => i.category === tab.id).length;
+                if (tab.id !== 'all' && count === 0) return null;
+                const active = categoryFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    className={`catalog-filter-pill ${active ? 'is-active' : ''}`}
+                    onClick={() => setCategoryFilter(tab.id)}
+                  >
+                    {tab.label} ({count})
+                  </button>
+                );
+              })}
+            </div>
+
             <div className="catalog-product-strip">
-              {currentTenant.catalog.map((item) => {
+              {filteredCatalog.map((item) => {
                 const isSelected = selectedProduct?.id === item.id;
                 const media = getProductMedia(item);
+                const priceDisplay = item.priceLabel || `Mulai ${formatRupiah(item.basePrice)}`;
                 return (
                   <button
                     key={item.id}
@@ -581,11 +640,9 @@ export default function OrderCatalogForm({ onOrderCreated }) {
                     </div>
                     <div className="catalog-product-body">
                       <strong className="catalog-product-title">{item.name}</strong>
-                      <span className="catalog-product-desc">
-                        {item.description || (item.category === 'Cookies' ? 'Cookies pilihan untuk menemani momen spesial.' : 'Kue homemade yang dapat disesuaikan dengan momen spesialmu.')}
-                      </span>
+                      <span className="catalog-product-desc">{item.description}</span>
                       <div className="catalog-product-footer">
-                        <span className="catalog-product-price">Start {formatRupiah(item.basePrice)}</span>
+                        <span className="catalog-product-price">{priceDisplay}</span>
                         {item.timeNote && <span className="catalog-product-time">{item.timeNote}</span>}
                       </div>
                     </div>
@@ -598,57 +655,44 @@ export default function OrderCatalogForm({ onOrderCreated }) {
               <summary style={{ cursor: 'pointer', color: 'var(--cocoa)', fontSize: 14, fontWeight: 800, listStylePosition: 'inside' }}>
                 <span className="customize-summary-title">
                   <span className="inline-icon-chip" aria-hidden="true"><Sparkles size={14} /></span>
-                  Sesuaikan {selectedProduct?.name || 'pesananmu'}
+                  Sesuaikan detail {selectedProduct?.name || 'pesananmu'}
                 </span>
-                <span className="customize-summary-hint">Atur ukuran resmi, bentuk/rasa, design fee, tulisan, dan inspirasi desain di sini</span>
+                <span className="customize-summary-hint">Tolong lengkapi pilihan rasa, bentuk kue, biaya desain, tulisan, dan foto referensi</span>
               </summary>
 
-              <div className={selectedProduct?.category === 'Cake' ? 'grid-3' : 'grid-2'} style={{ marginTop: 16, gap: 14 }}>
-                <div className="field">
-                  <label className="field-label">Ukuran</label>
-                  <select className="select" value={size.id} onChange={(e) => setSizeId(e.target.value)}>
-                    {categoryConfig.sizes.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.name} ({formatRupiah(currentTenant.slug === 'cakevelys' ? item.price : Math.round((Number(selectedProduct?.basePrice) || 0) * (item.multiplier || 1)))})
-                      </option>
-                    ))}
-                  </select>
-                  <div className="field-hint">
-                    <strong>{formatRupiah(basePriceCalculated)}</strong> · {size.note}
-                  </div>
-                </div>
-
+              <div className={selectedProduct?.category === 'Cake' ? 'grid-2' : 'grid-1'} style={{ marginTop: 16, gap: 14 }}>
                 {selectedProduct?.category === 'Cake' && (
                   <div className="field">
-                    <label className="field-label">Bentuk Kue (Shape)</label>
+                    <label className="field-label">Bentuk Kue</label>
                     <select className="select" value={shape} onChange={(e) => setShape(e.target.value)}>
                       {CAKE_SHAPES.map((item) => (
                         <option key={item.id} value={item.name}>{item.name}</option>
                       ))}
                     </select>
-                    <div className="field-hint">Pilihan bentuk Circle atau Heart.</div>
+                    <div className="field-hint">Tersedia pilihan bentuk Circle (Bulat) atau Heart (Hati).</div>
                   </div>
                 )}
 
                 <div className="field">
                   <label className="field-label">
-                    {selectedProduct?.category === 'Mentai Cake' ? 'Topping / Varian' : 'Rasa (Flavour)'}
+                    {selectedProduct?.category === 'Mentai Cake' ? 'Pilihan Topping Mentai' : 'Pilihan Rasa'}
                   </label>
                   <select className="select" value={flavorObj.id} onChange={(e) => setFlavorId(e.target.value)}>
-                    {categoryConfig.flavors.map((f) => (
+                    {flavorOptions.map((f) => (
                       <option key={f.id} value={f.id}>{f.name}</option>
                     ))}
                   </select>
-                  <div className="field-hint">{flavorObj.note}</div>
+                  <div className="field-hint">
+                    <strong>{formatRupiah(basePriceCalculated)}</strong> · {flavorObj.note}
+                  </div>
                 </div>
               </div>
 
               <div className="field" style={{ marginTop: 16 }}>
-                <label className="field-label">Tingkat Kerumitan Desain (Design Fee — di luar harga dasar)</label>
+                <label className="field-label">Tingkat Kerumitan Desain (Biaya desain di luar harga dasar)</label>
                 <div className="grid-3" style={{ gap: 10 }}>
-                  {COMPLEXITY_OPTIONS.map((item, index) => {
+                  {COMPLEXITY_OPTIONS.map((item) => {
                     const isSelected = complexity.id === item.id;
-                    const labels = ['Simple', 'Sedang', 'Khusus / Rumit'];
                     return (
                       <button
                         key={item.id}
@@ -658,9 +702,9 @@ export default function OrderCatalogForm({ onOrderCreated }) {
                         aria-pressed={isSelected}
                       >
                         <div>
-                          <strong style={{ display: 'block', color: 'var(--cocoa)', fontSize: 13 }}>{labels[index]}</strong>
+                          <strong style={{ display: 'block', color: 'var(--cocoa)', fontSize: 13 }}>{item.title}</strong>
                           <span style={{ display: 'block', marginTop: 3, color: 'var(--text-muted)', fontSize: 11, lineHeight: 1.4 }}>
-                            {item.label.match(/\(([^)]+)\)/)?.[1] || item.label}
+                            {item.desc}
                           </span>
                         </div>
                         <span style={{ display: 'block', color: 'var(--primary)', fontWeight: 800, fontSize: 12 }}>
@@ -674,12 +718,12 @@ export default function OrderCatalogForm({ onOrderCreated }) {
 
               <div className="grid-2" style={{ marginTop: 16, gap: 14 }}>
                 <div className="field">
-                  <label className="field-label">Tulisan di kue / cookie</label>
+                  <label className="field-label">Tulisan pada Kue atau Cookie</label>
                   <input type="text" className="input" placeholder="Happy Birthday!" value={cakeText} onChange={(e) => setCakeText(e.target.value)} maxLength={45} />
-                  <div className="field-hint" style={{ textAlign: 'right' }}>{cakeText.length}/45</div>
+                  <div className="field-hint" style={{ textAlign: 'right' }}>{cakeText.length} / 45 karakter</div>
                 </div>
                 <div className="field">
-                  <label className="field-label">Upload gambar referensi (opsional)</label>
+                  <label className="field-label">Unggah Gambar Referensi (Opsional)</label>
                   <input
                     type="file"
                     className="input"
@@ -687,10 +731,10 @@ export default function OrderCatalogForm({ onOrderCreated }) {
                     onChange={handleReferenceImageUpload}
                     style={{ padding: '9px 10px', fontSize: 12 }}
                   />
-                  <div className="field-hint">Desain handmade tidak bisa 100% identik dengan referensi. Maksimal 8 MB.</div>
+                  <div className="field-hint">Hasil dekorasi handmade tidak bisa seratus persen sama dengan foto referensi. Maksimal 8 MB.</div>
                   {referenceImageUrl && (
                     <div className="reference-preview-card">
-                      <img src={referenceImageUrl} alt="Preview gambar referensi kue" decoding="async" />
+                      <img src={referenceImageUrl} alt="Pratinjau gambar referensi kue" decoding="async" />
                       <div style={{ minWidth: 0, flex: 1 }}>
                         <div style={{ color: 'var(--cocoa)', fontSize: 12.5, fontWeight: 700 }}>Gambar referensi dipilih</div>
                         <div className="field-hint" style={{ overflowWrap: 'anywhere' }}>{referenceImageName || 'Inspirasi desain pilihan'}</div>
@@ -709,7 +753,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
               </div>
 
               <div className="field" style={{ marginTop: 16 }}>
-                <label className="field-label">Pilih inspirasi desain (klik untuk pilih/batal)</label>
+                <label className="field-label">Pilih Inspirasi Desain dari Katalog (Klik untuk pilih atau batalkan)</label>
                 <div className="preset-ref-grid">
                   {PRESET_REFERENCES.map((item) => {
                     const isSelected = referenceImageUrl === item.url;
@@ -751,12 +795,12 @@ export default function OrderCatalogForm({ onOrderCreated }) {
 
         {currentStep === 2 && (
           <Card
-            title="Jadwal, pengiriman & lokasi ambil"
-            subtitle="Pemesanan maksimal H-1 (order di hari sama tergantung stok & slot tersedia)."
+            title="Jadwal, pengiriman, dan lokasi ambil di tempat"
+            subtitle="Tolong lakukan pemesanan maksimal satu hari sebelum acara. Pemesanan di hari yang sama mengikuti stok dan slot yang tersedia."
           >
             <div className="grid-2" style={{ gap: 16 }}>
               <div className="field">
-                <label className="field-label">Tanggal Pengiriman / Pick Up</label>
+                <label className="field-label">Tanggal Pengiriman atau Pengambilan</label>
                 <input
                   type="date"
                   className="input"
@@ -765,23 +809,23 @@ export default function OrderCatalogForm({ onOrderCreated }) {
                   onChange={(e) => setDeliveryDate(e.target.value)}
                 />
                 {isSameDay && (
-                  <div style={{ marginTop: 6, padding: '6px 10px', background: 'var(--warning-bg)', border: '1px solid var(--warning-border)', borderRadius: 8, fontSize: 12, color: 'var(--warning-text)', fontWeight: 600 }}>
-                    ⚡ <strong>Order Hari Sama (Same-Day):</strong> Bergantung pada stok &amp; slot tersedia. Pilih jam minimal 3 jam dari sekarang.
+                  <div style={{ marginTop: 6, padding: '8px 10px', background: 'var(--warning-bg)', border: '1px solid var(--warning-border)', borderRadius: 8, fontSize: 12, color: 'var(--warning-text)', fontWeight: 600 }}>
+                    ⚡ <strong>Pemesanan di Hari yang Sama:</strong> Menyesuaikan ketersediaan stok dan kapasitas dapur. Tolong pilih jam minimal 3 jam dari sekarang.
                   </div>
                 )}
               </div>
 
               <div className="field">
-                <label className="field-label">Estimasi Jam Ambil / Kirim</label>
+                <label className="field-label">Estimasi Jam Ambil atau Kirim</label>
                 <select className="select" value={deliveryTime} onChange={(e) => setDeliveryTime(e.target.value)}>
-                  <option value="10:00">10:00 WIB (Pagi)</option>
-                  <option value="11:30">11:30 WIB (Siang)</option>
-                  <option value="13:00">13:00 WIB (Siang)</option>
-                  <option value="15:00">15:00 WIB (Sore)</option>
-                  <option value="17:00">17:00 WIB (Sore)</option>
-                  <option value="19:00">19:00 WIB (Malam)</option>
+                  <option value="10:00">10.00 WIB (Pagi)</option>
+                  <option value="11:30">11.30 WIB (Siang)</option>
+                  <option value="13:00">13.00 WIB (Siang)</option>
+                  <option value="15:00">15.00 WIB (Sore)</option>
+                  <option value="17:00">17.00 WIB (Sore)</option>
+                  <option value="19:00">19.00 WIB (Malam)</option>
                 </select>
-                <div className="field-hint">Tersedia Self Pick Up atau Ojol (Shopee Express, Gosend, Grab, dll).</div>
+                <div className="field-hint">Tersedia pengambilan langsung di tempat atau pengiriman Ojol (Shopee Express, Gosend, atau Grab).</div>
               </div>
             </div>
 
@@ -801,7 +845,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
                   <div>
                     <strong style={{ fontSize: 14, color: dailyLoad.isFull ? 'var(--danger-text)' : dailyLoad.isWarning ? 'var(--warning-text)' : 'var(--success-text)' }}>
                       {dailyLoad.isFull
-                        ? `Slot Tanggal ${formatDateId(deliveryDate)} Telah PENUH`
+                        ? `Slot Tanggal ${formatDateId(deliveryDate)} Telah Penuh`
                         : dailyLoad.isWarning
                         ? `Slot Tanggal ${formatDateId(deliveryDate)} Tersisa Sedikit`
                         : `Slot Tanggal ${formatDateId(deliveryDate)} Tersedia`}
@@ -818,7 +862,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
             </div>
 
             <div className="field" style={{ marginTop: 14 }}>
-              <label className="field-label">Metode Pengiriman (Delivery / Self Pick Up)</label>
+              <label className="field-label">Pilihan Pengiriman atau Ambil di Tempat</label>
               <div className="grid-3" style={{ gap: 10 }}>
                 <button
                   type="button"
@@ -830,7 +874,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
                     <span className="choice-icon-badge" aria-hidden="true"><Store size={16} /></span>
                     <div>
                       <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--cocoa)' }}>Self Pick Up (Rp0)</div>
-                      <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>Ambil di {pickupCity}</div>
+                      <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>Ambil langsung di {pickupCity}</div>
                     </div>
                   </div>
                 </button>
@@ -845,7 +889,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
                     <span className="choice-icon-badge" aria-hidden="true"><Truck size={16} /></span>
                     <div>
                       <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--cocoa)' }}>Ojol Mobil (+Rp25.000)</div>
-                      <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>Aman untuk Cake ≥16 cm &amp; Mentai 14 cm</div>
+                      <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>Disarankan untuk Cake 16 cm ke atas dan Mentai 14 cm</div>
                     </div>
                   </div>
                 </button>
@@ -860,7 +904,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
                     <span className="choice-icon-badge" aria-hidden="true"><Bike size={16} /></span>
                     <div>
                       <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--cocoa)' }}>Ojol Motor (+Rp15.000)</div>
-                      <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>Shopee Express / Gosend / Grab</div>
+                      <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>Shopee Express, Gosend, atau Grab</div>
                     </div>
                   </div>
                 </button>
@@ -870,79 +914,92 @@ export default function OrderCatalogForm({ onOrderCreated }) {
             {isLargeSizeWarning && (
               <div className="alert alert-warning" style={{ marginTop: 12 }} role="status">
                 <div>
-                  <div className="alert-title">⚠️ Saran Pengiriman Ukuran Besar</div>
+                  <div className="alert-title">Tolong Perhatikan Saran Pengiriman</div>
                   <div>
-                    Cake ukuran besar (<strong>16 cm ke atas</strong>) dan Mentai Cake ukuran <strong>14 cm</strong> disarankan dikirim menggunakan <strong>Mobil atau Self Pick Up</strong>. Apabila tetap memilih pengiriman motor, segala kerusakan selama perjalanan berada di luar tanggung jawab kami.
+                    Untuk Cake ukuran <strong>16 cm ke atas</strong> dan Mentai Cake ukuran <strong>14 cm</strong>, tolong gunakan <strong>Ojol Mobil atau Self Pick Up</strong>. Apabila tetap menggunakan pengiriman motor, segala kerusakan berada di luar tanggung jawab kami.
                   </div>
                 </div>
               </div>
             )}
 
-            {deliveryMethod === 'pickup' ? (
-              <div className="location-pickup-box" style={{ marginTop: 16 }}>
-                <div className="location-pickup-title">
-                  <MapPin size={16} color="var(--primary)" /> Lokasi Pengambilan (Self Pick Up)
-                </div>
-                <p>
-                  <strong>{pickupCity}</strong> — Cek <strong>&ldquo;Cakevelys&rdquo;</strong> di Google Maps sebelum menuju titik ambil.
-                </p>
-                <a
-                  href={pickupMapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-secondary btn-sm"
-                  style={{ width: 'fit-content', textDecoration: 'none' }}
-                >
-                  Buka Cakevelys di Google Maps <ExternalLink size={13} />
-                </a>
+            <div className="location-pickup-box" style={{ marginTop: 16 }}>
+              <div className="location-pickup-title">
+                <MapPin size={16} color="var(--primary)" /> Alamat Toko dan Titik Ambil di Tempat
               </div>
-            ) : (
+              <p>
+                <strong>{pickupCity}.</strong> Tolong cek kata kunci <strong>&ldquo;Cakevelys&rdquo;</strong> pada Google Maps untuk petunjuk arah menuju toko.
+              </p>
+              <a
+                href={pickupMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-secondary btn-sm"
+                style={{ width: 'fit-content', textDecoration: 'none' }}
+              >
+                Buka Lokasi Cakevelys di Google Maps <ExternalLink size={13} />
+              </a>
+            </div>
+
+            {deliveryMethod !== 'pickup' && (
               <div className="field" style={{ marginTop: 16 }}>
-                <label className="field-label">Alamat lengkap pengiriman Ojol *</label>
+                <label className="field-label">Alamat Lengkap Tujuan Pengiriman *</label>
                 <textarea
                   className="textarea"
                   rows={3}
                   value={deliveryAddress}
                   onChange={(e) => setDeliveryAddress(e.target.value)}
-                  placeholder="Nama jalan, nomor rumah/kos, RT/RW, kelurahan, kecamatan (misal: Banyumanik, Semarang), dan patokan titik Ojol"
+                  placeholder="Tolong isi nama jalan, nomor rumah, RT dan RW, kelurahan, kecamatan, kota, serta patokan lokasi."
                 />
-                <div className="field-hint">Pastikan pin alamat akurat agar driver Shopee Express / Gosend / Grab mudah menemukan tujuan.</div>
+                <div className="field-hint">Tolong pastikan pin alamat sudah sesuai agar kurir Shopee Express, Gosend, atau Grab mudah menemukan tujuan.</div>
               </div>
             )}
           </Card>
         )}
 
         {currentStep === 3 && (
-          <Card title="Add-ons & data pemesan" subtitle="Setiap pembelian sudah termasuk gratis pisau kue & greeting card. Tidak menerima perubahan desain saat Hari-H.">
+          <Card
+            title="Tambahan dekorasi dan data pemesan"
+            subtitle="Tolong isi data pemesan dengan lengkap. Perubahan desain tidak dapat dilakukan saat hari pengerjaan."
+          >
             <div className="field">
-              <label className="field-label">Pilih Add-ons Tambahan (Opsional)</label>
-              <div className="grid-2" style={{ gap: 10, marginTop: 4 }}>
+              <label className="field-label">Pilih Add Ons Tambahan (Opsional)</label>
+              <div className="grid-2" style={{ gap: 12, marginTop: 4 }}>
                 {ADDON_OPTIONS.map((addon) => {
                   const checked = selectedAddons.includes(addon.id);
                   const totalItemCost = addon.perPcs ? addon.price * Math.max(1, candleQty) : addon.price;
                   return (
                     <div
                       key={addon.id}
-                      className={`storefront-addon-item ${checked ? 'is-selected' : ''}`}
-                      style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}
+                      className={`storefront-addon-item addon-photo-card ${checked ? 'is-selected' : ''}`}
                     >
-                      <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer', width: '100%' }}>
+                        <img
+                          src={addon.imageUrl}
+                          alt={addon.name}
+                          className="addon-thumb-img"
+                          loading="lazy"
+                          decoding="async"
+                          style={{ objectPosition: addon.pos }}
+                        />
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ fontWeight: 700, color: 'var(--cocoa)', fontSize: 13 }}>{addon.name}</div>
+                          <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>{addon.note}</div>
+                          <div style={{ color: 'var(--primary)', fontSize: 12.5, fontWeight: 800, marginTop: 4 }}>
+                            +{formatRupiah(totalItemCost)}
+                          </div>
+                        </div>
                         <input
                           type="checkbox"
                           checked={checked}
                           onChange={() => handleToggleAddon(addon.id)}
+                          aria-label={`Pilih ${addon.name}`}
                         />
-                        <div style={{ flex: 1 }}>
-                          <div style={{ fontWeight: 600 }}>{addon.name}</div>
-                          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{addon.note}</div>
-                        </div>
-                        <strong style={{ color: 'var(--primary)', fontSize: 12 }}>+{formatRupiah(totalItemCost)}</strong>
                       </label>
 
                       {addon.perPcs && checked && (
                         <div className="candle-qty-stepper">
-                          <span style={{ fontSize: 11.5, color: 'var(--cocoa-soft)' }}>Jumlah lilin:</span>
-                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                          <span style={{ fontSize: 12, color: 'var(--cocoa-soft)' }}>Jumlah lilin (Rp2.000 per pcs):</span>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                             <button
                               type="button"
                               className="candle-qty-btn"
@@ -951,7 +1008,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
                             >
                               −
                             </button>
-                            <strong style={{ minWidth: 24, textAlign: 'center', fontSize: 13 }}>{candleQty}</strong>
+                            <strong style={{ minWidth: 28, textAlign: 'center', fontSize: 13 }}>{candleQty}</strong>
                             <button
                               type="button"
                               className="candle-qty-btn"
@@ -970,11 +1027,11 @@ export default function OrderCatalogForm({ onOrderCreated }) {
             </div>
 
             <div className="field" style={{ marginTop: 14 }}>
-              <label className="field-label">Pesan Kartu Ucapan / Greeting Card (Gratis — Opsional)</label>
+              <label className="field-label">Pesan Kartu Ucapan (Gratis di setiap pembelian)</label>
               <input
                 type="text"
                 className="input"
-                placeholder="Sudah termasuk greeting card gratis! Tulis ucapan singkat di sini..."
+                placeholder="Tolong tulis pesan untuk dicetak pada kartu ucapan gratis..."
                 value={customAddonText}
                 onChange={(e) => setCustomAddonText(e.target.value)}
               />
@@ -997,7 +1054,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
               </div>
 
               <div className="field">
-                <label className="field-label">Username Instagram *</label>
+                <label className="field-label">Username Instagram</label>
                 <input
                   type="text"
                   className="input"
@@ -1005,11 +1062,11 @@ export default function OrderCatalogForm({ onOrderCreated }) {
                   value={customerInstagram}
                   onChange={(e) => setCustomerInstagram(e.target.value)}
                 />
-                <div className="field-hint">Sesuai ketentuan toko, pemesanan terhubung dengan DM Instagram &amp; WhatsApp.</div>
+                <div className="field-hint">Boleh diisi atau dikosongkan. Pemesanan juga terhubung lewat DM Instagram @cakevelys.</div>
               </div>
 
               <div className="field">
-                <label className="field-label" htmlFor="storefront-wa-input">Nomor WhatsApp / HP Aktif *</label>
+                <label className="field-label" htmlFor="storefront-wa-input">Nomor WhatsApp Aktif *</label>
                 <input
                   id="storefront-wa-input"
                   ref={phoneInputRef}
@@ -1035,22 +1092,22 @@ export default function OrderCatalogForm({ onOrderCreated }) {
                   </div>
                 ) : isPhoneValid ? (
                   <div id="storefront-wa-help" className="field-valid-msg">
-                    ✓ Nomor WhatsApp valid ({customerPhone.length} digit angka)
+                    ✓ Nomor WhatsApp valid ({customerPhone.length} digit angka).
                   </div>
                 ) : (
                   <div id="storefront-wa-help" className="field-hint">
-                    Wajib angka saja (0–9) tanpa huruf, spasi, atau tanda hubung (contoh: 081234567890).
+                    Tolong isi menggunakan angka 0 sampai 9 saja, tanpa huruf, spasi, atau simbol.
                   </div>
                 )}
               </div>
             </div>
 
             <div className="field" style={{ marginTop: 12 }}>
-              <label className="field-label">Catatan Tambahan untuk Baker / Kurir</label>
+              <label className="field-label">Catatan Tambahan untuk Baker atau Kurir</label>
               <textarea
                 className="textarea"
                 rows={2}
-                placeholder="Contoh: Warna dasar pastel cream, mohon disiapkan sebelum jam pickup..."
+                placeholder="Tolong tulis catatan warna krim, permintaan khusus, atau petunjuk kurir..."
                 value={customerNotes}
                 onChange={(e) => setCustomerNotes(e.target.value)}
               />
@@ -1060,8 +1117,8 @@ export default function OrderCatalogForm({ onOrderCreated }) {
 
         {currentStep === 4 && (
           <Card
-            title="Periksa pesanan & konfirmasi"
-            subtitle="Transparansi rincian harga beserta ketentuan resmi Cakevelys 2026"
+            title="Periksa pesanan dan ketentuan pemesanan"
+            subtitle="Tolong periksa seluruh rincian pesanan beserta ketentuan resmi Cakevelys sebelum membayar."
           >
             <div className="order-review-summary">
               <img
@@ -1073,14 +1130,14 @@ export default function OrderCatalogForm({ onOrderCreated }) {
               />
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--cocoa)' }}>
-                  {selectedProduct?.name} · {size.name}
-                  {selectedProduct?.category === 'Cake' ? ` · ${shape}` : ''}
+                  {selectedProduct?.name}
+                  {selectedProduct?.category === 'Cake' ? `, bentuk ${shape}` : ''}
                 </div>
                 <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
-                  Varian: {flavorObj.name} · Tulisan: &ldquo;{cakeText.trim() || 'Tanpa tulisan'}&rdquo; · Free Pisau &amp; Greeting Card
+                  Varian: {flavorObj.name}. Tulisan: &ldquo;{cakeText.trim() || 'Tanpa tulisan'}&rdquo;. Gratis pisau kue dan kartu ucapan.
                 </div>
                 <div style={{ fontSize: 12, color: 'var(--cocoa-soft)', marginTop: 3 }}>
-                  Pemesan: <strong>{customerName.trim()}</strong> ({customerPhone.trim()}) · {formatDateId(deliveryDate)} {deliveryTime} WIB
+                  Pemesan: <strong>{customerName.trim()}</strong> ({customerPhone.trim()}) · Jadwal: {formatDateId(deliveryDate)} pukul {deliveryTime.replace(':', '.')} WIB.
                 </div>
               </div>
             </div>
@@ -1091,19 +1148,19 @@ export default function OrderCatalogForm({ onOrderCreated }) {
               </h4>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13.5 }}>
                 <div className="row-between">
-                  <span>1. Harga Dasar ({selectedProduct?.name} - {size.name} / {flavorObj.name})</span>
+                  <span>1. Harga Dasar Menu ({selectedProduct?.name}, varian {flavorObj.name})</span>
                   <strong style={{ color: 'var(--cocoa)' }}>{formatRupiah(basePriceCalculated)}</strong>
                 </div>
                 <div className="row-between">
-                  <span>2. Design Fee ({complexity.label.split('(')[0].trim()})</span>
+                  <span>2. Biaya Desain ({complexity.title})</span>
                   <strong style={{ color: 'var(--cocoa)' }}>{formatRupiah(designFee)}</strong>
                 </div>
                 <div className="row-between">
-                  <span>3. Delivery Fee ({deliveryMethod === 'pickup' ? `Self Pick Up (${pickupCity})` : deliveryMethod === 'ojol_motor' ? 'Ojol Motor' : 'Ojol Mobil'})</span>
+                  <span>3. Biaya Pengiriman ({deliveryMethod === 'pickup' ? `Self Pick Up di ${pickupCity}` : deliveryMethod === 'ojol_motor' ? 'Ojol Motor' : 'Ojol Mobil'})</span>
                   <strong style={{ color: 'var(--cocoa)' }}>{formatRupiah(deliveryFee)}</strong>
                 </div>
                 <div className="row-between">
-                  <span>4. Add-ons Opsional ({selectedAddons.length} item) + Free Pisau &amp; Greeting Card</span>
+                  <span>4. Tambahan Dekorasi ({selectedAddons.length} pilihan) serta Gratis Pisau dan Kartu Ucapan</span>
                   <strong style={{ color: 'var(--cocoa)' }}>{formatRupiah(addonsFee)}</strong>
                 </div>
                 <div
@@ -1122,12 +1179,12 @@ export default function OrderCatalogForm({ onOrderCreated }) {
             </div>
 
             <div className="storage-life-strip">
-              <strong>Ketahanan Penyimpanan:</strong> Cake ±5 hari di kulkas · Cookies 2 minggu di kulkas · Mentai 1 hari suhu ruang &amp; 2 hari di kulkas.
+              <strong>Ketahanan Penyimpanan Produk:</strong> Cake bertahan kurang lebih 5 hari di dalam kulkas, Cookies bertahan 2 minggu di dalam kulkas, dan Mentai Cake bertahan 1 hari di suhu ruang atau 2 hari di dalam kulkas.
             </div>
 
             <div style={{ marginTop: 14, padding: 14, background: 'var(--bg-blush)', borderRadius: 10, border: '1px solid var(--primary-soft)' }}>
               <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--primary)', marginBottom: 6 }}>
-                Must Read! Ketentuan Pemesanan Cakevelys:
+                Wajib Dibaca: Ketentuan Pemesanan Cakevelys
               </div>
               <div className="terms-compact-list">
                 {termsLines.map((line) => (
@@ -1143,7 +1200,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
                   required
                 />
                 <span>
-                  Saya telah membaca, memahami, dan menyetujui seluruh ketentuan pemesanan Cakevelys di atas (<em>No Hit &amp; Run</em>, <em>Full Payment / No-Refund</em>, tidak ada perubahan desain saat Hari-H, dan ketentuan pengiriman).
+                  Saya telah membaca, memahami, dan menyetujui seluruh ketentuan pemesanan Cakevelys di atas (komitmen pesanan, pembayaran penuh tanpa pengembalian dana, tidak menerima perubahan desain saat hari pengerjaan, dan ketentuan pengiriman).
                 </span>
               </label>
             </div>
@@ -1169,7 +1226,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
         </Button>
         {currentStep < 4 && (
           <Button type="button" variant="primary" onClick={handleNextStep}>
-            {currentStep === 1 ? 'Lanjut ke jadwal & lokasi' : currentStep === 2 ? 'Lanjut ke data pemesan' : 'Periksa pesanan'} <span aria-hidden="true">→</span>
+            {currentStep === 1 ? 'Lanjut ke jadwal dan lokasi' : currentStep === 2 ? 'Lanjut ke tambahan dan data' : 'Periksa pesanan'} <span aria-hidden="true">→</span>
           </Button>
         )}
       </div>

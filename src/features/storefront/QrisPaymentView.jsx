@@ -152,7 +152,7 @@ export default function QrisPaymentView({ order, onTrackOrder }) {
       <div className="grid-2" style={{ alignItems: 'start' }}>
         {/* Kolom Kiri: Tampilan QRIS Dinamis & Instruksi */}
         <Card
-          title="QRIS Dinamis — Nominal Pas"
+          title="QRIS Dinamis Nominal Pas"
           subtitle={`Merchant: ${currentTenant.name} (${currentTenant.city || 'Banyumanik, Semarang'})`}
           action={<Badge tone={paymentMeta.tone}>{paymentMeta.label}</Badge>}
         >
@@ -300,10 +300,10 @@ export default function QrisPaymentView({ order, onTrackOrder }) {
                 <span style={{ fontWeight: 600 }}>{currentOrder.items?.[0]?.name || 'Custom Cake'}</span>
               </div>
               <div className="row-between">
-                <span style={{ color: 'var(--text-muted)' }}>Varian &amp; Ukuran:</span>
+                <span style={{ color: 'var(--text-muted)' }}>Varian dan Ukuran:</span>
                 <span>
-                  {currentOrder.items?.[0]?.flavor || '-'}
-                  {currentOrder.items?.[0]?.shape ? ` · ${currentOrder.items[0].shape}` : ''} ({currentOrder.items?.[0]?.size || '-'})
+                  {currentOrder.items?.[0]?.flavor || 'Standar'}
+                  {currentOrder.items?.[0]?.shape ? `, bentuk ${currentOrder.items[0].shape}` : ''} ({currentOrder.items?.[0]?.size || 'Standar'})
                 </span>
               </div>
               <div className="row-between">
@@ -314,19 +314,19 @@ export default function QrisPaymentView({ order, onTrackOrder }) {
               <div style={{ borderTop: '1px solid var(--border-soft)', margin: '8px 0' }} />
 
               <div className="row-between">
-                <span>Base Cake ({currentOrder.items?.[0]?.size || '14 cm'})</span>
+                <span>Harga Dasar ({currentOrder.items?.[0]?.size || 'Standar'})</span>
                 <span>{formatRupiah(currentOrder.pricing?.basePrice)}</span>
               </div>
               <div className="row-between">
-                <span>Biaya Desain ({currentOrder.items?.[0]?.complexity || 'Standard'})</span>
+                <span>Biaya Desain ({currentOrder.items?.[0]?.complexity || 'Standar'})</span>
                 <span>{formatRupiah(currentOrder.pricing?.designFee)}</span>
               </div>
               <div className="row-between">
-                <span>Ongkos Kirim ({currentOrder.deliveryMethod})</span>
+                <span>Biaya Pengiriman ({currentOrder.deliveryMethod})</span>
                 <span>{formatRupiah(currentOrder.pricing?.deliveryFee)}</span>
               </div>
               <div className="row-between">
-                <span>Add-ons & Lilin</span>
+                <span>Tambahan Dekorasi dan Lilin</span>
                 <span>{formatRupiah(currentOrder.pricing?.addonsFee)}</span>
               </div>
 
@@ -348,8 +348,8 @@ export default function QrisPaymentView({ order, onTrackOrder }) {
 
           {/* Form Unggah Bukti Bayar */}
           <Card
-            title="Konfirmasi Pembayaran (Upload Bukti)"
-            subtitle="Unggah tangkapan layar (screenshot) bukti transfer/scan QRIS Anda."
+            title="Konfirmasi Pembayaran"
+            subtitle="Tolong unggah tangkapan layar bukti pembayaran QRIS Anda."
           >
             {isPaid ? (
               <div style={{ textAlign: 'center', padding: '16px 8px' }}>

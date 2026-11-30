@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Award,
-  BookOpen,
   CakeSlice,
   CalendarClock,
   CreditCard,
@@ -17,12 +16,10 @@ import { useStore } from '../../context/StoreContext';
 import OrderCatalogForm from './OrderCatalogForm';
 import QrisPaymentView from './QrisPaymentView';
 import OrderTrackingView from './OrderTrackingView';
-import StorefrontInfoView from './StorefrontInfoView';
 
 const NAV_ITEMS = [
-  { id: 'order', label: 'Pesan kue', shortLabel: 'Pesan', icon: CakeSlice },
-  { id: 'info', label: 'Pricelist & lokasi', shortLabel: 'Pricelist', icon: BookOpen },
-  { id: 'payment', label: 'Pembayaran', shortLabel: 'Bayar', icon: CreditCard },
+  { id: 'order', label: 'Pesan kue', shortLabel: 'Pesan kue', icon: CakeSlice },
+  { id: 'payment', label: 'Pembayaran', shortLabel: 'Pembayaran', icon: CreditCard },
   { id: 'tracking', label: 'Lacak pesanan', shortLabel: 'Lacak', icon: Search },
 ];
 
@@ -245,10 +242,7 @@ export default function StorefrontPage({ onBackToAdmin }) {
                 type="button"
                 className="hero-highlight-pill hero-location-pill parallax-layer"
                 style={{ '--depth-x': '10px', '--depth-y': '-5px', '--depth-scroll': '-20px' }}
-                onClick={() => {
-                  setActiveTab('info');
-                  scrollToContent();
-                }}
+                onClick={handleExploreCatalog}
               >
                 <span className="hero-pill-icon" aria-hidden="true"><MapPin size={14} /></span>
                 <span>{currentTenant.city || 'Banyumanik, Semarang'}</span>
@@ -334,7 +328,6 @@ export default function StorefrontPage({ onBackToAdmin }) {
         <section ref={orderSectionRef} className="storefront-content" id="katalog-kue">
           <div key={activeTab} className="storefront-tab-stage">
             {activeTab === 'order' && <OrderCatalogForm onOrderCreated={handleOrderCreated} />}
-            {activeTab === 'info' && <StorefrontInfoView onStartOrder={handleExploreCatalog} />}
             {activeTab === 'payment' && (
               <QrisPaymentView order={activeOrder} onTrackOrder={handleNavigateToTrack} />
             )}
@@ -347,9 +340,9 @@ export default function StorefrontPage({ onBackToAdmin }) {
         <footer className="storefront-footer">
           <span>© {new Date().getFullYear()} {currentTenant.name}</span>
           <span>·</span>
-          <span>📍 {currentTenant.city || 'Banyumanik, Semarang'}</span>
+          <span>Lokasi: {currentTenant.city || 'Banyumanik, Semarang'}</span>
           <span>·</span>
-          <span>@{currentTenant.instagram || 'cakevelys'}</span>
+          <span>Instagram: @{currentTenant.instagram || 'cakevelys'}</span>
           {currentTenant.mapsUrl && (
             <>
               <span>·</span>
@@ -359,7 +352,7 @@ export default function StorefrontPage({ onBackToAdmin }) {
                 rel="noopener noreferrer"
                 className="storefront-footer-link"
               >
-                Google Maps <ExternalLink size={11} />
+                Buka Google Maps <ExternalLink size={11} />
               </a>
             </>
           )}

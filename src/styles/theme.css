@@ -3028,7 +3028,7 @@ body { background: var(--bg-canvas); }
     display: inline;
   }
   .storefront-nav {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .free-inclusion-banner {
     align-items: flex-start;
@@ -3036,4 +3036,53 @@ body { background: var(--bg-canvas); }
   .free-inclusion-banner .btn {
     width: 100%;
   }
+}
+
+/* Category Filter Pills & Add-On UHD Thumbnail Cards */
+.catalog-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.catalog-filter-pill {
+  border: 1px solid var(--border-soft);
+  background: #ffffff;
+  color: var(--cocoa-soft);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.catalog-filter-pill:hover {
+  border-color: var(--primary);
+  color: var(--cocoa);
+  background: #fdf9f4;
+}
+
+.catalog-filter-pill.is-active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.addon-photo-card {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.addon-thumb-img {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--border-soft);
+  background: #f2ebe1;
+  flex-shrink: 0;
 }
