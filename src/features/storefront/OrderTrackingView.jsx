@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { Check, Copy } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import {
   Badge,
@@ -64,6 +65,26 @@ export default function OrderTrackingView({ initialOrderCode = '', onPayOrder })
   const [inputCode, setInputCode] = useState(initialOrderCode || '');
   const [searchedCode, setSearchedCode] = useState(initialOrderCode || '');
   const [showRescheduleModal, setShowRescheduleModal] = useState(false);
+  const [copiedCode, setCopiedCode] = useState(false);
+  const copyTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  const handleCopyCode = async (code) => {
+    if (!code) return;
+    try {
+      await navigator.clipboard?.writeText(code);
+      setCopiedCode(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopiedCode(false), 1800);
+    } catch {
+      setCopiedCode(false);
+    }
+  };
 
   // Perbarui saat initialOrderCode berganti (misal navigasi dari halaman pembayaran)
   useEffect(() => {
@@ -203,7 +224,7 @@ export default function OrderTrackingView({ initialOrderCode = '', onPayOrder })
           description="Periksa kembali kode pesanan Anda atau coba klik salah satu contoh kode di atas."
         />
       ) : (
-        <div className="stack-md">
+        <div key={trackedOrder.orderCode} className="stack-md tracking-result-stage">
           {/* Header Ringkasan Pesanan & Badges */}
           <div
             style={{
@@ -217,11 +238,21 @@ export default function OrderTrackingView({ initialOrderCode = '', onPayOrder })
             <div className="row-between" style={{ flexWrap: 'wrap', gap: 10 }}>
               <div>
                 <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Kode Pesanan Resmi</span>
-                <h2 style={{ fontSize: 22, margin: '2px 0 0', color: 'var(--primary)', letterSpacing: 0.5 }}>
-                  {trackedOrder.orderCode}
-                </h2>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 2 }}>
+                  <h2 style={{ fontSize: 22, margin: 0, color: 'var(--primary)', letterSpacing: 0.5 }}>
+                    {trackedOrder.orderCode}
+                  </h2>
+                  <button
+                    type="button"
+                    className={`copy-code-btn ${copiedCode ? 'is-copied' : ''}`.trim()}
+                    onClick={() => handleCopyCode(trackedOrder.orderCode)}
+                  >
+                    {copiedCode ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
+                    <span>{copiedCode ? 'Kode tersalin' : 'Salin kode'}</span>
+                  </button>
+                </div>
                 <div style={{ fontSize: 12, color: 'var(--cocoa-soft)', marginTop: 2 }}>
-                  Dibuat pada: {trackedOrder.createdAt || 'Hari ini'} • Toko: {currentTenant.name}
+                  Dibuat pada: {trackedOrder.createdAt || 'Hari ini'} · Toko: {currentTenant.name}
                 </div>
               </div>
 
@@ -261,7 +292,18 @@ export default function OrderTrackingView({ initialOrderCode = '', onPayOrder })
           )}
 
           {/* Linimasa / Visual Progress Stepper 6 Tahap */}
-          <Card title="Status Progres Pengerjaan & Pengiriman" subtitle="Pantau setiap tahap pesanan Anda secara real-time.">
+          <Card title="Status Progres Pengerjaan & Pengiriman" subtitle="Pantau setiap tahap pesanan Anda secara langsung.">
+            <div className="tracking-progress-meta">
+              <span>Tahap {currentStageIndex + 1} dari {TRACKING_STAGES.length}</span>
+              <strong>{TRACKING_STAGES[currentStageIndex]?.title}</strong>
+            </div>
+            <div className="tracking-progress-rail" aria-hidden="true">
+              <div
+                className="tracking-progress-fill"
+                style={{ '--track-progress': (currentStageIndex / (TRACKING_STAGES.length - 1)).toFixed(4) }}
+              />
+            </div>
+
             <div style={{ padding: '10px 0' }}>
               <div className="tracking-stages-grid">
                 {TRACKING_STAGES.map((stage, idx) => {
@@ -292,6 +334,7 @@ export default function OrderTrackingView({ initialOrderCode = '', onPayOrder })
                       style={{
                         borderColor: borderCol,
                         backgroundColor: bgCol,
+                        '--stage-idx': idx,
                       }}
                     >
                       <div
@@ -309,7 +352,14 @@ export default function OrderTrackingView({ initialOrderCode = '', onPayOrder })
                           {stage.title}
                         </div>
                         <div className="tracking-stage-desc">
-                          {isCurrent ? <strong>Sedang Berjalan</strong> : stage.desc}
+                          {isCurrent ? (
+                            <span className="tracking-live-pill">
+                              <span className="tracking-live-dot" aria-hidden="true" />
+                              Sedang Berjalan
+                            </span>
+                          ) : (
+                            stage.desc
+                          )}
                         </div>
                       </div>
                     </div>
@@ -545,6 +595,7 @@ export default function OrderTrackingView({ initialOrderCode = '', onPayOrder })
 
                   {showRescheduleModal && (
                     <div
+                      className="conditional-reveal"
                       style={{
                         marginTop: 10,
                         padding: 12,

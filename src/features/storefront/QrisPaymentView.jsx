@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { Check, Copy, Loader2 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { Badge, Button, Card, AlertBanner, formatRupiah, formatDateId, PAYMENT_STATUS_META } from '../../components/ui';
 import { convertStaticToDynamicQris, generateQrisDataUrl } from '../../utils/qris';
@@ -38,6 +39,27 @@ export default function QrisPaymentView({ order, onTrackOrder }) {
   const [customFileNote, setCustomFileNote] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const [uploadSuccessMsg, setUploadSuccessMsg] = useState('');
+  const [copiedCode, setCopiedCode] = useState(false);
+  const copyTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  const handleCopyOrderCode = async () => {
+    const code = currentOrder?.orderCode;
+    if (!code) return;
+    try {
+      await navigator.clipboard?.writeText(code);
+      setCopiedCode(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopiedCode(false), 1800);
+    } catch {
+      setCopiedCode(false);
+    }
+  };
 
   // Konversi QRIS Statis ke Dinamis Nominal Pas
   useEffect(() => {
@@ -199,23 +221,32 @@ export default function QrisPaymentView({ order, onTrackOrder }) {
               >
                 {formatRupiah(currentOrder.pricing?.total)}
               </div>
-              <div style={{ fontSize: 11, color: 'var(--cocoa-soft)', marginTop: 4 }}>
-                Kode Order: <strong>{currentOrder.orderCode}</strong> • Tag 54 EMVCo disisipkan
+              <div style={{ fontSize: 11, color: 'var(--cocoa-soft)', marginTop: 6, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <span>Kode Order: <strong>{currentOrder.orderCode}</strong> · Tag 54 EMVCo disisipkan</span>
+                <button
+                  type="button"
+                  className={`copy-code-btn ${copiedCode ? 'is-copied' : ''}`.trim()}
+                  onClick={handleCopyOrderCode}
+                >
+                  {copiedCode ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
+                  <span>{copiedCode ? 'Kode tersalin' : 'Salin kode'}</span>
+                </button>
               </div>
             </div>
 
             {/* QR Code Container */}
-            <div className="qris-frame-card">
+            <div className={`qris-frame-card ${!isPaid && !isWaitingVerification && qrisDataUrl ? 'is-awaiting-scan' : ''}`.trim()}>
               {isGenerating ? (
-                <div style={{ minHeight: 220, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>Membuat QRIS Dinamis...</p>
+                <div className="qris-skeleton-wrap">
+                  <div className="qris-skeleton-box" aria-hidden="true" />
+                  <p style={{ color: 'var(--text-muted)', fontSize: 12.5 }}>Menyiapkan QRIS dinamis nominal pas...</p>
                 </div>
               ) : qrisError ? (
                 <div style={{ minHeight: 160, padding: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--danger-text)', fontSize: 12 }}>
                   {qrisError}
                 </div>
               ) : qrisDataUrl ? (
-                <>
+                <div className="qris-ready-reveal">
                   <div className="qris-header-bar">
                     <span style={{ fontSize: 13, fontWeight: 900, letterSpacing: 1, color: '#d90429' }}>QRIS</span>
                     <span style={{ fontSize: 10, color: '#666', fontWeight: 600 }}>GPN · STANDAR NASIONAL</span>
@@ -249,7 +280,7 @@ export default function QrisPaymentView({ order, onTrackOrder }) {
                       SIMULASI DEMO
                     </div>
                   )}
-                </>
+                </div>
               ) : null}
             </div>
 
@@ -368,6 +399,7 @@ export default function QrisPaymentView({ order, onTrackOrder }) {
               <form onSubmit={handleUploadProof} className="stack-md">
                 {uploadSuccessMsg && (
                   <div
+                    className="conditional-reveal"
                     style={{
                       padding: '10px 14px',
                       borderRadius: 8,
@@ -426,7 +458,14 @@ export default function QrisPaymentView({ order, onTrackOrder }) {
 
                 <div className="row-between payment-action-row" style={{ marginTop: 8 }}>
                   <Button type="submit" variant="primary" disabled={isUploading}>
-                    {isUploading ? 'Mengunggah...' : '📤 Kirim Bukti Pembayaran'}
+                    {isUploading ? (
+                      <>
+                        <Loader2 size={15} className="icon-spin" aria-hidden="true" />
+                        <span>Mengunggah bukti...</span>
+                      </>
+                    ) : (
+                      '📤 Kirim Bukti Pembayaran'
+                    )}
                   </Button>
 
                   <Button type="button" variant="secondary" onClick={() => onTrackOrder?.(currentOrder.orderCode)}>

@@ -26,10 +26,14 @@ const NAV_ITEMS = [
 export default function StorefrontPage({ onBackToAdmin }) {
   const { currentTenant } = useStore();
   const [activeTab, setActiveTab] = useState('order');
+  const [tabDirection, setTabDirection] = useState('forward');
+  const [gliderReady, setGliderReady] = useState(false);
   const [activeOrder, setActiveOrder] = useState(null);
   const [activeOrderCode, setActiveOrderCode] = useState('');
 
   const shellRef = useRef(null);
+  const navRef = useRef(null);
+  const tabBtnRefs = useRef({});
   const orderSectionRef = useRef(null);
   const parallaxCtrlRef = useRef(null);
 
@@ -131,50 +135,93 @@ export default function StorefrontPage({ onBackToAdmin }) {
     parallaxCtrlRef.current?.resetPointer();
   };
 
+  useEffect(() => {
+    const navEl = navRef.current;
+    if (!navEl || typeof window === 'undefined') return undefined;
+
+    const updateGlider = () => {
+      const btnEl = tabBtnRefs.current[activeTab];
+      if (!btnEl || !navEl) return;
+      navEl.style.setProperty('--glider-x', `${btnEl.offsetLeft}px`);
+      navEl.style.setProperty('--glider-w', `${btnEl.offsetWidth}px`);
+      setGliderReady(true);
+    };
+
+    updateGlider();
+
+    let resizeObserver = null;
+    if (typeof window.ResizeObserver === 'function') {
+      resizeObserver = new window.ResizeObserver(() => {
+        updateGlider();
+      });
+      resizeObserver.observe(navEl);
+    }
+
+    window.addEventListener('resize', updateGlider, { passive: true });
+    return () => {
+      window.removeEventListener('resize', updateGlider);
+      if (resizeObserver) resizeObserver.disconnect();
+    };
+  }, [activeTab]);
+
   const scrollToContent = () => {
     window.requestAnimationFrame(() => {
       orderSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   };
 
+  const switchStorefrontTab = (nextTabId) => {
+    setActiveTab((prevTabId) => {
+      if (prevTabId === nextTabId) return prevTabId;
+      const prevIdx = NAV_ITEMS.findIndex((item) => item.id === prevTabId);
+      const nextIdx = NAV_ITEMS.findIndex((item) => item.id === nextTabId);
+      if (prevIdx !== -1 && nextIdx !== -1) {
+        setTabDirection(nextIdx >= prevIdx ? 'forward' : 'backward');
+      } else {
+        setTabDirection('forward');
+      }
+      return nextTabId;
+    });
+  };
+
   const handleSelectTab = (tabId) => {
-    setActiveTab(tabId);
+    switchStorefrontTab(tabId);
   };
 
   const handleExploreCatalog = () => {
-    setActiveTab('order');
+    switchStorefrontTab('order');
     scrollToContent();
   };
 
   const handleOrderCreated = (newOrder) => {
     setActiveOrder(newOrder);
     setActiveOrderCode(newOrder.orderCode);
-    setActiveTab('payment');
+    switchStorefrontTab('payment');
     scrollToContent();
   };
 
   const handleNavigateToTrack = (code) => {
     if (code) setActiveOrderCode(code);
-    setActiveTab('tracking');
+    switchStorefrontTab('tracking');
     scrollToContent();
   };
 
   const handlePayOrder = (order) => {
     setActiveOrder(order);
     setActiveOrderCode(order.orderCode);
-    setActiveTab('payment');
+    switchStorefrontTab('payment');
     scrollToContent();
   };
 
   return (
-    <div ref={shellRef} className="storefront-shell">
+    <div ref={shellRef} className="storefront-shell storefront-shell-stage">
       <header className="storefront-header">
         <a
           className="storefront-brand"
           href="#top"
           onClick={(e) => {
             e.preventDefault();
-            setActiveTab('order');
+            switchStorefrontTab('order');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
         >
@@ -207,16 +254,16 @@ export default function StorefrontPage({ onBackToAdmin }) {
             className="storefront-hero-copy parallax-layer"
             style={{ '--depth-x': '-5px', '--depth-y': '-4px', '--depth-scroll': '-10px' }}
           >
-            <span className="storefront-eyebrow"><span className="storefront-eyebrow-line" /> THE ART OF CELEBRATION</span>
-            <h1>Made to make<br /><em>moments sweeter.</em></h1>
-            <p>Setiap perayaan punya ceritanya sendiri. Kami hadirkan kue custom yang dibuat dengan detail, rasa, dan sentuhan personal.</p>
-            <button className="storefront-hero-cta" type="button" onClick={handleExploreCatalog}>
+            <span className="storefront-eyebrow hero-stagger-1"><span className="storefront-eyebrow-line" /> THE ART OF CELEBRATION</span>
+            <h1 className="hero-stagger-2">Made to make<br /><em>moments sweeter.</em></h1>
+            <p className="hero-stagger-3">Setiap perayaan punya ceritanya sendiri. Kami hadirkan kue custom yang dibuat dengan detail, rasa, dan sentuhan personal.</p>
+            <button className="storefront-hero-cta hero-stagger-4" type="button" onClick={handleExploreCatalog}>
               <Sparkles size={15} className="cta-icon-sparkle" aria-hidden="true" />
               Temukan kue istimewa
               <span className="cta-icon-arrow" aria-hidden="true">→</span>
             </button>
 
-            <div className="storefront-hero-highlights">
+            <div className="storefront-hero-highlights hero-stagger-5">
               <div
                 className="hero-highlight-pill parallax-layer"
                 style={{ '--depth-x': '-4px', '--depth-y': '-4px', '--depth-scroll': '-6px' }}
@@ -250,7 +297,7 @@ export default function StorefrontPage({ onBackToAdmin }) {
             </div>
           </div>
 
-          <div className="storefront-hero-visual">
+          <div className="storefront-hero-visual hero-stagger-visual">
             <div
               className="storefront-hero-mat parallax-layer"
               style={{ '--depth-x': '6px', '--depth-y': '6px', '--depth-scroll': '12px' }}
@@ -305,13 +352,16 @@ export default function StorefrontPage({ onBackToAdmin }) {
           </div>
         </section>
 
-        <nav className="storefront-nav" aria-label="Menu pelanggan">
+        <nav ref={navRef} className={`storefront-nav ${gliderReady ? 'has-glider' : ''}`.trim()} aria-label="Menu pelanggan">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
             return (
               <button
                 key={item.id}
+                ref={(el) => {
+                  tabBtnRefs.current[item.id] = el;
+                }}
                 type="button"
                 className={`storefront-nav-item ${isActive ? 'active' : ''}`}
                 onClick={() => handleSelectTab(item.id)}
@@ -323,10 +373,11 @@ export default function StorefrontPage({ onBackToAdmin }) {
               </button>
             );
           })}
+          <span className="storefront-nav-glider" aria-hidden="true" />
         </nav>
 
         <section ref={orderSectionRef} className="storefront-content" id="katalog-kue">
-          <div key={activeTab} className="storefront-tab-stage">
+          <div key={activeTab} className="storefront-tab-stage" data-motion-dir={tabDirection}>
             {activeTab === 'order' && <OrderCatalogForm onOrderCreated={handleOrderCreated} />}
             {activeTab === 'payment' && (
               <QrisPaymentView order={activeOrder} onTrackOrder={handleNavigateToTrack} />

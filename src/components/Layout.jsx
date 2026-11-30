@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 
-export default function Layout({ activePage, onNavigate, children }) {
+export default function Layout({ activePage, pageDirection = 'forward', onNavigate, children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { tenants, currentTenant, currentRole, switchTenant, switchRole } = useStore();
 
@@ -38,7 +38,7 @@ export default function Layout({ activePage, onNavigate, children }) {
   };
 
   return (
-    <div className="app-shell">
+    <div className="app-shell app-shell-stage">
       <div className={`sidebar-backdrop ${mobileOpen ? 'open' : ''}`} onClick={() => setMobileOpen(false)} aria-hidden="true" />
       <aside className={`sidebar ${mobileOpen ? 'open' : ''}`}>
         <div className="sidebar-brand">
@@ -59,7 +59,10 @@ export default function Layout({ activePage, onNavigate, children }) {
             const isActive = activePage === item.id;
             return (
               <button key={item.id} type="button" className={`nav-item ${isActive ? 'active' : ''}`} onClick={() => handleNav(item.id)}>
-                <span className="nav-item-left"><Icon size={16} /><span>{item.label}</span></span>
+                <span className="nav-item-left">
+                  <span className="admin-nav-icon" aria-hidden="true"><Icon size={16} /></span>
+                  <span>{item.label}</span>
+                </span>
               </button>
             );
           })}
@@ -67,7 +70,10 @@ export default function Layout({ activePage, onNavigate, children }) {
 
         <div className="sidebar-secondary-link">
           <button type="button" className={`nav-item ${activePage === 'storefront' ? 'active' : ''}`} onClick={() => handleNav('storefront')}>
-            <span className="nav-item-left"><Store size={16} /><span>Lihat toko</span></span>
+            <span className="nav-item-left">
+              <span className="admin-nav-icon" aria-hidden="true"><Store size={16} /></span>
+              <span>Lihat toko</span>
+            </span>
             <span className="sidebar-external-mark">↗</span>
           </button>
         </div>
@@ -113,7 +119,11 @@ export default function Layout({ activePage, onNavigate, children }) {
             </button>
           </div>
         </header>
-        <main className="page-content">{children}</main>
+        <main className="page-content">
+          <div key={`${currentTenant.id}:${activePage}`} className="admin-page-stage" data-motion-dir={pageDirection}>
+            {children}
+          </div>
+        </main>
       </div>
     </div>
   );

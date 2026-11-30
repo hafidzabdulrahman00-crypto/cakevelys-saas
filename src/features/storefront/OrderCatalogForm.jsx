@@ -219,7 +219,14 @@ export default function OrderCatalogForm({ onOrderCreated }) {
   // Terms Agreement
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [formError, setFormError] = useState('');
+  const [errorShakeKey, setErrorShakeKey] = useState(0);
   const [currentStep, setCurrentStep] = useState(1);
+  const [stepDirection, setStepDirection] = useState('forward');
+
+  const triggerFormError = (msg) => {
+    setFormError(msg);
+    setErrorShakeKey((k) => k + 1);
+  };
 
   useEffect(() => {
     const first = currentTenant.catalog[0] || null;
@@ -340,6 +347,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
   const handleJumpToVariants = () => {
     if (currentStep !== 1) {
       setFormError('');
+      setStepDirection('backward');
       setCurrentStep(1);
       scrollToFormTop();
       return;
@@ -373,6 +381,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
   const handleStepPillClick = (targetStep) => {
     if (targetStep >= currentStep) return;
     setFormError('');
+    setStepDirection('backward');
     setCurrentStep(targetStep);
     scrollToFormTop();
   };
@@ -380,36 +389,37 @@ export default function OrderCatalogForm({ onOrderCreated }) {
   const handleNextStep = () => {
     setFormError('');
     if (currentStep === 1 && !selectedProduct) {
-      setFormError('Tolong pilih salah satu menu produk terlebih dahulu.');
+      triggerFormError('Tolong pilih salah satu menu produk terlebih dahulu.');
       return;
     }
     if (currentStep === 2) {
       if (!deliveryDate) {
-        setFormError('Tolong tentukan tanggal pengambilan atau pengiriman pesanan.');
+        triggerFormError('Tolong tentukan tanggal pengambilan atau pengiriman pesanan.');
         return;
       }
       if (dailyLoad.isFull) {
-        setFormError(`Slot produksi pada tanggal ${formatDateId(deliveryDate)} sudah penuh. Tolong pilih tanggal lain.`);
+        triggerFormError(`Slot produksi pada tanggal ${formatDateId(deliveryDate)} sudah penuh. Tolong pilih tanggal lain.`);
         return;
       }
       if (deliveryMethod !== 'pickup' && !deliveryAddress.trim()) {
-        setFormError('Tolong masukkan alamat lengkap untuk pengiriman Ojol.');
+        triggerFormError('Tolong masukkan alamat lengkap untuk pengiriman Ojol.');
         return;
       }
     }
     if (currentStep === 3) {
       if (!customerName.trim()) {
-        setFormError('Tolong isi nama lengkap pemesan terlebih dahulu.');
+        triggerFormError('Tolong isi nama lengkap pemesan terlebih dahulu.');
         return;
       }
       const waErr = validateWhatsAppPhone(customerPhone, { requireFilled: true });
       if (waErr) {
         setPhoneTouched(true);
-        setFormError(waErr);
+        triggerFormError(waErr);
         window.requestAnimationFrame(() => phoneInputRef.current?.focus());
         return;
       }
     }
+    setStepDirection('forward');
     setCurrentStep((step) => Math.min(4, step + 1));
     scrollToFormTop();
   };
@@ -419,12 +429,12 @@ export default function OrderCatalogForm({ onOrderCreated }) {
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      setFormError('Tolong pilih file gambar dengan format JPG, PNG, atau WEBP.');
+      triggerFormError('Tolong pilih file gambar dengan format JPG, PNG, atau WEBP.');
       event.target.value = '';
       return;
     }
     if (file.size > 8 * 1024 * 1024) {
-      setFormError('Ukuran gambar maksimal 8 MB. Tolong pilih gambar dengan ukuran lebih kecil.');
+      triggerFormError('Ukuran gambar maksimal 8 MB. Tolong pilih gambar dengan ukuran lebih kecil.');
       event.target.value = '';
       return;
     }
@@ -441,7 +451,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
         canvas.height = Math.max(1, Math.round(image.height * scale));
         const context = canvas.getContext('2d');
         if (!context) {
-          setFormError('Gambar tidak dapat diproses. Tolong coba gambar lain.');
+          triggerFormError('Gambar tidak dapat diproses. Tolong coba gambar lain.');
           return;
         }
         context.fillStyle = '#ffffff';
@@ -450,15 +460,16 @@ export default function OrderCatalogForm({ onOrderCreated }) {
         setReferenceImageUrl(canvas.toDataURL('image/jpeg', 0.78));
         setReferenceImageName(file.name);
       };
-      image.onerror = () => setFormError('Gambar tidak dapat dibaca. Tolong pilih file lain.');
+      image.onerror = () => triggerFormError('Gambar tidak dapat dibaca. Tolong pilih file lain.');
       image.src = String(reader.result);
     };
-    reader.onerror = () => setFormError('Gagal membaca gambar. Tolong coba lagi.');
+    reader.onerror = () => triggerFormError('Gagal membaca gambar. Tolong coba lagi.');
     reader.readAsDataURL(file);
   };
 
   const handlePreviousStep = () => {
     setFormError('');
+    setStepDirection('backward');
     setCurrentStep((step) => Math.max(1, step - 1));
     scrollToFormTop();
   };
@@ -468,40 +479,46 @@ export default function OrderCatalogForm({ onOrderCreated }) {
     setFormError('');
 
     if (!selectedProduct) {
-      setFormError('Tolong pilih salah satu menu produk terlebih dahulu.');
+      triggerFormError('Tolong pilih salah satu menu produk terlebih dahulu.');
+      setStepDirection('backward');
       setCurrentStep(1);
       return;
     }
     if (!customerName.trim()) {
-      setFormError('Tolong isi nama lengkap pemesan terlebih dahulu.');
+      triggerFormError('Tolong isi nama lengkap pemesan terlebih dahulu.');
+      setStepDirection('backward');
       setCurrentStep(3);
       return;
     }
     const waErr = validateWhatsAppPhone(customerPhone, { requireFilled: true });
     if (waErr) {
       setPhoneTouched(true);
-      setFormError(waErr);
+      triggerFormError(waErr);
+      setStepDirection('backward');
       setCurrentStep(3);
       window.requestAnimationFrame(() => phoneInputRef.current?.focus());
       return;
     }
     if (!deliveryDate) {
-      setFormError('Tolong tentukan tanggal pengambilan atau pengiriman.');
+      triggerFormError('Tolong tentukan tanggal pengambilan atau pengiriman.');
+      setStepDirection('backward');
       setCurrentStep(2);
       return;
     }
     if (deliveryMethod !== 'pickup' && !deliveryAddress.trim()) {
-      setFormError('Tolong masukkan alamat lengkap untuk pengiriman Ojol.');
+      triggerFormError('Tolong masukkan alamat lengkap untuk pengiriman Ojol.');
+      setStepDirection('backward');
       setCurrentStep(2);
       return;
     }
     if (dailyLoad.isFull) {
-      setFormError(`Slot produksi pada tanggal ${formatDateId(deliveryDate)} sudah penuh (${dailyLoad.orderCount} dari ${dailyLoad.maxOrders} pesanan). Tolong pilih tanggal lain.`);
+      triggerFormError(`Slot produksi pada tanggal ${formatDateId(deliveryDate)} sudah penuh (${dailyLoad.orderCount} dari ${dailyLoad.maxOrders} pesanan). Tolong pilih tanggal lain.`);
+      setStepDirection('backward');
       setCurrentStep(2);
       return;
     }
     if (!agreedToTerms) {
-      setFormError('Tolong centang persetujuan ketentuan pemesanan Cakevelys terlebih dahulu.');
+      triggerFormError('Tolong centang persetujuan ketentuan pemesanan Cakevelys terlebih dahulu.');
       return;
     }
 
@@ -708,7 +725,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
         <div className="variant-pinned-footer">
           <div className="variant-pinned-total-row">
             <span>Estimasi Total Sementara</span>
-            <strong>{formatRupiah(totalPrice)}</strong>
+            <strong key={totalPrice} className="price-live-bump">{formatRupiah(totalPrice)}</strong>
           </div>
           {currentStep > 1 && (
             <button type="button" className="variant-pinned-back-link" onClick={() => handleJumpToVariants()}>
@@ -800,7 +817,15 @@ export default function OrderCatalogForm({ onOrderCreated }) {
                 aria-current={isActive ? 'step' : undefined}
               >
                 <div className="storefront-step-bar" />
-                <span className="storefront-step-caption">{item.step}. {item.label}</span>
+                <span className="storefront-step-caption">
+                  {isDone && (
+                    <span className="step-done-check" aria-hidden="true">
+                      <Check size={10} strokeWidth={3} />
+                    </span>
+                  )}
+                  {isActive && <span className="step-active-dot" aria-hidden="true" />}
+                  <span>{item.step}. {item.label}</span>
+                </span>
               </button>
             );
           })}
@@ -811,21 +836,31 @@ export default function OrderCatalogForm({ onOrderCreated }) {
             {selectedProduct?.name || 'Belum ada menu dipilih'}
             {selectedProduct?.category === 'Cake' ? ` · ${shape.split(' ')[0]}` : ''}
           </span>
-          <strong style={{ color: 'var(--cocoa)' }}>{formatRupiah(totalPrice)}</strong>
+          <strong key={totalPrice} className="price-live-bump" style={{ color: 'var(--cocoa)' }}>
+            {formatRupiah(totalPrice)}
+          </strong>
         </div>
       </div>
 
       {formError && (
-        <div className="alert alert-danger" role="alert" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div
+          key={errorShakeKey}
+          className="alert alert-danger alert-attention"
+          role="alert"
+          style={{ display: 'flex', alignItems: 'center', gap: 10 }}
+        >
           <span style={{ fontSize: 18 }}>⚠️</span>
           <div style={{ fontSize: 13, fontWeight: 600 }}>{formError}</div>
         </div>
       )}
 
-      <div key={currentStep} className={`storefront-step-stage ${currentStep < 4 ? 'variant-pinned-layout' : ''}`.trim()}>
+      <div className={currentStep < 4 ? 'variant-pinned-layout' : undefined}>
         {currentStep < 4 && pinnedAsideNode}
 
         <div className={currentStep < 4 ? 'variant-pinned-main' : undefined}>
+          {(currentStep === 2 || currentStep === 3) && mobilePinnedBarNode}
+
+          <div key={currentStep} className="wizard-step-card-stage" data-motion-dir={stepDirection}>
           {currentStep === 1 && (
             <Card
               title="Pilih menu sesuai pricelist resmi"
@@ -1019,7 +1054,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
                     />
                     <div className="field-hint">Hasil dekorasi handmade tidak bisa seratus persen sama dengan foto referensi. Maksimal 8 MB.</div>
                     {referenceImageUrl && (
-                      <div className="reference-preview-card">
+                      <div className="reference-preview-card conditional-reveal">
                         <img src={referenceImageUrl} alt="Pratinjau gambar referensi kue" decoding="async" />
                         <div style={{ minWidth: 0, flex: 1 }}>
                           <div style={{ color: 'var(--cocoa)', fontSize: 12.5, fontWeight: 700 }}>Gambar referensi dipilih</div>
@@ -1089,8 +1124,6 @@ export default function OrderCatalogForm({ onOrderCreated }) {
             </Card>
           )}
 
-        {(currentStep === 2 || currentStep === 3) && mobilePinnedBarNode}
-
         {currentStep === 2 && (
           <Card
             title="Jadwal, pengiriman, dan lokasi ambil di tempat"
@@ -1107,7 +1140,10 @@ export default function OrderCatalogForm({ onOrderCreated }) {
                   onChange={(e) => setDeliveryDate(e.target.value)}
                 />
                 {isSameDay && (
-                  <div style={{ marginTop: 6, padding: '8px 10px', background: 'var(--warning-bg)', border: '1px solid var(--warning-border)', borderRadius: 8, fontSize: 12, color: 'var(--warning-text)', fontWeight: 600 }}>
+                  <div
+                    className="conditional-reveal"
+                    style={{ marginTop: 6, padding: '8px 10px', background: 'var(--warning-bg)', border: '1px solid var(--warning-border)', borderRadius: 8, fontSize: 12, color: 'var(--warning-text)', fontWeight: 600 }}
+                  >
                     ⚡ <strong>Pemesanan di Hari yang Sama:</strong> Menyesuaikan ketersediaan stok dan kapasitas dapur. Tolong pilih jam minimal 3 jam dari sekarang.
                   </div>
                 )}
@@ -1210,7 +1246,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
             </div>
 
             {isLargeSizeWarning && (
-              <div className="alert alert-warning" style={{ marginTop: 12 }} role="status">
+              <div className="alert alert-warning conditional-reveal" style={{ marginTop: 12 }} role="status">
                 <div>
                   <div className="alert-title">Tolong Perhatikan Saran Pengiriman</div>
                   <div>
@@ -1239,7 +1275,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
             </div>
 
             {deliveryMethod !== 'pickup' && (
-              <div className="field" style={{ marginTop: 16 }}>
+              <div className="field conditional-reveal" style={{ marginTop: 16 }}>
                 <label className="field-label">Alamat Lengkap Tujuan Pengiriman *</label>
                 <textarea
                   className="textarea"
@@ -1309,7 +1345,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
                       </button>
 
                       {addon.perPcs && checked && (
-                        <div className="candle-qty-stepper" data-no-drag>
+                        <div className="candle-qty-stepper conditional-reveal" data-no-drag>
                           <span style={{ fontSize: 11.5, color: 'var(--cocoa-soft)' }}>Jumlah lilin:</span>
                           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                             <button
@@ -1320,7 +1356,13 @@ export default function OrderCatalogForm({ onOrderCreated }) {
                             >
                               −
                             </button>
-                            <strong style={{ minWidth: 24, textAlign: 'center', fontSize: 13 }}>{candleQty}</strong>
+                            <strong
+                              key={candleQty}
+                              className="qty-digit-pop"
+                              style={{ minWidth: 24, textAlign: 'center', fontSize: 13 }}
+                            >
+                              {candleQty}
+                            </strong>
                             <button
                               type="button"
                               className="candle-qty-btn"
@@ -1530,6 +1572,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
             </div>
           </Card>
         )}
+          </div>
         </div>
       </div>
 
