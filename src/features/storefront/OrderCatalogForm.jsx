@@ -357,6 +357,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
                     <strong style={{ display: 'block', color: 'var(--cocoa)', fontSize: 14, lineHeight: 1.35 }}>{item.name}</strong>
                     <span style={{ display: 'block', marginTop: 4, color: 'var(--text-muted)', fontSize: 11 }}>{item.description || (item.category === 'Cookies' ? 'Cookies pilihan untuk menemani momen spesial.' : 'Kue yang dapat disesuaikan dengan momen spesialmu.')}</span>
                     <span style={{ display: 'block', marginTop: 8, color: 'var(--primary)', fontSize: 13, fontWeight: 800 }}>Mulai {formatRupiah(item.basePrice)}</span>
+                    <span className="catalog-product-action">{isSelected ? 'Produk dipilih · lanjut checkout' : 'Pilih untuk checkout'} <span aria-hidden="true">→</span></span>
                   </div>
                 </button>
               );
