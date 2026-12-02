@@ -64,9 +64,9 @@ export default function OrderCatalogForm({ onOrderCreated }) {
   const [selectedProduct, setSelectedProduct] = useState(currentTenant.catalog[0] || null);
   const [flavor, setFlavor] = useState(FLAVOR_OPTIONS[0].name);
   const [size, setSize] = useState(SIZE_OPTIONS[1]);
-  const [complexity, setComplexity] = useState(COMPLEXITY_OPTIONS[1]);
+  const [complexity, setComplexity] = useState(COMPLEXITY_OPTIONS[0]);
   const [cakeText, setCakeText] = useState('Happy Birthday!');
-  const [selectedAddons, setSelectedAddons] = useState(['add-pisau']);
+  const [selectedAddons, setSelectedAddons] = useState([]);
   const [customAddonText, setCustomAddonText] = useState('');
 
   // Customer Data
@@ -81,7 +81,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
   // Delivery & Schedule
   const [deliveryDate, setDeliveryDate] = useState(tomorrow);
   const [deliveryTime, setDeliveryTime] = useState('13:00');
-  const [deliveryMethod, setDeliveryMethod] = useState('instant'); // instant, sameday, pickup
+  const [deliveryMethod, setDeliveryMethod] = useState('pickup'); // instant, sameday, pickup
 
   // Terms Agreement
   const [agreedToTerms, setAgreedToTerms] = useState(false);
@@ -153,14 +153,12 @@ export default function OrderCatalogForm({ onOrderCreated }) {
         setFormError('Masukkan alamat lengkap untuk pengiriman kue.');
         return;
       }
-    }
-    if (currentStep === 3) {
       if (!customerName.trim() || !customerPhone.trim()) {
-        setFormError('Lengkapi nama dan nomor WhatsApp terlebih dahulu.');
+        setFormError('Isi nama dan nomor WhatsApp agar kami bisa menghubungi Anda.');
         return;
       }
     }
-    setCurrentStep((step) => Math.min(4, step + 1));
+    setCurrentStep((step) => Math.min(2, step + 1));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -242,7 +240,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
       return;
     }
     if (!agreedToTerms) {
-      setFormError('Anda harus mencentang persetujuan ketentuan usaha (No-Cancel & Reschedule maks. H-1).');
+      setFormError('Mohon setujui ketentuan pemesanan untuk melanjutkan.');
       return;
     }
 
@@ -307,12 +305,12 @@ export default function OrderCatalogForm({ onOrderCreated }) {
         <div className="row-between" style={{ marginBottom: 12 }}>
           <div>
             <div style={{ color: 'var(--text-muted)', fontSize: 11, fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase' }}>Pemesanan kue</div>
-            <strong style={{ color: 'var(--cocoa)', fontSize: 16 }}>{['Pilih kue', 'Jadwal & pengiriman', 'Data pemesan', 'Periksa pesanan'][currentStep - 1]}</strong>
+            <strong style={{ color: 'var(--cocoa)', fontSize: 16 }}>{['Pilih kue', 'Checkout'][currentStep - 1]}</strong>
           </div>
-          <span style={{ color: 'var(--primary)', fontSize: 12, fontWeight: 700 }}>Langkah {currentStep} dari 4</span>
+          <span style={{ color: 'var(--primary)', fontSize: 12, fontWeight: 700 }}>Langkah {currentStep} dari 2</span>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
-          {[1, 2, 3, 4].map((step) => <div key={step} style={{ height: 5, borderRadius: 99, background: step <= currentStep ? 'var(--primary)' : 'var(--bg-subtle)' }} />)}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 6 }}>
+          {[1, 2].map((step) => <div key={step} style={{ height: 5, borderRadius: 99, background: step <= currentStep ? 'var(--primary)' : 'var(--bg-subtle)' }} />)}
         </div>
         <div className="row-between" style={{ marginTop: 12, fontSize: 12 }}>
           <span style={{ color: 'var(--text-muted)' }}>{selectedProduct?.name || 'Pilih produk'} · {size.name}</span>
@@ -364,7 +362,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
             })}
           </div>
 
-          <details open style={{ marginTop: 20, borderTop: '1px solid var(--border-soft)', paddingTop: 16 }} className="order-customize-panel">
+          <details style={{ marginTop: 20, borderTop: '1px solid var(--border-soft)', paddingTop: 16 }} className="order-customize-panel">
             <summary style={{ cursor: 'pointer', color: 'var(--cocoa)', fontSize: 14, fontWeight: 800, listStylePosition: 'inside' }}>
               <span className="customize-summary-title">✦ Sesuaikan kue pilihanmu</span>
               <span className="customize-summary-hint">Atur rasa, ukuran, dekorasi, tulisan, dan inspirasi desain di sini</span>
@@ -481,7 +479,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
       >
         <div className="grid-2" style={{ gap: 16 }}>
           <div className="field">
-            <label className="field-label">Tanggal Pengiriman / Acara</label>
+            <label className="field-label">Tanggal pesanan</label>
             <input
               type="date"
               className="input"
@@ -497,7 +495,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
           </div>
 
           <div className="field">
-            <label className="field-label">Estimasi Jam Pengiriman Tiba</label>
+            <label className="field-label">Perkiraan waktu</label>
             <select className="select" value={deliveryTime} onChange={(e) => setDeliveryTime(e.target.value)}>
               <option value="10:00">10:00 WIB (Pagi)</option>
               <option value="11:30">11:30 WIB (Siang)</option>
@@ -544,7 +542,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
 
         {/* Metode Pengiriman */}
         <div className="field" style={{ marginTop: 14 }}>
-          <label className="field-label">Metode Pengiriman</label>
+          <label className="field-label">Terima pesanan</label>
           <div className="grid-3" style={{ gap: 10 }}>
             <div
               onClick={() => setDeliveryMethod('instant')}
@@ -601,12 +599,12 @@ export default function OrderCatalogForm({ onOrderCreated }) {
         </>
       )}
 
-      {currentStep === 3 && (
+      {currentStep === 2 && (
         <>
       {/* LANGKAH 3: ADD-ONS & DATA PEMESAN */}
-      <Card title="Langkah 3: Aksesoris & Data Pemesan" subtitle="Pastikan kontak aktif agar tidak terjadi kendala saat verifikasi">
+      <Card title="Detail pesanan" subtitle="Tambahan dan catatan boleh dilewati.">
         <div className="field">
-          <label className="field-label">Pilih Aksesoris / Add-ons Tambahan</label>
+          <label className="field-label">Tambahan (opsional)</label>
           <div className="grid-2" style={{ gap: 8, marginTop: 4 }}>
             {ADDON_OPTIONS.map((addon) => {
               const checked = selectedAddons.includes(addon.id);
@@ -654,7 +652,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
         {/* Data Diri Pemesan */}
         <div className="grid-3" style={{ marginTop: 14, gap: 14 }}>
           <div className="field">
-            <label className="field-label">Nama Lengkap Pemesan *</label>
+            <label className="field-label">Nama *</label>
             <input
               type="text"
               className="input"
@@ -666,7 +664,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
           </div>
 
           <div className="field">
-            <label className="field-label">Username Instagram (opsional)</label>
+            <label className="field-label">Instagram (opsional)</label>
             <input
               type="text"
               className="input"
@@ -678,7 +676,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
           </div>
 
           <div className="field">
-            <label className="field-label">Nomor WhatsApp / HP Aktif *</label>
+            <label className="field-label">Nomor WhatsApp *</label>
             <input
               type="tel"
               className="input"
@@ -691,7 +689,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
         </div>
 
         <div className="field" style={{ marginTop: 10 }}>
-          <label className="field-label">Catatan Tambahan untuk Baker / Kurir</label>
+          <label className="field-label">Catatan (opsional)</label>
           <textarea
             className="textarea"
             rows={2}
@@ -705,12 +703,12 @@ export default function OrderCatalogForm({ onOrderCreated }) {
         </>
       )}
 
-      {currentStep === 4 && (
+      {currentStep === 2 && (
         <>
       {/* LANGKAH 4: RINCIAN 4 KOMPONEN BIAYA & PERSETUJUAN SYARAT */}
       <Card
-        title="Langkah 4: Rincian 4 Komponen Biaya & Persetujuan Usaha"
-        subtitle="Transparansi biaya sesuai aturan baku sistem bisnis Cakevelys"
+        title="Ringkasan pesanan"
+        subtitle="Periksa detail dan total sebelum melanjutkan pembayaran."
       >
         <div style={{ background: 'var(--bg-canvas)', borderRadius: 12, padding: 16, border: '1px solid var(--border-soft)' }}>
           <h4 style={{ fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.5, color: 'var(--cocoa-soft)', marginBottom: 12 }}>
@@ -764,9 +762,7 @@ export default function OrderCatalogForm({ onOrderCreated }) {
               onChange={(e) => setAgreedToTerms(e.target.checked)}
               required
             />
-            <span>
-              Saya telah membaca, memahami, dan menyetujui seluruh ketentuan pemesanan di atas (kebijakan <em>No-Cancel</em>, <em>Full Payment</em>, dan <em>Reschedule</em> maksimal H-1).
-            </span>
+            <span>Saya setuju dengan ketentuan pemesanan di atas.</span>
           </label>
         </div>
 
@@ -790,9 +786,9 @@ export default function OrderCatalogForm({ onOrderCreated }) {
         <Button type="button" variant="secondary" onClick={handlePreviousStep} disabled={currentStep === 1}>
           Kembali
         </Button>
-        {currentStep < 4 && (
+        {currentStep < 2 && (
           <Button type="button" variant="primary" onClick={handleNextStep}>
-            {currentStep === 1 ? 'Lanjut ke checkout' : currentStep === 2 ? 'Lanjut ke data pemesan' : 'Periksa pesanan'} <span aria-hidden="true">→</span>
+            Lanjut ke checkout <span aria-hidden="true">→</span>
           </Button>
         )}
       </div>
