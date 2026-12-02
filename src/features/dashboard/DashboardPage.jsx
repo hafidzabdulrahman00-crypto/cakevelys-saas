@@ -2,8 +2,7 @@ import React from 'react';
 import { ArrowUpRight, AlertCircle, Package, Clock3 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import {
-  Badge, Button, PageHeader,
-  formatDateId, formatRupiah, ORDER_STATUS_META, PAYMENT_STATUS_META,
+  Badge, Button, formatDateId, formatRupiah, ORDER_STATUS_META, PAYMENT_STATUS_META,
 } from '../../components/ui';
 
 function getOffsetIso(days) {
@@ -28,107 +27,134 @@ export default function DashboardPage({ onNavigate }) {
   const attentionCount = waitingPayment.length + lowStock.length + otherAlerts.length;
 
   return (
-    <div className="stack-md admin-dashboard" style={{ gap: 30 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16, flexWrap: 'wrap' }}>
+    <div className="admin-dashboard">
+      <section className="dashboard-intro">
         <div>
-          <div style={{ color: 'var(--text-muted)', fontSize: 11, letterSpacing: '.16em', textTransform: 'uppercase', marginBottom: 8 }}>RINGKASAN TOKO</div>
-          <h1 style={{ font: '500 clamp(28px, 3vw, 38px)/1.15 Georgia, serif', letterSpacing: '-.04em', color: 'var(--cocoa)' }}>Selamat datang di Cakevelys.</h1>
-          <p style={{ color: 'var(--text-muted)', fontSize: 13, marginTop: 8 }}>Aktivitas {currentTenant.name} · {formatDateId(today)}</p>
+          <p className="dashboard-kicker">Ringkasan toko</p>
+          <h1>Selamat datang di Cakevelys.</h1>
+          <p className="dashboard-date">{currentTenant.name} <span aria-hidden="true">·</span> {formatDateId(today)}</p>
         </div>
-        <Button variant="secondary" onClick={() => onNavigate('storefront')}>Lihat toko <ArrowUpRight size={14} /></Button>
-      </div>
+        <Button variant="secondary" onClick={() => onNavigate('storefront')}>Buka toko</Button>
+      </section>
 
-      <div className="dashboard-stats" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', borderTop: '1px solid var(--border-soft)', borderBottom: '1px solid var(--border-soft)' }}>
-        <div style={{ padding: '18px 20px 18px 0' }}>
-          <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>Pesanan aktif</div>
-          <div style={{ color: 'var(--cocoa)', font: '500 30px Georgia, serif', marginTop: 5 }}>{activeOrders.length}</div>
+      <section className="dashboard-metrics" aria-label="Ringkasan kinerja toko">
+        <div className="dashboard-metric">
+          <span>Pesanan aktif</span>
+          <strong>{activeOrders.length}</strong>
+          <small>Pesanan yang sedang diproses</small>
         </div>
-        <div style={{ padding: '18px 20px', borderLeft: '1px solid var(--border-soft)' }}>
-          <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>Perlu dicek</div>
-          <div style={{ color: 'var(--cocoa)', font: '500 30px Georgia, serif', marginTop: 5 }}>{attentionCount}</div>
+        <div className="dashboard-metric">
+          <span>Perlu dicek</span>
+          <strong>{attentionCount}</strong>
+          <small>Pembayaran, stok, dan pemberitahuan</small>
         </div>
-        <div style={{ padding: '18px 0 18px 20px', borderLeft: '1px solid var(--border-soft)' }}>
-          <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>Penjualan selesai</div>
-          <div style={{ color: 'var(--cocoa)', font: '500 23px Georgia, serif', marginTop: 9 }}>{formatRupiah(finance.totalSalesCompleted)}</div>
+        <div className="dashboard-metric dashboard-metric-sales">
+          <span>Penjualan selesai</span>
+          <strong>{formatRupiah(finance.totalSalesCompleted)}</strong>
+          <small>Berdasarkan pesanan selesai</small>
         </div>
-      </div>
+      </section>
 
-      <div className="dashboard-overview-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.2fr) minmax(260px, .8fr)', gap: 34, alignItems: 'start' }}>
-        <section>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingBottom: 13, borderBottom: '1px solid var(--border-soft)' }}>
-            <h2 style={{ font: '500 21px Georgia, serif', color: 'var(--cocoa)' }}>Perlu perhatian</h2>
-            <span style={{ color: 'var(--text-muted)', fontSize: 11 }}>{attentionCount} hal</span>
-          </div>
-          {attentionCount === 0 ? (
-            <p style={{ padding: '20px 0', color: 'var(--text-muted)', fontSize: 13 }}>Tidak ada hal mendesak. Semua berjalan baik.</p>
-          ) : (
+      <div className="dashboard-workspace">
+        <section className="dashboard-section">
+          <div className="dashboard-section-heading">
             <div>
+              <h2>Perlu perhatian</h2>
+              <p>Hal yang perlu ditindaklanjuti hari ini.</p>
+            </div>
+            <span>{attentionCount} hal</span>
+          </div>
+
+          {attentionCount === 0 ? (
+            <p className="dashboard-empty">Tidak ada hal mendesak. Semua berjalan baik.</p>
+          ) : (
+            <div className="dashboard-attention-list">
               {waitingPayment.length > 0 && (
-                <button type="button" onClick={() => onNavigate('orders-admin')} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '16px 0', border: 0, borderBottom: '1px solid var(--border-soft)', background: 'transparent', textAlign: 'left', cursor: 'pointer', color: 'inherit' }}>
-                  <Clock3 size={17} color="var(--cocoa-soft)" />
-                  <span style={{ flex: 1, fontSize: 13 }}>{waitingPayment.length} pembayaran menunggu verifikasi</span>
-                  <ArrowUpRight size={15} color="var(--text-muted)" />
+                <button type="button" className="dashboard-attention-item" onClick={() => onNavigate('orders-admin')}>
+                  <span className="dashboard-attention-icon"><Clock3 size={17} /></span>
+                  <span className="dashboard-attention-copy">
+                    <strong>{waitingPayment.length} pembayaran menunggu verifikasi</strong>
+                    <small>Periksa bukti pembayaran pelanggan.</small>
+                  </span>
+                  <ArrowUpRight size={16} />
                 </button>
               )}
               {lowStock.length > 0 && (
-                <button type="button" onClick={() => onNavigate('scm')} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '16px 0', border: 0, borderBottom: '1px solid var(--border-soft)', background: 'transparent', textAlign: 'left', cursor: 'pointer', color: 'inherit' }}>
-                  <Package size={17} color="var(--cocoa-soft)" />
-                  <span style={{ flex: 1, fontSize: 13 }}>{lowStock.length} bahan perlu ditambah</span>
-                  <ArrowUpRight size={15} color="var(--text-muted)" />
+                <button type="button" className="dashboard-attention-item" onClick={() => onNavigate('scm')}>
+                  <span className="dashboard-attention-icon"><Package size={17} /></span>
+                  <span className="dashboard-attention-copy">
+                    <strong>{lowStock.length} bahan perlu ditambah</strong>
+                    <small>Periksa persediaan sebelum produksi.</small>
+                  </span>
+                  <ArrowUpRight size={16} />
                 </button>
               )}
               {otherAlerts.map((alert) => (
-                <button key={alert.id} type="button" onClick={() => onNavigate(alert.targetPage)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '16px 0', border: 0, borderBottom: '1px solid var(--border-soft)', background: 'transparent', textAlign: 'left', cursor: 'pointer', color: 'inherit' }}>
-                  <AlertCircle size={17} color="var(--cocoa-soft)" />
-                  <span style={{ flex: 1, fontSize: 13 }}>{alert.title}</span>
-                  <ArrowUpRight size={15} color="var(--text-muted)" />
+                <button key={alert.id} type="button" className="dashboard-attention-item" onClick={() => onNavigate(alert.targetPage)}>
+                  <span className="dashboard-attention-icon"><AlertCircle size={17} /></span>
+                  <span className="dashboard-attention-copy">
+                    <strong>{alert.title}</strong>
+                    <small>Buka bagian terkait untuk melihat detail.</small>
+                  </span>
+                  <ArrowUpRight size={16} />
                 </button>
               ))}
             </div>
           )}
         </section>
 
-        <section style={{ padding: '20px 22px', background: '#f4eee6' }}>
-          <div style={{ color: 'var(--text-muted)', fontSize: 10, letterSpacing: '.13em', textTransform: 'uppercase' }}>KAPASITAS HARI INI</div>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 7, marginTop: 13 }}>
-            <span style={{ font: '500 38px Georgia, serif', color: 'var(--cocoa)' }}>{todayLoad.orderCount}</span>
-            <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>dari {todayLoad.maxOrders} pesanan</span>
+        <aside className="dashboard-capacity">
+          <p className="dashboard-kicker">Produksi hari ini</p>
+          <div className="dashboard-capacity-value">
+            <strong>{todayLoad.orderCount}</strong>
+            <span>dari {todayLoad.maxOrders} pesanan</span>
           </div>
-          <div style={{ height: 3, background: '#e2d8cc', marginTop: 14 }}>
-            <div style={{ height: '100%', width: Math.min(100, Math.round((todayLoad.orderCount / Math.max(1, todayLoad.maxOrders)) * 100)) + '%', background: 'var(--primary)' }} />
+          <div
+            className="dashboard-capacity-track"
+            role="progressbar"
+            aria-label="Kapasitas pesanan hari ini"
+            aria-valuemin={0}
+            aria-valuemax={todayLoad.maxOrders}
+            aria-valuenow={Math.min(todayLoad.orderCount, todayLoad.maxOrders)}
+          >
+            <span style={{ width: Math.min(100, Math.round((todayLoad.orderCount / Math.max(1, todayLoad.maxOrders)) * 100)) + '%' }} />
           </div>
-          <p style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 12 }}>
+          <p className="dashboard-capacity-note">
             {todayLoad.isFull ? 'Jadwal produksi hari ini sudah penuh.' : todayLoad.remainingSlots + ' slot masih tersedia.'}
           </p>
-          <button type="button" onClick={() => onNavigate('orders-admin')} style={{ marginTop: 18, padding: 0, border: 0, background: 'transparent', color: 'var(--cocoa)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
-            Lihat jadwal <span aria-hidden="true">→</span>
+          <button type="button" className="dashboard-text-link" onClick={() => onNavigate('orders-admin')}>
+            Lihat jadwal produksi
           </button>
-        </section>
+        </aside>
       </div>
 
-      <section>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingBottom: 13, borderBottom: '1px solid var(--border-soft)' }}>
-          <h2 style={{ font: '500 21px Georgia, serif', color: 'var(--cocoa)' }}>Pesanan terbaru</h2>
-          <button type="button" onClick={() => onNavigate('orders-admin')} style={{ border: 0, background: 'transparent', color: 'var(--cocoa-soft)', fontSize: 12, cursor: 'pointer' }}>Lihat semua →</button>
-        </div>
-        {latestOrders.length === 0 ? (
-          <p style={{ padding: '20px 0', color: 'var(--text-muted)', fontSize: 13 }}>Belum ada pesanan masuk.</p>
-        ) : (
+      <section className="dashboard-section dashboard-recent">
+        <div className="dashboard-section-heading">
           <div>
+            <h2>Pesanan terbaru</h2>
+            <p>Empat pesanan yang paling baru masuk.</p>
+          </div>
+          <button type="button" className="dashboard-text-link" onClick={() => onNavigate('orders-admin')}>Semua pesanan</button>
+        </div>
+
+        {latestOrders.length === 0 ? (
+          <p className="dashboard-empty">Belum ada pesanan masuk.</p>
+        ) : (
+          <div className="dashboard-order-list">
             {latestOrders.map((order) => {
               const payment = PAYMENT_STATUS_META[order.paymentStatus] || { label: order.paymentStatus, tone: 'neutral' };
               const status = ORDER_STATUS_META[order.orderStatus] || { label: order.orderStatus, tone: 'neutral' };
               return (
-                <button key={order.id} type="button" className="dashboard-latest-order" onClick={() => onNavigate('orders-admin')} style={{ width: '100%', display: 'grid', gridTemplateColumns: 'minmax(120px, 1fr) minmax(120px, 1.2fr) auto auto', alignItems: 'center', gap: 16, padding: '15px 0', border: 0, borderBottom: '1px solid var(--border-soft)', background: 'transparent', textAlign: 'left', cursor: 'pointer', color: 'inherit' }}>
-                  <span>
-                    <strong style={{ display: 'block', color: 'var(--cocoa)', fontSize: 12 }}>{order.orderCode}</strong>
-                    <small style={{ color: 'var(--text-muted)', fontSize: 11 }}>{order.customerName}</small>
+                <button key={order.id} type="button" className="dashboard-order-row" onClick={() => onNavigate('orders-admin')}>
+                  <span className="dashboard-order-customer">
+                    <strong>{order.customerName}</strong>
+                    <small>{order.orderCode}</small>
                   </span>
-                  <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>{formatDateId(order.deliveryDate)}</span>
-                  <span style={{ color: 'var(--cocoa)', fontSize: 12, fontWeight: 600 }}>{formatRupiah(order.pricing?.total)}</span>
-                  <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
+                  <span className="dashboard-order-date">{formatDateId(order.deliveryDate)}</span>
+                  <strong className="dashboard-order-total">{formatRupiah(order.pricing?.total)}</strong>
+                  <span className="dashboard-order-status">
                     <Badge tone={payment.tone}>{payment.label}</Badge>
-                    <small style={{ color: 'var(--text-muted)', fontSize: 10 }}>{status.label}</small>
+                    <small>{status.label}</small>
                   </span>
                 </button>
               );
