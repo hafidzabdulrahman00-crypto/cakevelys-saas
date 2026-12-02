@@ -49,7 +49,7 @@ export default function StorefrontPage({ onBackToAdmin }) {
           <span className="storefront-brand-mark"><CakeSlice size={19} /></span>
           <span>
             <strong>{currentTenant.name}</strong>
-            <small>Freshly made, just for you</small>
+            <small>Kue custom untuk momen spesial</small>
           </span>
         </a>
         <button className="storefront-admin-link" type="button" onClick={onBackToAdmin}>
@@ -60,15 +60,15 @@ export default function StorefrontPage({ onBackToAdmin }) {
       <main id="top" className="storefront-main" aria-label="Portal pelanggan">
         <section className="storefront-hero storefront-hero-premium">
           <div className="storefront-hero-copy">
-            <span className="storefront-eyebrow"><span className="storefront-eyebrow-line" /> THE ART OF CELEBRATION</span>
-            <h1>Made to make<br /><em>moments sweeter.</em></h1>
-            <p>Setiap perayaan punya ceritanya sendiri. Kami hadirkan kue custom yang dibuat dengan detail, rasa, dan sentuhan personal.</p>
-            <button className="storefront-hero-cta" type="button" onClick={handleExploreCatalog}>Temukan kue istimewa</button>
-            <div className="storefront-hero-note"><span>01</span> HANDCRAFTED WITH LOVE · MADE FOR YOUR MOMENT</div>
+            <span className="storefront-eyebrow">Dibuat sesuai cerita Anda</span>
+            <h1>Ada momen<br /><em>yang layak dirayakan.</em></h1>
+            <p>Pilih kue, tentukan detail yang Anda inginkan, lalu biar kami siapkan untuk hari istimewa Anda.</p>
+            <button className="storefront-hero-cta" type="button" onClick={handleExploreCatalog}>Lihat pilihan kue</button>
+            <div className="storefront-hero-note">Dibuat satu per satu di studio Cakevelys</div>
           </div>
           <div className="storefront-hero-visual">
             <img src="/images/catalog/IMG_9867.jpg" alt="Koleksi custom cake Cakevelys" />
-            <div className="storefront-hero-stamp"><span>CAKEVELYS</span><small>Custom cake studio</small></div>
+            <div className="storefront-hero-stamp"><span>CAKEVELYS</span><small>Dibuat dengan perhatian</small></div>
           </div>
         </section>
 
@@ -102,7 +102,7 @@ export default function StorefrontPage({ onBackToAdmin }) {
         </section>
 
         <footer className="storefront-footer">
-          © {new Date().getFullYear()} {currentTenant.name}. Made with care.
+          © {new Date().getFullYear()} {currentTenant.name}. Dibuat dengan sepenuh hati.
         </footer>
       </main>
     </div>
