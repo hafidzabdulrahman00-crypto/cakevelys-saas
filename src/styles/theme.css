@@ -1381,3 +1381,108 @@ body { background: var(--bg-canvas); }
     text-align: left;
   }
 }
+
+
+/* Finance visualizations: responsive at narrow widths and browser zoom */
+.finance-visual-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.4fr);
+  gap: 16px;
+  min-width: 0;
+}
+.finance-chart-panel {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--border-soft);
+  border-radius: 15px;
+  background: #fffdfb;
+}
+.finance-chart-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.finance-chart-heading h2 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--cocoa);
+}
+.finance-chart-heading p,
+.finance-chart-footnote {
+  margin-top: 5px;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.65;
+}
+.finance-chart-empty {
+  min-height: 150px;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: center;
+}
+.finance-pie-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-width: 0;
+}
+.finance-donut-wrap { width: min(100%, 190px); flex: 0 1 190px; min-width: 130px; }
+.finance-donut-wrap svg { display: block; width: 100%; overflow: visible; }
+.finance-donut-total-label { fill: var(--text-muted); font-size: 10px; }
+.finance-donut-total-value { fill: var(--cocoa); font-size: 13px; font-weight: 700; }
+.finance-chart-legend { flex: 1; min-width: 0; display: grid; gap: 12px; }
+.finance-legend-row {
+  display: grid;
+  grid-template-columns: 9px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.finance-legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+.finance-legend-name { min-width: 0; }
+.finance-legend-row strong { color: var(--cocoa); font-size: 11px; white-space: nowrap; }
+.finance-legend-row small { grid-column: 2 / -1; margin-top: -5px; color: var(--text-muted); font-size: 10px; }
+.finance-sankey-scroll, .finance-trend-scroll { width: 100%; overflow-x: auto; overflow-y: hidden; }
+.finance-sankey-scroll svg { display: block; width: 100%; min-width: 470px; }
+.finance-sankey-label { fill: var(--text-muted); font-size: 11px; }
+.finance-sankey-value { fill: var(--cocoa); font-size: 11px; font-weight: 700; }
+.finance-trend-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 9px; color: var(--text-muted); font-size: 11px; }
+.finance-trend-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.finance-trend-legend i { width: 8px; height: 8px; border-radius: 50%; }
+.finance-period-switch { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px; border-radius: 9px; background: var(--bg-subtle); }
+.finance-period-switch button {
+  border: 0; border-radius: 7px; padding: 7px 9px; background: transparent;
+  color: var(--text-muted); font: inherit; font-size: 11px; cursor: pointer;
+}
+.finance-period-switch button[aria-pressed="true"] {
+  background: #fff; color: var(--cocoa); font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.07);
+}
+
+/* Keep the admin and customer layouts usable when browser zoom changes */
+.app-main, .page-content, .storefront-shell, .storefront-main, .storefront-content,
+.stack-md, .stack-sm, .card, .finance-chart-panel { min-width: 0; }
+.page-content { overflow-x: clip; }
+.page-content img, .page-content svg { max-width: 100%; }
+.page-content h1, .page-content h2, .page-content h3,
+.page-content p, .page-content strong, .page-content span { overflow-wrap: anywhere; }
+button, input, select, textarea { max-width: 100%; }
+@media (max-width: 1100px) {
+  .finance-visual-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .finance-chart-panel { padding: 15px; }
+  .finance-chart-heading { flex-direction: column; }
+  .finance-pie-layout { flex-direction: column; align-items: stretch; }
+  .finance-donut-wrap { width: min(100%, 190px); align-self: center; }
+  .finance-chart-legend { gap: 10px; }
+  .finance-legend-row { grid-template-columns: 9px minmax(0, 1fr) auto; }
+  .finance-period-switch { width: 100%; }
+  .finance-period-switch button { flex: 1; padding-inline: 5px; }
+}
