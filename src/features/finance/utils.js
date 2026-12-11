@@ -6,7 +6,7 @@ export function buildCashflowRows({ orders = [], purchases = [], complaints = []
       date: order.deliveryDate || '',
       type: 'in',
       source: 'Penjualan',
-      label: `${order.orderCode} — ${order.customerName}`,
+      label: `${order.orderCode} - ${order.customerName}`,
       detail: order.orderStatus === 'completed' ? 'Pesanan selesai' : 'Pesanan lunas',
       amount: Number(order.pricing?.total) || 0,
     }));
@@ -18,7 +18,7 @@ export function buildCashflowRows({ orders = [], purchases = [], complaints = []
       date: purchase.date || '',
       type: 'out',
       source: 'SCM',
-      label: `${purchase.receiptNumber || purchase.id} — ${purchase.supplierName || '-'}`,
+      label: `${purchase.receiptNumber || purchase.id} - ${purchase.supplierName || '-'}`,
       detail: `${(purchase.items || []).length} jenis bahan diterima`,
       amount: Number(purchase.totalCost) || 0,
     }));

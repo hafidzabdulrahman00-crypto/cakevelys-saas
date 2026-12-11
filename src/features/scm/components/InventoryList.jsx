@@ -2,6 +2,7 @@ import React from 'react';
 import { AlertTriangle, Package, SlidersHorizontal } from 'lucide-react';
 import { Badge, Button, Card, EmptyState } from '../../../components/ui';
 import { channelMeta, isLowStock, leadTimeLabel } from '../utils';
+import AnimatedNumber from '../../../components/AnimatedNumber';
 
 function StockBar({ item }) {
   const current = Number(item.currentStock) || 0;
@@ -24,14 +25,14 @@ function StockBar({ item }) {
   );
 }
 
-export default function InventoryList({ inventory, suppliers, onAdjust, onAdd }) {
+export default function InventoryList({ inventory, suppliers, minimal = false, onAdjust, onAdd }) {
   const supplierById = new Map(suppliers.map((supplier) => [supplier.id, supplier]));
   const lowCount = inventory.filter(isLowStock).length;
 
   return (
     <Card
-      title="Stok Bahan Baku Terbaca"
-      subtitle={`${inventory.length} bahan · ${lowCount} perlu segera ditambah`}
+      title={minimal ? 'Stok Bahan Baku' : 'Stok Bahan Baku Terbaca'}
+      subtitle={`${inventory.length} bahan · ${lowCount} menipis`}
       action={
         <Button size="sm" onClick={onAdd}>
           + Tambah Bahan
@@ -40,6 +41,49 @@ export default function InventoryList({ inventory, suppliers, onAdjust, onAdd })
     >
       {inventory.length === 0 ? (
         <EmptyState title="Belum ada bahan baku" description="Tambahkan bahan pertama untuk memantau stok dapur." />
+      ) : minimal ? (
+        <div className="cb-inventory-grid">
+          {inventory.map((item) => {
+            const low = isLowStock(item);
+            const primary = supplierById.get(item.primarySupplierId);
+            return (
+              <div
+                key={item.id}
+                className={`cb-inventory-tile ${low ? 'is-low' : ''}`.trim()}
+              >
+                <div className="row-between" style={{ gap: 8 }}>
+                  <strong style={{ fontSize: 13.5, fontWeight: 600, color: '#1E1916' }}>{item.name}</strong>
+                  {low && <Badge tone="danger">Menipis</Badge>}
+                </div>
+
+                <div className="row-between" style={{ alignItems: 'baseline', gap: 8 }}>
+                  <div>
+                    <span
+                      style={{
+                        fontSize: 24,
+                        fontWeight: 600,
+                        fontVariantNumeric: 'tabular-nums',
+                        color: low ? 'var(--danger-text)' : '#1A1614',
+                      }}
+                    >
+                      <AnimatedNumber value={Number(item.currentStock) || 0} />
+                    </span>
+                    <span style={{ fontSize: 12, color: 'var(--text-muted)', marginLeft: 5 }}>{item.unit}</span>
+                  </div>
+                  <Button size="sm" variant="ghost" onClick={() => onAdjust(item)}>
+                    Sesuaikan
+                  </Button>
+                </div>
+
+                <StockBar item={item} />
+
+                <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>
+                  Pemasok: <strong style={{ color: 'var(--cocoa-soft)', fontWeight: 500 }}>{primary?.name || '-'}</strong>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       ) : (
         <div className="grid-2">
           {inventory.map((item) => {
@@ -92,7 +136,7 @@ export default function InventoryList({ inventory, suppliers, onAdjust, onAdd })
                 >
                   <div>
                     <span style={{ fontSize: 28, fontWeight: 800, color: low ? 'var(--danger-text)' : 'var(--cocoa)' }}>
-                      {item.currentStock}
+                      <AnimatedNumber value={Number(item.currentStock) || 0} />
                     </span>
                     <span style={{ fontSize: 12, color: 'var(--text-muted)', marginLeft: 4 }}>{item.unit}</span>
                   </div>

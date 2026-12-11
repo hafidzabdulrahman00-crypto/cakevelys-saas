@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, MessageSquareWarning } from 'lucide-react';
+import { ArrowUpRight, Check, MessageSquareWarning } from 'lucide-react';
 import {
   AlertBanner,
   Badge,
@@ -17,7 +17,7 @@ const FILTERS = [
   { key: 'resolved', label: 'Selesai' },
 ];
 
-export default function ComplaintList({ complaints, onResolve }) {
+export default function ComplaintList({ complaints, minimal = false, onResolve, onViewOrder }) {
   const [statusFilter, setStatusFilter] = useState('all');
   const [notes, setNotes] = useState({});
 
@@ -47,13 +47,15 @@ export default function ComplaintList({ complaints, onResolve }) {
         </div>
       }
     >
-      <AlertBanner
-        tone="info"
-        title="Alur terpisah dari pembatalan"
-        description="Kasus ini hanya untuk kesalahan produksi. Opsi: Buat Ulang atau Refund 20%. Tidak ada tombol Cancel/Refund pesanan lunas."
-      />
+      {!minimal && (
+        <AlertBanner
+          tone="info"
+          title="Alur terpisah dari pembatalan"
+          description="Kasus ini hanya untuk kesalahan produksi. Opsi: Buat Ulang atau Refund 20%. Tidak ada tombol Cancel/Refund pesanan lunas."
+        />
+      )}
 
-      <div style={{ marginTop: 14 }}>
+      <div style={{ marginTop: minimal ? 4 : 14 }}>
         {visible.length === 0 ? (
           <EmptyState
             title="Tidak ada komplain pada filter ini"
@@ -83,12 +85,24 @@ export default function ComplaintList({ complaints, onResolve }) {
                       </Badge>
                       <Badge tone={isOpen ? 'danger' : 'success'}>{isOpen ? 'Terbuka' : 'Selesai'}</Badge>
                     </div>
-                    <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                      {formatDateId(complaint.createdAt)}
-                    </span>
+                    <div className="row-gap">
+                      {onViewOrder && complaint.orderCode && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => onViewOrder(complaint.orderCode)}
+                        >
+                          <span>Lihat Pesanan</span>
+                          <ArrowUpRight size={13} aria-hidden="true" />
+                        </Button>
+                      )}
+                      <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                        {formatDateId(complaint.createdAt)}
+                      </span>
+                    </div>
                   </div>
 
-                  <p style={{ marginTop: 8, fontSize: 13 }}>{complaint.description}</p>
+                  <p style={{ marginTop: 8, fontSize: 13, whiteSpace: 'pre-line' }}>{complaint.description}</p>
 
                   <div className="row-between" style={{ marginTop: 8, fontSize: 12 }}>
                     <span style={{ color: 'var(--text-muted)' }}>{complaint.category}</span>

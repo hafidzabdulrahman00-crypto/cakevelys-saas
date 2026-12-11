@@ -14,8 +14,11 @@ import CustomerFormDialog from './components/CustomerFormDialog';
 import CustomerList from './components/CustomerList';
 import ComplaintFormDialog from './components/ComplaintFormDialog';
 import ComplaintList from './components/ComplaintList';
+import { isBentoVariant } from '../../utils/uiVariant';
+import AnimatedNumber from '../../components/AnimatedNumber';
+import SegmentedControl from '../../components/SegmentedControl';
 
-export default function CrmPage() {
+export default function CrmPage({ onNavigate, navContext, onClearNavContext }) {
   const {
     currentTenant,
     customers,
@@ -26,12 +29,34 @@ export default function CrmPage() {
     resolveComplaint,
   } = useStore();
 
+  const isBentoAdmin = isBentoVariant();
+  const [crmTab, setCrmTab] = useState('directory');
   const [query, setQuery] = useState('');
   const [selectedCustomerId, setSelectedCustomerId] = useState('');
   const [customerDialogOpen, setCustomerDialogOpen] = useState(false);
   const [complaintDialogOpen, setComplaintDialogOpen] = useState(false);
   const [complaintCustomerId, setComplaintCustomerId] = useState('');
+  const [complaintOrderId, setComplaintOrderId] = useState('');
   const [notice, setNotice] = useState(null);
+
+  useEffect(() => {
+    if (!navContext) return;
+    if (navContext.customerId) {
+      setSelectedCustomerId(navContext.customerId);
+    }
+    if (navContext.openComplaintForm) {
+      setCrmTab('complaints');
+      setComplaintCustomerId(navContext.customerId || '');
+      setComplaintOrderId(navContext.orderId || '');
+      setComplaintDialogOpen(true);
+    } else if (navContext.orderCode) {
+      setCrmTab('complaints');
+      window.setTimeout(() => {
+        document.getElementById('daftar-komplain')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+    }
+    onClearNavContext?.();
+  }, [navContext, onClearNavContext]);
 
   useEffect(() => {
     if (customers.length === 0) {
@@ -70,6 +95,7 @@ export default function CrmPage() {
 
   const handleOpenComplaint = (customer) => {
     setComplaintCustomerId(customer?.id || selectedCustomerId || '');
+    setComplaintOrderId('');
     setComplaintDialogOpen(true);
   };
 
@@ -99,11 +125,14 @@ export default function CrmPage() {
   };
 
   return (
-    <div className="stack-md">
+    <div className={`stack-md ${isBentoAdmin ? 'cb-admin-page' : ''}`.trim()}>
       <PageHeader
-        title="CRM — Pelanggan & Komplain Produksi"
-        subtitle={`Riwayat belanja dan penanganan komplain untuk ${currentTenant.name}.`}
-        module="CRM • Anggota 3"
+        title={isBentoAdmin ? 'Pelanggan' : 'Pelanggan & Komplain Produksi'}
+        subtitle={
+          isBentoAdmin
+            ? 'Direktori pelanggan & tindak lanjut komplain'
+            : `Riwayat belanja dan penanganan komplain untuk ${currentTenant.name}.`
+        }
         actions={
           <>
             <Button size="sm" variant="secondary" onClick={() => handleOpenComplaint(selectedCustomer)}>
@@ -129,58 +158,107 @@ export default function CrmPage() {
         />
       )}
 
-      <AlertBanner
-        tone="warning"
-        title="Pemisahan Alur: Pembatalan vs Komplain"
-        description="Pelanggan tidak memiliki tombol Cancel/Refund untuk pesanan lunas. Komplain kesalahan produksi dicatat di sini dengan opsi Buat Ulang atau Refund 20%."
-      />
+      {!isBentoAdmin && (
+        <AlertBanner
+          tone="info"
+          title="Terhubung langsung dengan halaman Komplain Pelanggan & menu Pesanan"
+          description="Laporan kendala yang dikirim pelanggan dari menu Komplain di website otomatis masuk ke daftar di bawah. Penyelesaian Buat Ulang atau Refund 20% langsung terhubung ke Pesanan & QRIS serta Keuangan."
+        />
+      )}
 
-      <div className="grid-4">
-        <StatCard label="Total Pelanggan" value={stats.customers} hint="Data fiktif simulasi" icon={<Users size={17} />} />
-        <StatCard label="Pesanan Lunas" value={stats.paidOrders} hint="Riwayat belanja aktif" icon={<ShoppingBag size={17} />} />
-        <StatCard
-          label="Total Penjualan"
-          value={formatRupiah(stats.spending)}
-          hint="Dari pesanan Lunas"
-          icon={<Wallet size={17} />}
-        />
-        <StatCard
-          label="Komplain Terbuka"
-          value={stats.openComplaints}
-          hint="Perlu ditindaklanjuti"
-          icon={<MessageSquareWarning size={17} />}
-        />
+      <div className={isBentoAdmin ? 'cb-admin-grid' : 'grid-4'}>
+        <div className={isBentoAdmin ? 'cb-admin-span-3' : undefined}>
+          <StatCard
+            label={isBentoAdmin ? 'Pelanggan' : 'Total Pelanggan'}
+            value={stats.customers}
+            hint={isBentoAdmin ? undefined : 'Tercatat di sistem'}
+            icon={isBentoAdmin ? undefined : <Users size={17} />}
+          />
+        </div>
+        <div className={isBentoAdmin ? 'cb-admin-span-3' : undefined}>
+          <StatCard
+            label={isBentoAdmin ? 'Order Lunas' : 'Pesanan Lunas'}
+            value={stats.paidOrders}
+            hint={isBentoAdmin ? undefined : 'Riwayat belanja aktif'}
+            icon={isBentoAdmin ? undefined : <ShoppingBag size={17} />}
+          />
+        </div>
+        <div className={isBentoAdmin ? 'cb-admin-span-3' : undefined}>
+          <StatCard
+            label={isBentoAdmin ? 'Total Belanja' : 'Total Penjualan'}
+            value={<AnimatedNumber value={stats.spending} format={formatRupiah} />}
+            hint={isBentoAdmin ? undefined : 'Dari pesanan Lunas'}
+            icon={isBentoAdmin ? undefined : <Wallet size={17} />}
+          />
+        </div>
+        <div className={isBentoAdmin ? 'cb-admin-span-3' : undefined}>
+          <StatCard
+            label={isBentoAdmin ? 'Komplain Aktif' : 'Komplain Terbuka'}
+            value={stats.openComplaints}
+            hint={isBentoAdmin ? undefined : 'Perlu ditindaklanjuti'}
+            icon={isBentoAdmin ? undefined : <MessageSquareWarning size={17} />}
+          />
+        </div>
       </div>
 
-      <div className="grid-2">
-        <CustomerList
-          customers={customers}
-          orders={orders}
-          query={query}
-          onQueryChange={setQuery}
-          selectedId={selectedCustomerId}
-          onSelect={setSelectedCustomerId}
-          onAdd={() => setCustomerDialogOpen(true)}
-        />
-        <CustomerDetail
-          customer={selectedCustomer}
-          orders={orders}
-          complaints={complaints}
-          onComplain={handleOpenComplaint}
-        />
-      </div>
+      {isBentoAdmin && (
+        <div className="cb-segmented-wrap">
+          <SegmentedControl
+            ariaLabel="Tampilan pelanggan dan komplain"
+            value={crmTab}
+            onChange={setCrmTab}
+            options={[
+              { id: 'directory', label: `Direktori Pelanggan (${customers.length})` },
+              { id: 'complaints', label: `Komplain (${complaints.length})` },
+            ]}
+          />
+        </div>
+      )}
 
-      {customers.length === 0 && (
+      {(!isBentoAdmin || crmTab === 'directory') && (
+        <div key="crm-directory" className={isBentoAdmin ? 'cb-admin-grid cb-tab-panel' : 'grid-2'}>
+          <div className={isBentoAdmin ? 'cb-admin-span-5' : undefined}>
+            <CustomerList
+              customers={customers}
+              orders={orders}
+              query={query}
+              onQueryChange={setQuery}
+              selectedId={selectedCustomerId}
+              onSelect={setSelectedCustomerId}
+              onAdd={() => setCustomerDialogOpen(true)}
+            />
+          </div>
+          <div className={isBentoAdmin ? 'cb-admin-span-7' : undefined}>
+            <CustomerDetail
+              customer={selectedCustomer}
+              orders={orders}
+              complaints={complaints}
+              onComplain={handleOpenComplaint}
+            />
+          </div>
+        </div>
+      )}
+
+      {(!isBentoAdmin || crmTab === 'directory') && customers.length === 0 && (
         <div className="card">
           <EmptyState
             title="Belum ada pelanggan"
-            description="Tambahkan pelanggan simulasi pertama untuk mulai mencatat riwayat belanja dan komplain."
+            description="Tambahkan pelanggan pertama untuk mulai mencatat riwayat belanja dan komplain."
             action={<Button onClick={() => setCustomerDialogOpen(true)}>Tambah Pelanggan</Button>}
           />
         </div>
       )}
 
-      <ComplaintList complaints={complaints} onResolve={handleResolveComplaint} />
+      {(!isBentoAdmin || crmTab === 'complaints') && (
+        <div key="crm-complaints" id="daftar-komplain" className={isBentoAdmin ? 'cb-tab-panel' : undefined}>
+          <ComplaintList
+            complaints={complaints}
+            minimal={isBentoAdmin}
+            onResolve={handleResolveComplaint}
+            onViewOrder={(orderCode) => onNavigate?.('orders-admin', { orderCode })}
+          />
+        </div>
+      )}
 
       <CustomerFormDialog
         open={customerDialogOpen}
@@ -192,6 +270,7 @@ export default function CrmPage() {
         orders={orders}
         customers={customers}
         initialCustomerId={complaintCustomerId}
+        initialOrderId={complaintOrderId}
         onClose={() => setComplaintDialogOpen(false)}
         onSubmit={handleCreateComplaint}
       />

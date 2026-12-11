@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { CheckCircle2, ClipboardList, Clock3, Wallet } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { CalendarDays, CheckCircle2, ClipboardList, Clock3, Search, Wallet, X } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import {
   AlertBanner,
@@ -10,8 +10,9 @@ import {
   StatCard,
   formatDateId,
 } from '../../components/ui';
-import { KITCHEN_STEPS } from './constants';
+import { KITCHEN_STEPS, ORDER_FILTERS, PAYMENT_FILTERS } from './constants';
 import { isRescheduleDateAllowed } from './utils';
+import { isBentoVariant } from '../../utils/uiVariant';
 import OrderCard from './components/OrderCard';
 import OrderFilters from './components/OrderFilters';
 import ScheduleBoard from './components/ScheduleBoard';
@@ -23,11 +24,12 @@ const INITIAL_FILTERS = {
   deliveryDate: '',
 };
 
-export default function OrdersAdminPage() {
+export default function OrdersAdminPage({ onNavigate, navContext, onClearNavContext }) {
   const {
     currentTenant,
     orders,
     customers,
+    complaints,
     getDailyLoad,
     getOrderEstimatedHours,
     verifyOrderPayment,
@@ -36,8 +38,17 @@ export default function OrdersAdminPage() {
     rescheduleOrder,
   } = useStore();
 
+  const isBentoAdmin = isBentoVariant();
   const [filters, setFilters] = useState(INITIAL_FILTERS);
+  const [scheduleOpen, setScheduleOpen] = useState(false);
   const [notice, setNotice] = useState(null);
+
+  useEffect(() => {
+    if (navContext?.orderCode) {
+      setFilters((prev) => ({ ...INITIAL_FILTERS, query: navContext.orderCode }));
+      onClearNavContext?.();
+    }
+  }, [navContext, onClearNavContext]);
 
   const customerById = useMemo(
     () => new Map(customers.map((customer) => [customer.id, customer])),
@@ -140,11 +151,33 @@ export default function OrdersAdminPage() {
     );
   };
 
+  const hasActiveFilter =
+    Boolean(filters.query.trim()) ||
+    filters.paymentStatus !== 'all' ||
+    filters.orderStatus !== 'all' ||
+    Boolean(filters.deliveryDate);
+
   return (
-    <div className="stack-md">
+    <div className={`stack-md ${isBentoAdmin ? 'cb-admin-page' : ''}`.trim()}>
       <PageHeader
         title="Pesanan"
-        subtitle={`Kelola pesanan dan jadwal produksi ${currentTenant.name}.`}
+        subtitle={
+          isBentoAdmin
+            ? `${filteredOrders.length} dari ${orders.length} pesanan`
+            : `Kelola pesanan dan jadwal produksi ${currentTenant.name}.`
+        }
+        actions={
+          isBentoAdmin ? (
+            <Button
+              size="sm"
+              variant={scheduleOpen || filters.deliveryDate ? 'primary' : 'secondary'}
+              onClick={() => setScheduleOpen((v) => !v)}
+            >
+              <CalendarDays size={14} aria-hidden="true" />
+              <span>Jadwal 7 Hari</span>
+            </Button>
+          ) : undefined
+        }
       />
 
       {notice && (
@@ -160,41 +193,112 @@ export default function OrdersAdminPage() {
         />
       )}
 
-      <div className="grid-4 orders-page-stats">
-        <StatCard label="Total Pesanan" value={stats.total} hint="Semua status pembayaran" icon={<ClipboardList size={17} />} />
-        <StatCard
-          label="Menunggu Verifikasi"
-          value={stats.waiting}
-          hint="Bukti QRIS perlu dicek"
-          icon={<Clock3 size={17} />}
-        />
-        <StatCard label="Pembayaran Lunas" value={stats.paid} hint="Siap masuk produksi" icon={<Wallet size={17} />} />
-        <StatCard
-          label="Dalam Pengerjaan"
-          value={stats.active}
-          hint="Dikerjakan / siap kirim"
-          icon={<CheckCircle2 size={17} />}
-        />
+      <div className={`${isBentoAdmin ? 'cb-admin-grid' : 'grid-4'} orders-page-stats`}>
+        <div className={isBentoAdmin ? 'cb-admin-span-3' : undefined}>
+          <StatCard
+            label={isBentoAdmin ? 'Total' : 'Total Pesanan'}
+            value={stats.total}
+            hint={isBentoAdmin ? undefined : 'Semua status pembayaran'}
+            icon={isBentoAdmin ? undefined : <ClipboardList size={17} />}
+          />
+        </div>
+        <div className={isBentoAdmin ? 'cb-admin-span-3' : undefined}>
+          <StatCard
+            label={isBentoAdmin ? 'Verifikasi QRIS' : 'Menunggu Verifikasi'}
+            value={stats.waiting}
+            hint={isBentoAdmin ? undefined : 'Bukti QRIS perlu dicek'}
+            icon={isBentoAdmin ? undefined : <Clock3 size={17} />}
+          />
+        </div>
+        <div className={isBentoAdmin ? 'cb-admin-span-3' : undefined}>
+          <StatCard
+            label={isBentoAdmin ? 'Lunas' : 'Pembayaran Lunas'}
+            value={stats.paid}
+            hint={isBentoAdmin ? undefined : 'Siap masuk produksi'}
+            icon={isBentoAdmin ? undefined : <Wallet size={17} />}
+          />
+        </div>
+        <div className={isBentoAdmin ? 'cb-admin-span-3' : undefined}>
+          <StatCard
+            label={isBentoAdmin ? 'Produksi' : 'Dalam Pengerjaan'}
+            value={stats.active}
+            hint={isBentoAdmin ? undefined : 'Dikerjakan / siap kirim'}
+            icon={isBentoAdmin ? undefined : <CheckCircle2 size={17} />}
+          />
+        </div>
       </div>
 
-      <div className="orders-page-schedule">
-        <ScheduleBoard
-        orders={orders}
-        getDailyLoad={getDailyLoad}
-        selectedDate={filters.deliveryDate}
-        onSelectDate={(deliveryDate) => setFilters((prev) => ({ ...prev, deliveryDate }))}
-        />
-      </div>
+      {(!isBentoAdmin || scheduleOpen || filters.deliveryDate) && (
+        <div className={`orders-page-schedule ${isBentoAdmin ? 'cb-expand-panel' : ''}`.trim()}>
+          <ScheduleBoard
+            orders={orders}
+            getDailyLoad={getDailyLoad}
+            selectedDate={filters.deliveryDate}
+            onSelectDate={(deliveryDate) => setFilters((prev) => ({ ...prev, deliveryDate }))}
+          />
+        </div>
+      )}
 
-      <div className="orders-page-filters">
-        <OrderFilters
-        filters={filters}
-        onChange={setFilters}
-        onClear={() => setFilters(INITIAL_FILTERS)}
-        resultCount={filteredOrders.length}
-        totalCount={orders.length}
-        />
-      </div>
+      {isBentoAdmin ? (
+        <div className="cb-admin-toolbar" role="search" aria-label="Filter pesanan">
+          <div style={{ position: 'relative' }}>
+            <Search
+              size={15}
+              style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }}
+              aria-hidden="true"
+            />
+            <input
+              className="input"
+              style={{ paddingLeft: 34 }}
+              placeholder="Cari kode, nama, atau tulisan kue..."
+              value={filters.query}
+              onChange={(event) => setFilters((prev) => ({ ...prev, query: event.target.value }))}
+            />
+          </div>
+
+          <select
+            className="select"
+            aria-label="Status pembayaran"
+            value={filters.paymentStatus}
+            onChange={(event) => setFilters((prev) => ({ ...prev, paymentStatus: event.target.value }))}
+          >
+            {PAYMENT_FILTERS.map((option) => (
+              <option key={option.key} value={option.key}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className="select"
+            aria-label="Status pengerjaan dapur"
+            value={filters.orderStatus}
+            onChange={(event) => setFilters((prev) => ({ ...prev, orderStatus: event.target.value }))}
+          >
+            {ORDER_FILTERS.map((option) => (
+              <option key={option.key} value={option.key}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+
+          {hasActiveFilter && (
+            <Button size="sm" variant="ghost" onClick={() => setFilters(INITIAL_FILTERS)}>
+              <X size={14} aria-hidden="true" /> Reset
+            </Button>
+          )}
+        </div>
+      ) : (
+        <div className="orders-page-filters">
+          <OrderFilters
+            filters={filters}
+            onChange={setFilters}
+            onClear={() => setFilters(INITIAL_FILTERS)}
+            resultCount={filteredOrders.length}
+            totalCount={orders.length}
+          />
+        </div>
+      )}
 
       {filteredOrders.length === 0 ? (
         <Card title="Hasil Filter">
@@ -215,12 +319,23 @@ export default function OrdersAdminPage() {
               key={order.id}
               order={order}
               customer={customerById.get(order.customerId)}
+              orderComplaints={complaints.filter(
+                (cmp) => cmp.orderId === order.id || cmp.orderCode === order.orderCode
+              )}
               getDailyLoad={getDailyLoad}
               getOrderEstimatedHours={getOrderEstimatedHours}
               onVerify={handleVerify}
               onExpire={handleExpire}
               onStatusChange={handleStatusChange}
               onReschedule={handleReschedule}
+              onOpenCrm={(targetOrder, openForm) =>
+                onNavigate?.('crm', {
+                  customerId: targetOrder.customerId,
+                  orderId: targetOrder.id,
+                  orderCode: targetOrder.orderCode,
+                  openComplaintForm: openForm,
+                })
+              }
             />
           ))}
         </div>

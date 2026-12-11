@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CalendarDays, Check, ChevronDown, ChevronUp, Clock3, CreditCard, Instagram, Phone, MapPin, RotateCcw, UserRound, X } from 'lucide-react';
+import { CalendarDays, Check, ChevronDown, ChevronUp, Clock3, CreditCard, Instagram, MessageSquareWarning, Phone, MapPin, RotateCcw, UserRound, X } from 'lucide-react';
 import {
   AlertBanner,
   Badge,
@@ -12,6 +12,7 @@ import {
 } from '../../../components/ui';
 import { KITCHEN_STEPS, RESCHEDULE_NOTICE_DAYS } from '../constants';
 import { addDays, todayIso } from '../utils';
+import { isBentoVariant } from '../../../utils/uiVariant';
 import KitchenStatusStepper from './KitchenStatusStepper';
 import OrderItems from './OrderItems';
 import PaymentProof from './PaymentProof';
@@ -31,17 +32,21 @@ function InfoLine({ icon, children }) {
 export default function OrderCard({
   order,
   customer,
+  orderComplaints = [],
   getDailyLoad,
   getOrderEstimatedHours,
   onVerify,
   onExpire,
   onStatusChange,
   onReschedule,
+  onOpenCrm,
 }) {
+  const isBentoAdmin = isBentoVariant();
   const [rescheduleOpen, setRescheduleOpen] = useState(false);
-  const [expanded, setExpanded] = useState(order.paymentStatus === 'waiting_verification');
+  const [expanded, setExpanded] = useState(!isBentoAdmin && order.paymentStatus === 'waiting_verification');
   const paymentMeta = PAYMENT_STATUS_META[order.paymentStatus] || { label: order.paymentStatus, tone: 'neutral' };
   const statusMeta = ORDER_STATUS_META[order.orderStatus] || { label: order.orderStatus, tone: 'neutral' };
+  const openComplaintsCount = orderComplaints.filter((cmp) => cmp.status === 'open').length;
   const today = todayIso();
   const canReschedule =
     order.deliveryDate > addDays(today, RESCHEDULE_NOTICE_DAYS - 1) &&
@@ -55,17 +60,43 @@ export default function OrderCard({
           <span>{order.orderCode}</span>
           <Badge tone={paymentMeta.tone}>{paymentMeta.label}</Badge>
           <Badge tone={statusMeta.tone}>{statusMeta.label}</Badge>
+          {openComplaintsCount > 0 ? (
+            <Badge tone="danger">{openComplaintsCount} Komplain Terbuka</Badge>
+          ) : orderComplaints.length > 0 ? (
+            <Badge tone="info">Komplain Selesai</Badge>
+          ) : null}
         </span>
       }
-      subtitle={`Dibuat ${order.createdAt || '-'} · ${order.isSameDay ? 'Pesanan Same-Day' : 'Pesanan terjadwal'}`}
+      subtitle={
+        isBentoAdmin && !expanded
+          ? undefined
+          : `Dibuat ${order.createdAt || '-'} · ${order.isSameDay ? 'Pesanan Same-Day' : 'Pesanan terjadwal'}`
+      }
       action={
         <div className="row-gap">
           {order.isSameDay && <Badge tone="warning">Same-Day</Badge>}
-          <Button size="sm" variant="secondary" onClick={() => setRescheduleOpen(true)} disabled={!canReschedule}>
-            <RotateCcw size={14} /> Reschedule
-          </Button>
+          {isBentoAdmin && !expanded && order.paymentStatus === 'waiting_verification' && (
+            <Button size="sm" variant="primary" onClick={() => onVerify(order.id)}>
+              <Check size={14} /> Verifikasi Lunas
+            </Button>
+          )}
+          {(!isBentoAdmin || expanded) && order.paymentStatus === 'paid' && onOpenCrm && (
+            <Button
+              size="sm"
+              variant={openComplaintsCount > 0 ? 'danger' : 'secondary'}
+              onClick={() => onOpenCrm(order, orderComplaints.length === 0)}
+            >
+              <MessageSquareWarning size={14} />{' '}
+              {orderComplaints.length > 0 ? `Lihat Komplain (${orderComplaints.length})` : 'Catat Komplain'}
+            </Button>
+          )}
+          {(!isBentoAdmin || expanded) && (
+            <Button size="sm" variant="secondary" onClick={() => setRescheduleOpen(true)} disabled={!canReschedule}>
+              <RotateCcw size={14} /> Reschedule
+            </Button>
+          )}
           <Button size="sm" variant="ghost" onClick={() => setExpanded((value) => !value)}>
-            {expanded ? <><ChevronUp size={14} /> Tutup detail</> : <><ChevronDown size={14} /> Detail</>}
+            {expanded ? <><ChevronUp size={14} /> Tutup</> : <><ChevronDown size={14} /> Detail</>}
           </Button>
         </div>
       }
@@ -87,7 +118,7 @@ export default function OrderCard({
         </div>
         {order.deliveryAddress && <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Alamat: {order.deliveryAddress}</span>}
       </div>
-      {expanded && <div className="grid-2">
+      {expanded && <div className="grid-2 cb-expand-panel">
         <div className="stack-md">
           <div
             style={{

@@ -34,7 +34,7 @@ export default function RescheduleDialog({ open, order, getDailyLoad, onClose, o
     <Modal
       open={open}
       title="Ubah Jadwal Pesanan (Reschedule)"
-      subtitle={`${order.orderCode} — ${order.customerName}`}
+      subtitle={`${order.orderCode} (${order.customerName})`}
       onClose={onClose}
       footer={
         <>

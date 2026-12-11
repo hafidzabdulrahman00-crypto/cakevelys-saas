@@ -25,7 +25,7 @@ export function isRescheduleDateAllowed(dateStr) {
 }
 
 export function isImageSource(value) {
-  return /^(data:image\/|https?:\/\/|blob:)/i.test(String(value || ''));
+  return /^(data:image\/(jpeg|jpg|png|webp|gif);base64,|https?:\/\/|\/images\/|blob:)/i.test(String(value || ''));
 }
 
 export function getInitials(name = '') {

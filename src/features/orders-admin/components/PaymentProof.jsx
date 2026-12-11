@@ -58,7 +58,7 @@ export default function PaymentProof({ order }) {
           <div style={{ minWidth: 0 }}>
             <div style={{ fontSize: 13, fontWeight: 700, wordBreak: 'break-all' }}>{proof}</div>
             <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-              File bukti tersimpan pada data pesanan (simulasi).
+              File bukti tersimpan pada data pesanan.
             </div>
           </div>
         </div>

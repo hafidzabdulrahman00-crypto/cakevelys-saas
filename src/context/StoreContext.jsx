@@ -1,14 +1,49 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { CAKEVELYS_LOCATION, createInitialSeedData, PRODUCT_TIME_ESTIMATES } from '../data/seedData';
+import {
+  clearVendorSession,
+  createDefaultVendorAccounts,
+  createDefaultVouchers,
+  DEFAULT_OWNER_AUTH_HASH,
+  loadVendorSession,
+  sha256VendorSecret,
+  verifyLocalSecretHash,
+  verifyVendorLoginLocal,
+} from '../utils/vendorAuth';
 
-const STORAGE_KEY = 'cakevelys_saas_state_v1';
+const STORAGE_KEY = 'cakevelys_saas_state_v2';
+const REMOVED_TENANT_ID = 'tenant-melati-demo';
 const StoreContext = createContext(null);
+
+function stripRemovedTenants(rawState) {
+  if (!rawState || typeof rawState !== 'object') return rawState;
+  const tenants = Array.isArray(rawState.tenants)
+    ? rawState.tenants.filter((t) => t.id !== REMOVED_TENANT_ID && t.slug !== 'dapur-melati')
+    : [];
+  const nextActive =
+    tenants.some((t) => t.id === rawState.activeTenantId)
+      ? rawState.activeTenantId
+      : tenants[0]?.id || 'tenant-cakevelys-demo';
+  const filterByBiz = (list) =>
+    Array.isArray(list) ? list.filter((item) => item.businessId !== REMOVED_TENANT_ID) : [];
+  return {
+    ...rawState,
+    activeTenantId: nextActive,
+    tenants,
+    customers: filterByBiz(rawState.customers),
+    orders: filterByBiz(rawState.orders),
+    complaints: filterByBiz(rawState.complaints),
+    suppliers: filterByBiz(rawState.suppliers),
+    inventory: filterByBiz(rawState.inventory),
+    purchases: filterByBiz(rawState.purchases),
+  };
+}
 
 function loadLocalFallbackState() {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return createInitialSeedData();
-    const parsed = JSON.parse(raw);
+    const parsed = stripRemovedTenants(JSON.parse(raw));
     if (!parsed || !Array.isArray(parsed.tenants) || parsed.tenants.length === 0) {
       return createInitialSeedData();
     }
@@ -41,13 +76,27 @@ export function estimateItemHours(category, complexity = 'sedang') {
 }
 
 async function apiRequest(path, options = {}) {
+  const session = loadVendorSession();
+  const headers = {
+    'Content-Type': 'application/json',
+    ...(session?.token ? { 'X-Vendor-Token': session.token } : {}),
+    ...(options.headers || {}),
+  };
   const res = await fetch(path, {
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
     ...options,
+    headers,
   });
   const data = await res.json().catch(() => ({ ok: false }));
   if (!res.ok || !data.ok) {
-    throw new Error(data.error || `HTTP ${res.status}`);
+    if (res.status === 401 && !path.startsWith('/api/vendor/login') && typeof window !== 'undefined') {
+      clearVendorSession();
+      window.dispatchEvent(new CustomEvent('cv-vendor-unauthorized'));
+    }
+    const err = new Error(data.error || `HTTP ${res.status}`);
+    err.status = res.status;
+    err.retryAfterSec = Number(data.retryAfterSec) || 0;
+    err.lockedUntil = Number(data.lockedUntil) || 0;
+    throw err;
   }
   return data;
 }
@@ -63,19 +112,21 @@ export function StoreProvider({ children }) {
     apiRequest('/api/bootstrap')
       .then((data) => {
         if (!active) return;
-        setState((prev) => ({
-          ...prev,
-          activeTenantId: data.tenants.some((t) => t.id === prev.activeTenantId)
-            ? prev.activeTenantId
-            : data.tenants[0]?.id || 'tenant-cakevelys-demo',
-          tenants: data.tenants,
-          customers: data.customers,
-          orders: data.orders,
-          complaints: data.complaints,
-          suppliers: data.suppliers,
-          inventory: data.inventory,
-          purchases: data.purchases,
-        }));
+        setState((prev) =>
+          stripRemovedTenants({
+            ...prev,
+            activeTenantId: data.tenants.some((t) => t.id === prev.activeTenantId && t.id !== REMOVED_TENANT_ID)
+              ? prev.activeTenantId
+              : data.tenants.find((t) => t.id !== REMOVED_TENANT_ID)?.id || 'tenant-cakevelys-demo',
+            tenants: data.tenants,
+            customers: data.customers,
+            orders: data.orders,
+            complaints: data.complaints,
+            suppliers: data.suppliers,
+            inventory: data.inventory,
+            purchases: data.purchases,
+          })
+        );
         setStorageMode('d1');
         setSyncError('');
       })
@@ -104,10 +155,17 @@ export function StoreProvider({ children }) {
     const isCakevelys = found.slug === 'cakevelys';
     return {
       ...found,
-      instagram: found.instagram || String(found.instagramHandle || (isCakevelys ? 'cakevelys' : 'dapurmelati.demo')).replace(/^@/, ''),
+      instagram: found.instagram || String(found.instagramHandle || 'cakevelys').replace(/^@/, ''),
       city: found.city || (isCakevelys ? CAKEVELYS_LOCATION.city : 'Semarang'),
       pickupAddress: found.pickupAddress || (isCakevelys ? CAKEVELYS_LOCATION.pickupAddress : 'Studio Toko'),
       mapsUrl: found.mapsUrl || (isCakevelys ? CAKEVELYS_LOCATION.mapsUrl : ''),
+      vouchers: Array.isArray(found.vouchers)
+        ? found.vouchers
+        : createDefaultVouchers(found.slug),
+      vendorAccounts:
+        Array.isArray(found.vendorAccounts) && found.vendorAccounts.length > 0
+          ? found.vendorAccounts
+          : createDefaultVendorAccounts(found.slug),
     };
   }, [state.tenants, state.activeTenantId]);
 
@@ -245,6 +303,18 @@ export function StoreProvider({ children }) {
       });
     }
 
+    const openComplaints = complaints.filter((c) => c.status === 'open');
+    if (openComplaints.length > 0) {
+      alerts.push({
+        id: 'alert-complaints',
+        tone: 'danger',
+        module: 'CRM',
+        title: `${openComplaints.length} komplain pelanggan menunggu tindak lanjut`,
+        description: `Pesanan: ${openComplaints.map((c) => c.orderCode || c.orderId).join(', ')}. Buka menu Pelanggan & Komplain untuk menindaklanjuti.`,
+        targetPage: 'crm',
+      });
+    }
+
     return alerts;
   };
 
@@ -290,8 +360,8 @@ export function StoreProvider({ children }) {
     setState((prev) => ({ ...prev, activeRole: role }));
   };
 
-  const updateTenantSettings = (patch) => {
-    const tenantId = currentTenant.id;
+  const updateTenantSettings = (patch, targetTenantId = currentTenant.id) => {
+    const tenantId = targetTenantId || currentTenant.id;
     setState((prev) => ({
       ...prev,
       tenants: prev.tenants.map((t) => (t.id === tenantId ? { ...t, ...patch } : t)),
@@ -304,22 +374,429 @@ export function StoreProvider({ children }) {
     );
   };
 
+  // === AKSI VOUCHER PROMO (ON/OFF, TAMBAH, KUOTA) ===
+  const addPromoVoucher = ({ code, percent, maxQuota, label }) => {
+    const cleanedCode = String(code || '')
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, '');
+    if (cleanedCode.length < 3) {
+      return { ok: false, error: 'Kode voucher minimal 3 karakter huruf/angka.' };
+    }
+    const existingList = Array.isArray(currentTenant.vouchers) ? currentTenant.vouchers : [];
+    if (existingList.some((v) => String(v.code || '').toUpperCase() === cleanedCode)) {
+      return { ok: false, error: `Kode voucher "${cleanedCode}" sudah ada.` };
+    }
+    const pct = Math.min(90, Math.max(1, Number(percent) || 10));
+    const quota = Math.max(1, Number(maxQuota) || 10);
+    const created = {
+      id: `vch-${Date.now()}`,
+      code: cleanedCode,
+      percent: pct,
+      maxQuota: quota,
+      usedCount: 0,
+      active: true,
+      label: String(label || '').trim() || `Diskon ${pct}% subtotal produk`,
+    };
+    const nextVouchers = [created, ...existingList];
+    updateTenantSettings({ vouchers: nextVouchers });
+    return { ok: true, voucher: created };
+  };
+
+  const togglePromoVoucher = (voucherId) => {
+    const existingList = Array.isArray(currentTenant.vouchers) ? currentTenant.vouchers : [];
+    const nextVouchers = existingList.map((v) =>
+      v.id === voucherId ? { ...v, active: !v.active } : v
+    );
+    updateTenantSettings({ vouchers: nextVouchers });
+  };
+
+  const updatePromoVoucher = (voucherId, patch) => {
+    const existingList = Array.isArray(currentTenant.vouchers) ? currentTenant.vouchers : [];
+    const nextVouchers = existingList.map((v) => {
+      if (v.id !== voucherId) return v;
+      const nextQuota = patch.maxQuota !== undefined ? Math.max(1, Number(patch.maxQuota) || 1) : v.maxQuota;
+      const nextUsed = patch.usedCount !== undefined ? Math.max(0, Number(patch.usedCount) || 0) : v.usedCount;
+      const nextPct = patch.percent !== undefined ? Math.min(90, Math.max(1, Number(patch.percent) || 1)) : v.percent;
+      return { ...v, ...patch, maxQuota: nextQuota, usedCount: nextUsed, percent: nextPct };
+    });
+    updateTenantSettings({ vouchers: nextVouchers });
+  };
+
+  const deletePromoVoucher = (voucherId) => {
+    const existingList = Array.isArray(currentTenant.vouchers) ? currentTenant.vouchers : [];
+    const nextVouchers = existingList.filter((v) => v.id !== voucherId);
+    updateTenantSettings({ vouchers: nextVouchers });
+  };
+
+  // === AKSI AUTENTIKASI & AKUN VENDOR (SERVER-SIDE D1 + FALLBACK LOKAL) ===
+  const syncVendorAccountsState = (tenantId, nextAccounts) => {
+    if (!Array.isArray(nextAccounts)) return;
+    setState((prev) => ({
+      ...prev,
+      tenants: prev.tenants.map((t) =>
+        t.id === tenantId ? { ...t, vendorAccounts: nextAccounts } : t
+      ),
+    }));
+  };
+
+  const verifyActiveVendorSession = async () => {
+    const localSess = loadVendorSession();
+    if (!localSess?.token) return null;
+    if (storageMode !== 'd1') return localSess;
+    try {
+      const data = await apiRequest('/api/vendor/session');
+      return {
+        ...localSess,
+        ...data.session,
+        token: localSess.token,
+      };
+    } catch {
+      clearVendorSession();
+      return null;
+    }
+  };
+
+  const authenticateVendor = async ({ tenantId = currentTenant.id, identifier, password }) => {
+    if (storageMode !== 'local') {
+      try {
+        const data = await apiRequest('/api/vendor/login', {
+          method: 'POST',
+          body: JSON.stringify({ businessId: tenantId, identifier, password }),
+        });
+        return { ok: true, session: data.session };
+      } catch (err) {
+        return {
+          ok: false,
+          error: err?.message || 'Gagal memverifikasi login vendor.',
+          retryAfterSec: err?.retryAfterSec || 0,
+          lockedUntil: err?.lockedUntil || 0,
+        };
+      }
+    }
+    const target = state.tenants.find((t) => t.id === tenantId) || currentTenant;
+    return verifyVendorLoginLocal(target, identifier, password);
+  };
+
+  const registerVendorWithAuthCode = async ({
+    tenantId = currentTenant.id,
+    displayName,
+    username,
+    password,
+    role = 'admin',
+    authCode,
+  }) => {
+    if (storageMode !== 'local') {
+      try {
+        const data = await apiRequest('/api/vendor/register', {
+          method: 'POST',
+          body: JSON.stringify({
+            businessId: tenantId,
+            displayName,
+            username,
+            password,
+            role,
+            authCode,
+          }),
+        });
+        if (Array.isArray(data.vendorAccounts)) {
+          syncVendorAccountsState(tenantId, data.vendorAccounts);
+        }
+        return { ok: true, session: data.session };
+      } catch (err) {
+        return {
+          ok: false,
+          error: err?.message || 'Gagal mendaftarkan akun vendor.',
+          retryAfterSec: err?.retryAfterSec || 0,
+          lockedUntil: err?.lockedUntil || 0,
+        };
+      }
+    }
+
+    const target = state.tenants.find((t) => t.id === tenantId) || currentTenant;
+    const storedAuthHash = target.ownerAuthHash || DEFAULT_OWNER_AUTH_HASH;
+    const codeOk = await verifyLocalSecretHash(String(authCode || '').trim().toUpperCase(), storedAuthHash);
+    if (!codeOk) {
+      return { ok: false, error: 'Kode otorisasi pemilik toko tidak valid.' };
+    }
+    const createdRes = await registerVendorAccount({ tenantId, displayName, username, password, role });
+    if (!createdRes.ok) return createdRes;
+    return {
+      ok: true,
+      session: {
+        token: `local_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`,
+        accountId: createdRes.account.id || createdRes.account.accountId,
+        username: createdRes.account.username,
+        displayName: createdRes.account.displayName,
+        role: createdRes.account.role,
+        businessId: tenantId,
+        expiresAt: Date.now() + 12 * 60 * 60 * 1000,
+      },
+    };
+  };
+
+  const resetVendorPasswordWithAuthCode = async ({
+    tenantId = currentTenant.id,
+    identifier,
+    newPassword,
+    authCode,
+  }) => {
+    if (storageMode !== 'local') {
+      try {
+        const data = await apiRequest('/api/vendor/reset-password', {
+          method: 'POST',
+          body: JSON.stringify({
+            businessId: tenantId,
+            identifier,
+            newPassword,
+            authCode,
+          }),
+        });
+        return { ok: true, username: data.username, displayName: data.displayName };
+      } catch (err) {
+        return {
+          ok: false,
+          error: err?.message || 'Gagal mereset kata sandi vendor.',
+          retryAfterSec: err?.retryAfterSec || 0,
+          lockedUntil: err?.lockedUntil || 0,
+        };
+      }
+    }
+
+    const target = state.tenants.find((t) => t.id === tenantId) || currentTenant;
+    const storedAuthHash = target.ownerAuthHash || DEFAULT_OWNER_AUTH_HASH;
+    const codeOk = await verifyLocalSecretHash(String(authCode || '').trim().toUpperCase(), storedAuthHash);
+    if (!codeOk) {
+      return { ok: false, error: 'Kode otorisasi pemilik toko tidak valid.' };
+    }
+    const idClean = String(identifier || '').trim().toLowerCase();
+    const passClean = String(newPassword || '');
+    if (passClean.length < 6) {
+      return { ok: false, error: 'Kata sandi baru minimal 6 karakter.' };
+    }
+    const existingAccounts = Array.isArray(target.vendorAccounts) ? target.vendorAccounts : createDefaultVendorAccounts();
+    const matched = existingAccounts.find(
+      (acc) =>
+        String(acc.username || '').trim().toLowerCase() === idClean ||
+        (acc.alias && String(acc.alias).trim().toLowerCase() === idClean)
+    );
+    if (!matched) {
+      return { ok: false, error: 'Akun vendor tersebut belum terdaftar di toko ini.' };
+    }
+    const nextHash = await sha256VendorSecret(passClean);
+    const nextAccounts = existingAccounts.map((acc) =>
+      acc.id === matched.id ? { ...acc, passwordHash: nextHash } : acc
+    );
+    syncVendorAccountsState(target.id, nextAccounts);
+    return { ok: true, username: matched.username, displayName: matched.displayName };
+  };
+
+  const logoutVendorSession = async () => {
+    try {
+      if (storageMode !== 'local') {
+        await apiRequest('/api/vendor/logout', { method: 'POST' });
+      }
+    } catch {
+      // ignore logout network errors
+    } finally {
+      clearVendorSession();
+    }
+  };
+
+  const registerVendorAccount = async ({
+    tenantId = currentTenant.id,
+    displayName,
+    username,
+    password,
+    role = 'admin',
+  }) => {
+    if (storageMode !== 'local') {
+      try {
+        const data = await apiRequest(`/api/tenant/${encodeURIComponent(tenantId)}/vendor-accounts`, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'create',
+            displayName,
+            username,
+            password,
+            role,
+          }),
+        });
+        syncVendorAccountsState(tenantId, data.vendorAccounts);
+        return { ok: true, account: data.account };
+      } catch (err) {
+        return { ok: false, error: err?.message || 'Gagal menambah akun vendor.' };
+      }
+    }
+
+    const target = state.tenants.find((t) => t.id === tenantId) || currentTenant;
+    const cleanName = String(displayName || '').trim();
+    const cleanUser = String(username || '').trim().toLowerCase();
+    const cleanPass = String(password || '');
+    if (cleanName.length < 2) {
+      return { ok: false, error: 'Nama vendor minimal 2 huruf.' };
+    }
+    if (cleanUser.length < 4 || /\s/.test(cleanUser)) {
+      return { ok: false, error: 'Username/email minimal 4 karakter tanpa spasi.' };
+    }
+    if (cleanPass.length < 6) {
+      return { ok: false, error: 'Kata sandi vendor minimal 6 karakter.' };
+    }
+
+    const existingAccounts =
+      Array.isArray(target.vendorAccounts) && target.vendorAccounts.length > 0
+        ? target.vendorAccounts
+        : createDefaultVendorAccounts();
+
+    if (
+      existingAccounts.some(
+        (acc) =>
+          String(acc.username || '').toLowerCase() === cleanUser ||
+          (acc.alias && String(acc.alias).toLowerCase() === cleanUser)
+      )
+    ) {
+      return { ok: false, error: `Username "${cleanUser}" sudah terdaftar pada toko ini.` };
+    }
+
+    const created = {
+      id: `vacc-${Date.now()}`,
+      username: cleanUser,
+      alias: '',
+      displayName: cleanName,
+      role: role === 'owner' ? 'owner' : 'admin',
+      active: true,
+      passwordHash: await sha256VendorSecret(cleanPass),
+    };
+    syncVendorAccountsState(target.id, [...existingAccounts, created]);
+    return {
+      ok: true,
+      account: {
+        id: created.id,
+        accountId: created.id,
+        username: created.username,
+        displayName: created.displayName,
+        role: created.role,
+        businessId: target.id,
+      },
+    };
+  };
+
+  const changeVendorAccountPassword = async ({ accountId, newPassword }) => {
+    const cleanPass = String(newPassword || '');
+    if (cleanPass.length < 6) {
+      return { ok: false, error: 'Kata sandi baru minimal 6 karakter.' };
+    }
+    if (storageMode !== 'local') {
+      try {
+        const data = await apiRequest(`/api/tenant/${encodeURIComponent(currentTenant.id)}/vendor-accounts`, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'change-password', accountId, newPassword: cleanPass }),
+        });
+        syncVendorAccountsState(currentTenant.id, data.vendorAccounts);
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: err?.message || 'Gagal mengubah kata sandi akun.' };
+      }
+    }
+    const nextHash = await sha256VendorSecret(cleanPass);
+    const existingAccounts = Array.isArray(currentTenant.vendorAccounts) ? currentTenant.vendorAccounts : [];
+    syncVendorAccountsState(
+      currentTenant.id,
+      existingAccounts.map((acc) => (acc.id === accountId ? { ...acc, passwordHash: nextHash } : acc))
+    );
+    return { ok: true };
+  };
+
+  const toggleVendorAccount = async (accountId) => {
+    if (storageMode !== 'local') {
+      try {
+        const data = await apiRequest(`/api/tenant/${encodeURIComponent(currentTenant.id)}/vendor-accounts`, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'toggle', accountId }),
+        });
+        syncVendorAccountsState(currentTenant.id, data.vendorAccounts);
+        return { ok: true };
+      } catch (err) {
+        setSyncError(err?.message || 'Gagal mengubah status akun vendor.');
+        return { ok: false, error: err?.message };
+      }
+    }
+    const existingAccounts = Array.isArray(currentTenant.vendorAccounts) ? currentTenant.vendorAccounts : [];
+    syncVendorAccountsState(
+      currentTenant.id,
+      existingAccounts.map((acc) => (acc.id === accountId ? { ...acc, active: acc.active === false } : acc))
+    );
+    return { ok: true };
+  };
+
+  const deleteVendorAccount = async (accountId) => {
+    if (storageMode !== 'local') {
+      try {
+        const data = await apiRequest(`/api/tenant/${encodeURIComponent(currentTenant.id)}/vendor-accounts`, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'delete', accountId }),
+        });
+        syncVendorAccountsState(currentTenant.id, data.vendorAccounts);
+        return { ok: true };
+      } catch (err) {
+        setSyncError(err?.message || 'Gagal menghapus akun vendor.');
+        return { ok: false, error: err?.message };
+      }
+    }
+    const existingAccounts = Array.isArray(currentTenant.vendorAccounts) ? currentTenant.vendorAccounts : [];
+    const nextAccounts = existingAccounts.filter((acc) => acc.id !== accountId);
+    if (nextAccounts.length === 0) return { ok: false, error: 'Minimal 1 akun aktif.' };
+    syncVendorAccountsState(currentTenant.id, nextAccounts);
+    return { ok: true };
+  };
+
+  const rotateOwnerAuthCode = async ({ currentPassword, newAuthCode }) => {
+    const cleanNew = String(newAuthCode || '').trim().toUpperCase();
+    if (cleanNew.length < 6) {
+      return { ok: false, error: 'Kode otorisasi baru minimal 6 karakter.' };
+    }
+    if (storageMode !== 'local') {
+      try {
+        await apiRequest(`/api/tenant/${encodeURIComponent(currentTenant.id)}/vendor-accounts`, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'rotate-auth-code',
+            currentPassword,
+            newAuthCode: cleanNew,
+          }),
+        });
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: err?.message || 'Gagal memperbarui kode otorisasi.' };
+      }
+    }
+    const nextHash = await sha256VendorSecret(cleanNew);
+    setState((prev) => ({
+      ...prev,
+      tenants: prev.tenants.map((t) =>
+        t.id === currentTenant.id ? { ...t, ownerAuthHash: nextHash } : t
+      ),
+    }));
+    return { ok: true };
+  };
+
   const resetDemoData = () => {
     const fresh = createInitialSeedData();
     setState(fresh);
     syncToD1(async () => {
       const data = await apiRequest('/api/reset-demo', { method: 'POST' });
-      setState((prev) => ({
-        ...prev,
-        activeTenantId: data.tenants[0]?.id || 'tenant-cakevelys-demo',
-        tenants: data.tenants,
-        customers: data.customers,
-        orders: data.orders,
-        complaints: data.complaints,
-        suppliers: data.suppliers,
-        inventory: data.inventory,
-        purchases: data.purchases,
-      }));
+      setState((prev) =>
+        stripRemovedTenants({
+          ...prev,
+          activeTenantId: data.tenants[0]?.id || 'tenant-cakevelys-demo',
+          tenants: data.tenants,
+          customers: data.customers,
+          orders: data.orders,
+          complaints: data.complaints,
+          suppliers: data.suppliers,
+          inventory: data.inventory,
+          purchases: data.purchases,
+        })
+      );
     });
   };
 
@@ -360,7 +837,9 @@ export function StoreProvider({ children }) {
     const designFee = Number(payload.pricing?.designFee) || 0;
     const deliveryFee = Number(payload.pricing?.deliveryFee) || 0;
     const addonsFee = Number(payload.pricing?.addonsFee) || 0;
-    const total = basePrice + designFee + deliveryFee + addonsFee;
+    const discountAmount = Math.max(0, Number(payload.pricing?.discountAmount) || 0);
+    const voucherCode = String(payload.pricing?.voucherCode || '').trim().toUpperCase();
+    const total = Math.max(0, basePrice + designFee + deliveryFee + addonsFee - discountAmount);
 
     const normalizedItems = (payload.items || []).map((item) => ({
       ...item,
@@ -376,6 +855,7 @@ export function StoreProvider({ children }) {
       customerId: resolvedCustomerId,
       customerName: payload.customerName,
       customerInstagram: payload.customerInstagram || '-',
+      customerPhone: payload.customerPhone || '',
       deliveryAddress: payload.deliveryAddress || '',
       deliveryDate: payload.deliveryDate,
       deliveryTime: payload.deliveryTime || '13:00',
@@ -383,7 +863,7 @@ export function StoreProvider({ children }) {
       isSameDay: payload.deliveryDate === todayIso(),
       items: normalizedItems,
       referenceImageUrl: payload.referenceImageUrl || '',
-      pricing: { basePrice, designFee, deliveryFee, addonsFee, total },
+      pricing: { basePrice, designFee, deliveryFee, addonsFee, discountAmount, voucherCode, total },
       paymentStatus: 'pending_payment',
       paymentDeadline: payload.paymentDeadline || `${todayIso()} 23:59`,
       paymentProofName: '',
@@ -394,6 +874,20 @@ export function StoreProvider({ children }) {
 
     setState((prev) => ({
       ...prev,
+      tenants: voucherCode
+        ? prev.tenants.map((t) => {
+            if (t.id !== tenantId) return t;
+            const list = Array.isArray(t.vouchers) ? t.vouchers : createDefaultVouchers(t.slug);
+            return {
+              ...t,
+              vouchers: list.map((v) =>
+                String(v.code || '').toUpperCase() === voucherCode
+                  ? { ...v, usedCount: (Number(v.usedCount) || 0) + 1 }
+                  : v
+              ),
+            };
+          })
+        : prev.tenants,
       customers: newCustomer ? [newCustomer, ...prev.customers] : prev.customers,
       orders: [newOrder, ...prev.orders],
     }));
@@ -434,10 +928,26 @@ export function StoreProvider({ children }) {
     );
   };
 
-  const trackOrderByCode = (orderCode) => {
+  const getOrderPhone = (order) => {
+    if (!order) return '';
+    if (order.customerPhone) return String(order.customerPhone);
+    const cust = customers.find((c) => c.id === order.customerId);
+    return cust?.phone ? String(cust.phone) : '';
+  };
+
+  const trackOrderByCode = (orderCode, phoneLast4 = '', bypassPhoneCheck = false) => {
     const cleaned = String(orderCode || '').trim().toUpperCase();
     if (!cleaned) return null;
-    return orders.find((o) => o.orderCode.toUpperCase() === cleaned) || null;
+    const found = orders.find((o) => o.orderCode.toUpperCase() === cleaned) || null;
+    if (!found || bypassPhoneCheck) return found;
+
+    const rawPhone = getOrderPhone(found).replace(/\D/g, '');
+    if (!rawPhone) return found;
+    const cleanLast4 = String(phoneLast4 || '').replace(/\D/g, '').slice(-4);
+    if (cleanLast4.length < 4 || rawPhone.slice(-4) !== cleanLast4) {
+      return null;
+    }
+    return found;
   };
 
   // === AKSI ANGGOTA 3 (Order Admin & CRM) ===
@@ -715,10 +1225,25 @@ export function StoreProvider({ children }) {
     getDailyLoad,
     getAlerts,
     getMonthlyFinanceSummary,
+    getOrderPhone,
     trackOrderByCode,
     switchTenant,
     switchRole,
     updateTenantSettings,
+    addPromoVoucher,
+    togglePromoVoucher,
+    updatePromoVoucher,
+    deletePromoVoucher,
+    verifyActiveVendorSession,
+    authenticateVendor,
+    registerVendorWithAuthCode,
+    resetVendorPasswordWithAuthCode,
+    logoutVendorSession,
+    registerVendorAccount,
+    changeVendorAccountPassword,
+    toggleVendorAccount,
+    deleteVendorAccount,
+    rotateOwnerAuthCode,
     resetDemoData,
     createCustomerOrder,
     uploadPaymentProof,

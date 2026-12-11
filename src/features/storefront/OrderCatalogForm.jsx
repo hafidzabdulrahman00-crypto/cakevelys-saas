@@ -1,271 +1,218 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowUp,
-  Bike,
   Check,
-  ExternalLink,
-  GalleryHorizontalEnd,
-  Gift,
-  Grid2X2,
-  MapPin,
+  ImagePlus,
+  Instagram,
+  MessageCircle,
+  Minus,
+  Plus,
+  ShoppingCart,
   Sparkles,
-  Store,
-  Truck,
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
-import { Badge, Button, Card, formatDateId, formatRupiah } from '../../components/ui';
-import HorizontalScrollRail from './HorizontalScrollRail';
-
-const CAKE_SHAPES = [
-  { id: 'circle', name: 'Circle (Bulat)' },
-  { id: 'heart', name: 'Heart (Hati)' },
-];
-
-const CAKE_FLAVORS = [
-  { id: 'f-vanilla', name: 'Vanilla Sponge Cake', extraFee: 0, note: 'Sponge cake vanilla lembut.' },
-  { id: 'f-redvelvet', name: 'Redvelvet Sponge Cake', extraFee: 0, note: 'Sponge cake redvelvet klasik.' },
-  { id: 'f-choco', name: 'Chocolate Sponge Cake', extraFee: 0, note: 'Sponge cake cokelat moist.' },
-];
-
-const COOKIE_FLAVORS = [
-  { id: 'cf-classic', name: 'Signature Classic', extraFee: 0, note: 'OG Brown Sugar Cookie (termasuk harga dasar).' },
-  { id: 'cf-seasalt', name: 'Sea Salt Monster', extraFee: 0, note: 'Blue Cookie Dough with sea salt (termasuk harga dasar).' },
-  { id: 'cf-smores', name: 'Smores (+Rp5.000)', extraFee: 5000, note: 'OG Brown Sugar Cookie with marshmallows.' },
-  { id: 'cf-cnc', name: 'Cookies and Cream (+Rp5.000)', extraFee: 5000, note: 'OG Brown Sugar Cookie with cookies and cream.' },
-  { id: 'cf-redvelvet', name: 'Redvelvet (+Rp10.000)', extraFee: 10000, note: 'Redvelvet cookie with cheese filling.' },
-  { id: 'cf-choco', name: 'Choco Paradise (+Rp10.000)', extraFee: 10000, note: 'Chocolate cookie with chocolate filling.' },
-];
-
-const MENTAI_FLAVORS = [
-  { id: 'mf-crab', name: 'Crabstick', isChicken: false, extraFee: 0, note: 'Mentai gurih pilihan topping Crabstick.' },
-  { id: 'mf-chicken', name: 'Chicken', isChicken: true, extraFee: 0, note: 'Mentai gurih pilihan topping Chicken (+Rp5.000 di 10 cm atau +Rp10.000 di 14 cm).' },
-];
-
-const COMPLEXITY_OPTIONS = [
-  {
-    id: 'simple',
-    title: 'Simple Minimalist',
-    desc: 'Tulisan rapi dan piping standar.',
-    fee: 0,
-    complexity: 'simple',
-    hours: 2.0,
-  },
-  {
-    id: 'sedang',
-    title: 'Design Sedang',
-    desc: 'Piping vintage atau gambar dua dimensi.',
-    fee: 15000,
-    complexity: 'sedang',
-    hours: 3.5,
-  },
-  {
-    id: 'rumit',
-    title: 'Design Khusus',
-    desc: 'Gambar karakter, potret wajah, atau detail rumit.',
-    fee: 35000,
-    complexity: 'rumit',
-    hours: 5.0,
-  },
-];
-
-const ADDON_OPTIONS = [
-  {
-    id: 'add-candle',
-    name: 'Candle (Lilin Kue)',
-    price: 2000,
-    perPcs: true,
-    note: 'Rp2.000 per pcs',
-    imageUrl: '/images/pricelist/addon-candle.jpg',
-    pos: 'center 50%',
-  },
-  {
-    id: 'add-topper',
-    name: 'Topper Custom',
-    price: 10000,
-    note: 'Mulai dari Rp10.000',
-    imageUrl: '/images/pricelist/addon-topper.jpg',
-    pos: 'center 45%',
-  },
-  {
-    id: 'add-fruit',
-    name: 'Fresh Fruit',
-    price: 10000,
-    note: 'Mulai dari Rp10.000',
-    imageUrl: '/images/pricelist/addon-fruit.jpg',
-    pos: 'center 50%',
-  },
-  {
-    id: 'add-crown',
-    name: 'Crown (Mahkota Kue)',
-    price: 50000,
-    note: 'Mulai dari Rp50.000',
-    imageUrl: '/images/pricelist/addon-crown.jpg',
-    pos: 'center 45%',
-  },
-];
-
-const PRESET_REFERENCES = [
-  { label: 'Bento Cake 10 cm', url: '/images/pricelist/cake-10cm.jpg', pos: 'center 55%' },
-  { label: 'Custom Cake 12 cm', url: '/images/pricelist/cake-12cm.jpg', pos: 'center 50%' },
-  { label: 'Custom Cake 14 cm', url: '/images/pricelist/cake-14cm.jpg', pos: 'center 50%' },
-  { label: 'Butterfly Cake 16 cm', url: '/images/pricelist/cake-16cm.jpg', pos: 'center 52%' },
-  { label: 'Character Cake 18 cm', url: '/images/pricelist/cake-18cm.jpg', pos: 'center 50%' },
-  { label: 'Two Tier Floral Cake', url: '/images/pricelist/cake-custom.jpg', pos: 'center 55%' },
-  { label: 'Bento Cookie 12 cm', url: '/images/pricelist/cookie-12cm.jpg', pos: 'center 50%' },
-  { label: 'Giant Cookie 18 cm', url: '/images/pricelist/cookie-18cm.jpg', pos: 'center 50%' },
-  { label: 'Cookie Stack Custom', url: '/images/pricelist/cookie-custom.jpg', pos: 'center 55%' },
-  { label: 'Mentai Cake 10 cm', url: '/images/pricelist/mentai-10cm.jpg', pos: 'center 52%' },
-  { label: 'Mentai Cake 14 cm', url: '/images/pricelist/mentai-14cm.jpg', pos: 'center 50%' },
-  { label: 'Mentai Portrait Box', url: '/images/pricelist/mentai-showcase.jpg', pos: 'center 55%' },
-];
-
-const CATEGORY_TABS = [
-  { id: 'all', label: 'Semua Menu' },
-  { id: 'Cake', label: 'Custom Cake' },
-  { id: 'Cookies', label: 'Custom Cookie' },
-  { id: 'Mentai Cake', label: 'Custom Mentai Cake' },
-];
-
-const WIZARD_STEPS = [
-  { step: 1, label: 'Pilih menu' },
-  { step: 2, label: 'Jadwal dan lokasi' },
-  { step: 3, label: 'Tambahan dan data' },
-  { step: 4, label: 'Konfirmasi' },
-];
-
-function getProductMedia(item) {
-  if (item?.imageUrl) {
-    return {
-      url: item.imageUrl,
-      pos: 'center 50%',
-      badge: item.category === 'Cookies' ? 'Custom Cookie' : item.category === 'Mentai Cake' ? 'Mentai Cake' : 'Custom Cake',
-    };
-  }
-  if (item?.category === 'Cookies') {
-    return { url: '/images/pricelist/cookie-18cm.jpg', pos: 'center 50%', badge: 'Custom Cookie' };
-  }
-  if (item?.category === 'Mentai Cake') {
-    return { url: '/images/pricelist/mentai-14cm.jpg', pos: 'center 50%', badge: 'Mentai Cake' };
-  }
-  return { url: '/images/pricelist/cake-16cm.jpg', pos: 'center 50%', badge: 'Custom Cake' };
-}
+import { Button, formatRupiah } from '../../components/ui';
+import {
+  ADDON_OPTIONS,
+  CAKE_FLAVORS,
+  CAKE_SHAPES,
+  CAKEVELYS_LIVE_INFO,
+  COOKIE_FLAVORS,
+  DESIGN_COMPLEXITY_TIERS,
+  GALLERY_SHOWCASE,
+  MENTAI_TOPPINGS,
+  ORDER_STEPS,
+} from '../../data/cakevelysContent';
+import { buildWhatsAppUrl } from '../../utils/whatsapp';
 
 function getFlavorsForCategory(category) {
   if (category === 'Cookies') return COOKIE_FLAVORS;
-  if (category === 'Mentai Cake') return MENTAI_FLAVORS;
+  if (category === 'Mentai Cake') return MENTAI_TOPPINGS;
   return CAKE_FLAVORS;
 }
 
-function validateWhatsAppPhone(rawValue, { requireFilled = false } = {}) {
-  if (rawValue.length > 0 && !/^\d+$/.test(rawValue)) {
-    return 'Tolong isi nomor WhatsApp menggunakan angka 0 sampai 9 saja, tanpa huruf, spasi, atau tanda baca.';
-  }
-  if (requireFilled && !rawValue.trim()) {
-    return 'Tolong isi nomor WhatsApp aktif untuk koordinasi pengiriman atau pengambilan pesanan.';
-  }
-  if ((requireFilled || rawValue.length > 0) && rawValue.length > 0 && (rawValue.length < 9 || rawValue.length > 15)) {
-    return 'Tolong pastikan nomor WhatsApp terdiri dari 9 sampai 15 digit angka, misalnya 081234567890.';
-  }
-  return '';
+function getCategoryTag(category) {
+  if (category === 'Cookies') return 'CUSTOM COOKIE';
+  if (category === 'Mentai Cake') return 'MENTAI CAKE';
+  return 'CUSTOM CAKE';
 }
 
-export default function OrderCatalogForm({ onOrderCreated }) {
-  const { currentTenant, getDailyLoad, createCustomerOrder } = useStore();
+function LiveCakePreview({ product, flavorObj, shape, cakeText, complexity, candleCount }) {
+  const isHeart = product?.category === 'Cake' && shape.toLowerCase().includes('hati');
+  const isCookie = product?.category === 'Cookies';
+  const isMentai = product?.category === 'Mentai Cake';
+  const fillColor = flavorObj?.swatch || '#FAF0DC';
+  const isDarkFrosting = ['#6B4433', '#593629', '#A63A4B', '#B94A5A'].includes(fillColor);
+  const textColor = isDarkFrosting ? '#FFF9F3' : '#261A15';
+  const displayInscription = (cakeText || '').trim() || 'Happy Birthday!';
+  const pips = Math.min(6, Math.max(0, Number(candleCount) || 0));
 
-  const tomorrow = useMemo(() => {
-    const d = new Date();
-    d.setDate(d.getDate() + 1);
-    return d.toISOString().split('T')[0];
-  }, []);
+  return (
+    <div className="cv-cake-preview" aria-label="Pratinjau visual kue langsung">
+      <div className="row-between" style={{ gap: 8, marginBottom: 8 }}>
+        <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', color: 'var(--primary)' }}>
+          PRATINJAU KUE LANGSUNG
+        </span>
+        <span style={{ fontSize: 11.5, color: 'var(--cocoa-soft)', fontWeight: 600 }}>
+          {product?.sizeLabel || '14 cm'} · {complexity?.title || 'Minimalis'}
+        </span>
+      </div>
 
-  const today = useMemo(() => new Date().toISOString().split('T')[0], []);
+      <div className="cv-cake-preview-stage">
+        <svg viewBox="0 0 220 148" width="200" height="134" role="img" aria-label={`Pratinjau ${product?.name || 'Kue'}`}>
+          {/* Plate shadow */}
+          <ellipse cx="110" cy="76" rx="84" ry="58" fill="#EFE7DC" stroke="#DCCBB9" strokeWidth="2" />
 
-  const formTopRef = useRef(null);
-  const phoneInputRef = useRef(null);
-  const catalogAnchorRef = useRef(null);
-  const mobileStickySentinelRef = useRef(null);
+          {/* Cake / Cookie / Mentai silhouette */}
+          <g key={`${product?.id || 'cake'}-${shape}`} className="cv-cake-morph">
+            {isHeart ? (
+              <path
+                className="cv-cake-shape"
+                d="M110 122 C66 96, 44 74, 44 50 C44 32, 60 22, 78 22 C92 22, 102 30, 110 40 C118 30, 128 22, 142 22 C160 22, 176 32, 176 50 C176 74, 154 96, 110 122 Z"
+                fill={fillColor}
+                stroke="#8C233E"
+                strokeWidth="2.5"
+              />
+            ) : isMentai ? (
+              <rect
+                className="cv-cake-shape"
+                x="44"
+                y="26"
+                width="132"
+                height="96"
+                rx="18"
+                fill={fillColor}
+                stroke="#A34D25"
+                strokeWidth="2.5"
+              />
+            ) : (
+              <circle
+                className="cv-cake-shape"
+                cx="110"
+                cy="74"
+                r="58"
+                fill={fillColor}
+                stroke={isCookie ? '#8B5A2B' : '#8C233E'}
+                strokeWidth={isCookie ? '3' : '2.5'}
+                strokeDasharray={isCookie ? '6 4' : 'none'}
+              />
+            )}
 
-  const initialProduct = currentTenant.catalog[0] || null;
-  const initialFlavors = getFlavorsForCategory(initialProduct?.category);
+            {/* Piping ring for Cake */}
+            {!isMentai && !isCookie && !isHeart && (
+              <circle cx="110" cy="74" r="50" fill="none" stroke="rgba(255,255,255,0.65)" strokeWidth="2.5" strokeDasharray="3 5" />
+            )}
+          </g>
 
-  // Form State
-  const [categoryFilter, setCategoryFilter] = useState('all');
-  const [isCatalogGrid, setIsCatalogGrid] = useState(false);
-  const [isMobileBarStuck, setIsMobileBarStuck] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState(initialProduct);
-  const [flavorId, setFlavorId] = useState(initialFlavors[0].id);
+          {/* Live inscription text */}
+          <text
+            x="110"
+            y="72"
+            textAnchor="middle"
+            fill={textColor}
+            style={{ fontFamily: 'Playfair Display, Georgia, serif', fontSize: '12px', fontWeight: 700 }}
+          >
+            {displayInscription.length > 22 ? `${displayInscription.slice(0, 21)}...` : displayInscription}
+          </text>
+          <text
+            x="110"
+            y="90"
+            textAnchor="middle"
+            fill={textColor}
+            opacity="0.78"
+            style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', fontSize: '9px', fontWeight: 600 }}
+          >
+            {flavorObj?.short || 'Vanilla'}
+          </text>
+
+          {/* Candle pips */}
+          {Array.from({ length: pips }).map((_, idx) => {
+            const cx = 110 - ((pips - 1) * 14) / 2 + idx * 14;
+            return (
+              <g key={idx}>
+                <rect x={cx - 2} y="16" width="4" height="14" rx="2" fill="#8C233E" />
+                <circle cx={cx} cy="13" r="3" fill="#F2B84B" className="cv-candle-flame" />
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+export default function OrderCatalogForm({
+  initialCategory = 'all',
+  initialProductId = '',
+  initialReferenceImage = '',
+  onAddToCart,
+  onQuickCheckout,
+  cartCount = 0,
+  onOpenCart,
+  checkoutPanelRef,
+}) {
+  const { currentTenant } = useStore();
+  const catalog = currentTenant.catalog || [];
+  const igHandle = (currentTenant.instagram || CAKEVELYS_LIVE_INFO.instagram).replace(/^@/, '');
+
+  const firstSelectable = useMemo(
+    () =>
+      catalog.find((p) => p.id === initialProductId && !p.consultationOnly) ||
+      catalog.find((p) => p.id === 'cake-14') ||
+      catalog.find((p) => !p.consultationOnly) ||
+      catalog[0] ||
+      null,
+    [catalog, initialProductId]
+  );
+
+  const [categoryFilter, setCategoryFilter] = useState(initialCategory || 'all');
+  const [selectedProduct, setSelectedProduct] = useState(firstSelectable);
+  const [flavorId, setFlavorId] = useState(getFlavorsForCategory(firstSelectable?.category)[0].id);
   const [shape, setShape] = useState(CAKE_SHAPES[0].name);
-  const [complexity, setComplexity] = useState(COMPLEXITY_OPTIONS[1]);
+  const [complexity, setComplexity] = useState(DESIGN_COMPLEXITY_TIERS[1]);
   const [cakeText, setCakeText] = useState('Happy Birthday!');
-  const [selectedAddons, setSelectedAddons] = useState([]);
+  const [selectedAddons, setSelectedAddons] = useState(['add-candle']);
   const [candleQty, setCandleQty] = useState(1);
-  const [customAddonText, setCustomAddonText] = useState('');
+  const [qty, setQty] = useState(1);
 
-  // Customer Data
-  const [customerName, setCustomerName] = useState('');
-  const [customerInstagram, setCustomerInstagram] = useState('');
-  const [customerPhone, setCustomerPhone] = useState('');
-  const [phoneTouched, setPhoneTouched] = useState(false);
-  const [deliveryAddress, setDeliveryAddress] = useState('');
-  const [customerNotes, setCustomerNotes] = useState('');
-  const [referenceImageUrl, setReferenceImageUrl] = useState('');
-  const [referenceImageName, setReferenceImageName] = useState('');
-
-  // Delivery & Schedule ('pickup' | 'ojol_car' | 'ojol_motor')
-  const [deliveryDate, setDeliveryDate] = useState(tomorrow);
-  const [deliveryTime, setDeliveryTime] = useState('13:00');
-  const [deliveryMethod, setDeliveryMethod] = useState('pickup');
-
-  // Terms Agreement
-  const [agreedToTerms, setAgreedToTerms] = useState(false);
-  const [formError, setFormError] = useState('');
-  const [errorShakeKey, setErrorShakeKey] = useState(0);
-  const [currentStep, setCurrentStep] = useState(1);
-  const [stepDirection, setStepDirection] = useState('forward');
-
-  const triggerFormError = (msg) => {
-    setFormError(msg);
-    setErrorShakeKey((k) => k + 1);
-  };
+  const [referenceImageUrl, setReferenceImageUrl] = useState(initialReferenceImage || '');
+  const [referenceImageName, setReferenceImageName] = useState(initialReferenceImage ? 'Inspirasi Galeri Cakevelys' : '');
+  const [showInspiration, setShowInspiration] = useState(false);
+  const [addedToast, setAddedToast] = useState('');
 
   useEffect(() => {
-    const first = currentTenant.catalog[0] || null;
-    setCategoryFilter('all');
-    setIsCatalogGrid(false);
-    setSelectedProduct(first);
-    setFlavorId(getFlavorsForCategory(first?.category)[0].id);
-    setShape(CAKE_SHAPES[0].name);
-  }, [currentTenant.id]);
+    if (initialCategory) setCategoryFilter(initialCategory);
+  }, [initialCategory]);
 
   useEffect(() => {
-    if (
-      currentStep >= 4 ||
-      typeof window === 'undefined' ||
-      typeof window.IntersectionObserver !== 'function'
-    ) {
-      setIsMobileBarStuck(false);
-      return undefined;
+    if (!initialProductId) return;
+    const found = catalog.find((p) => p.id === initialProductId && !p.consultationOnly);
+    if (found) {
+      setSelectedProduct(found);
+      setFlavorId(getFlavorsForCategory(found.category)[0].id);
     }
-    const sentinelEl = mobileStickySentinelRef.current;
-    if (!sentinelEl) return undefined;
+  }, [initialProductId, catalog]);
 
-    const observer = new window.IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (!entry) return;
-        setIsMobileBarStuck(!entry.isIntersecting);
-      },
-      { rootMargin: '-72px 0px 0px 0px', threshold: 0 }
-    );
+  useEffect(() => {
+    if (initialReferenceImage) {
+      setReferenceImageUrl(initialReferenceImage);
+      setReferenceImageName('Inspirasi Galeri Cakevelys');
+    }
+  }, [initialReferenceImage]);
 
-    observer.observe(sentinelEl);
-    return () => observer.disconnect();
-  }, [currentStep, isCatalogGrid]);
+  const counts = useMemo(
+    () => ({
+      all: catalog.length,
+      Cake: catalog.filter((i) => i.category === 'Cake').length,
+      Cookies: catalog.filter((i) => i.category === 'Cookies').length,
+      'Mentai Cake': catalog.filter((i) => i.category === 'Mentai Cake').length,
+    }),
+    [catalog]
+  );
 
   const filteredCatalog = useMemo(() => {
-    if (categoryFilter === 'all') return currentTenant.catalog;
-    return currentTenant.catalog.filter((item) => item.category === categoryFilter);
-  }, [currentTenant.catalog, categoryFilter]);
+    if (categoryFilter === 'all') return catalog;
+    return catalog.filter((item) => item.category === categoryFilter);
+  }, [catalog, categoryFilter]);
 
   const flavorOptions = useMemo(
     () => getFlavorsForCategory(selectedProduct?.category),
@@ -277,1315 +224,504 @@ export default function OrderCatalogForm({ onOrderCreated }) {
     [flavorOptions, flavorId]
   );
 
-  const handleSelectProduct = (item) => {
-    setSelectedProduct(item);
-    const nextFlavors = getFlavorsForCategory(item?.category);
-    if (!nextFlavors.some((f) => f.id === flavorId)) {
-      setFlavorId(nextFlavors[0].id);
-    }
-    if (item?.category === 'Cake' && !shape) {
-      setShape(CAKE_SHAPES[0].name);
-    }
-  };
-
-  const hasNonDigitPhone = customerPhone.length > 0 && !/^\d+$/.test(customerPhone);
-  const phoneError =
-    hasNonDigitPhone || phoneTouched
-      ? validateWhatsAppPhone(customerPhone, { requireFilled: phoneTouched })
-      : '';
-  const isPhoneValid = /^\d{9,15}$/.test(customerPhone);
-
-  const dailyLoad = useMemo(() => {
-    return getDailyLoad(deliveryDate);
-  }, [deliveryDate, getDailyLoad]);
-
-  const isSameDay = deliveryDate === today;
-
-  // Harga Dasar Menu + Tambahan Varian Rasa / Topping
-  const basePriceCalculated = useMemo(() => {
-    if (!selectedProduct) return 0;
-    const base = Number(selectedProduct.basePrice) || 0;
-    const flavorExtra =
-      selectedProduct.category === 'Mentai Cake'
-        ? flavorObj?.isChicken
-          ? Number(selectedProduct.chickenExtra || 0)
-          : 0
-        : Number(flavorObj?.extraFee || 0);
-    return base + flavorExtra;
-  }, [selectedProduct, flavorObj]);
-
-  const designFee = complexity.fee;
-
-  const deliveryFee = useMemo(() => {
-    if (deliveryMethod === 'pickup') return 0;
-    if (deliveryMethod === 'ojol_motor') return 15000;
-    return 25000;
-  }, [deliveryMethod]);
-
-  const addonsFee = useMemo(() => {
-    return selectedAddons.reduce((sum, id) => {
-      const item = ADDON_OPTIONS.find((a) => a.id === id);
-      if (!item) return sum;
-      if (item.perPcs) return sum + item.price * Math.max(1, candleQty);
-      return sum + item.price;
+  const unitPricing = useMemo(() => {
+    if (!selectedProduct) return { basePrice: 0, designFee: 0, addonsFee: 0, unitTotal: 0 };
+    const chickenExtra =
+      selectedProduct.category === 'Mentai Cake' && flavorObj?.isChicken
+        ? Number(selectedProduct.chickenExtra) || 0
+        : 0;
+    const flavorExtra = Number(flavorObj?.extraFee) || 0;
+    const basePrice = (Number(selectedProduct.basePrice) || 0) + chickenExtra + flavorExtra;
+    const designFee = Number(complexity?.fee) || 0;
+    const addonsFee = selectedAddons.reduce((sum, id) => {
+      const opt = ADDON_OPTIONS.find((a) => a.id === id);
+      if (!opt) return sum;
+      return sum + (opt.perPcs ? opt.price * Math.max(1, candleQty) : opt.price);
     }, 0);
-  }, [selectedAddons, candleQty]);
+    return {
+      basePrice,
+      designFee,
+      addonsFee,
+      unitTotal: basePrice + designFee + addonsFee,
+    };
+  }, [selectedProduct, flavorObj, complexity, selectedAddons, candleQty]);
 
-  const totalPrice = basePriceCalculated + designFee + deliveryFee + addonsFee;
-
-  const sizeLabelDisplay = selectedProduct?.sizeLabel || selectedProduct?.name || 'Ukuran standar';
-  const isLargeSizeWarning = deliveryMethod === 'ojol_motor' && Boolean(selectedProduct?.needsCar);
-  const pickupMapsUrl = currentTenant.mapsUrl || 'https://share.google/IE0uQyELsgOeJ95qe';
-  const pickupCity = currentTenant.city || 'Banyumanik, Semarang';
-
-  const scrollToFormTop = () => {
-    window.requestAnimationFrame(() => {
-      formTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  };
-
-  const handleJumpToVariants = () => {
-    if (currentStep !== 1) {
-      setFormError('');
-      setStepDirection('backward');
-      setCurrentStep(1);
-      scrollToFormTop();
-      return;
+  const handleSelectProduct = (item, scrollToPanel = false) => {
+    if (item.consultationOnly) return;
+    setSelectedProduct(item);
+    const nextFlavors = getFlavorsForCategory(item.category);
+    setFlavorId(nextFlavors[0].id);
+    if (item.category === 'Cake') setShape(CAKE_SHAPES[0].name);
+    if (scrollToPanel && checkoutPanelRef?.current) {
+      checkoutPanelRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-    window.requestAnimationFrame(() => {
-      catalogAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
   };
 
-  const handleToggleAddon = (id) => {
-    setSelectedAddons((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
+  const toggleAddon = (id) => {
+    setSelectedAddons((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
 
-  const handleFillDemo = () => {
-    setCustomerName('Ananda Putri Pratama');
-    setCustomerInstagram('@anandaputri');
-    setCustomerPhone('081298765432');
-    setPhoneTouched(false);
-    if (deliveryMethod !== 'pickup' && !deliveryAddress.trim()) {
-      setDeliveryAddress('Jalan Setiabudi Nomor 45, Banyumanik, Semarang (dekat gerbang perumahan)');
-    }
-    setCustomerNotes('Tolong krim dekorasi warna pastel lilac, tidak terlalu manis.');
-    setCakeText('HBD Putri ke 22');
-    setCustomAddonText('Selamat ulang tahun ke 22! Sehat dan bahagia selalu.');
-    setAgreedToTerms(true);
-    setFormError('');
-  };
-
-  const handleStepPillClick = (targetStep) => {
-    if (targetStep >= currentStep) return;
-    setFormError('');
-    setStepDirection('backward');
-    setCurrentStep(targetStep);
-    scrollToFormTop();
-  };
-
-  const handleNextStep = () => {
-    setFormError('');
-    if (currentStep === 1 && !selectedProduct) {
-      triggerFormError('Tolong pilih salah satu menu produk terlebih dahulu.');
-      return;
-    }
-    if (currentStep === 2) {
-      if (!deliveryDate) {
-        triggerFormError('Tolong tentukan tanggal pengambilan atau pengiriman pesanan.');
-        return;
-      }
-      if (dailyLoad.isFull) {
-        triggerFormError(`Slot produksi pada tanggal ${formatDateId(deliveryDate)} sudah penuh. Tolong pilih tanggal lain.`);
-        return;
-      }
-      if (deliveryMethod !== 'pickup' && !deliveryAddress.trim()) {
-        triggerFormError('Tolong masukkan alamat lengkap untuk pengiriman Ojol.');
-        return;
-      }
-    }
-    if (currentStep === 3) {
-      if (!customerName.trim()) {
-        triggerFormError('Tolong isi nama lengkap pemesan terlebih dahulu.');
-        return;
-      }
-      const waErr = validateWhatsAppPhone(customerPhone, { requireFilled: true });
-      if (waErr) {
-        setPhoneTouched(true);
-        triggerFormError(waErr);
-        window.requestAnimationFrame(() => phoneInputRef.current?.focus());
-        return;
-      }
-    }
-    setStepDirection('forward');
-    setCurrentStep((step) => Math.min(4, step + 1));
-    scrollToFormTop();
-  };
-
-  const handleReferenceImageUpload = (event) => {
+  const handleReferenceFile = (event) => {
     const file = event.target.files?.[0];
-    if (!file) return;
-
-    if (!file.type.startsWith('image/')) {
-      triggerFormError('Tolong pilih file gambar dengan format JPG, PNG, atau WEBP.');
-      event.target.value = '';
-      return;
-    }
-    if (file.size > 8 * 1024 * 1024) {
-      triggerFormError('Ukuran gambar maksimal 8 MB. Tolong pilih gambar dengan ukuran lebih kecil.');
-      event.target.value = '';
-      return;
-    }
-
-    setFormError('');
+    if (!file || !file.type.startsWith('image/')) return;
+    setReferenceImageName(file.name);
     const reader = new FileReader();
     reader.onload = () => {
-      const image = new Image();
-      image.onload = () => {
-        const maxDimension = 1200;
-        const scale = Math.min(1, maxDimension / Math.max(image.width, image.height));
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 720;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
         const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(image.width * scale));
-        canvas.height = Math.max(1, Math.round(image.height * scale));
-        const context = canvas.getContext('2d');
-        if (!context) {
-          triggerFormError('Gambar tidak dapat diproses. Tolong coba gambar lain.');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          setReferenceImageUrl(String(reader.result || ''));
           return;
         }
-        context.fillStyle = '#ffffff';
-        context.fillRect(0, 0, canvas.width, canvas.height);
-        context.drawImage(image, 0, 0, canvas.width, canvas.height);
-        setReferenceImageUrl(canvas.toDataURL('image/jpeg', 0.78));
-        setReferenceImageName(file.name);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        setReferenceImageUrl(canvas.toDataURL('image/jpeg', 0.8));
       };
-      image.onerror = () => triggerFormError('Gambar tidak dapat dibaca. Tolong pilih file lain.');
-      image.src = String(reader.result);
+      img.onerror = () => setReferenceImageUrl(String(reader.result || ''));
+      img.src = String(reader.result || '');
     };
-    reader.onerror = () => triggerFormError('Gagal membaca gambar. Tolong coba lagi.');
     reader.readAsDataURL(file);
   };
 
-  const handlePreviousStep = () => {
-    setFormError('');
-    setStepDirection('backward');
-    setCurrentStep((step) => Math.max(1, step - 1));
-    scrollToFormTop();
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setFormError('');
-
-    if (!selectedProduct) {
-      triggerFormError('Tolong pilih salah satu menu produk terlebih dahulu.');
-      setStepDirection('backward');
-      setCurrentStep(1);
-      return;
-    }
-    if (!customerName.trim()) {
-      triggerFormError('Tolong isi nama lengkap pemesan terlebih dahulu.');
-      setStepDirection('backward');
-      setCurrentStep(3);
-      return;
-    }
-    const waErr = validateWhatsAppPhone(customerPhone, { requireFilled: true });
-    if (waErr) {
-      setPhoneTouched(true);
-      triggerFormError(waErr);
-      setStepDirection('backward');
-      setCurrentStep(3);
-      window.requestAnimationFrame(() => phoneInputRef.current?.focus());
-      return;
-    }
-    if (!deliveryDate) {
-      triggerFormError('Tolong tentukan tanggal pengambilan atau pengiriman.');
-      setStepDirection('backward');
-      setCurrentStep(2);
-      return;
-    }
-    if (deliveryMethod !== 'pickup' && !deliveryAddress.trim()) {
-      triggerFormError('Tolong masukkan alamat lengkap untuk pengiriman Ojol.');
-      setStepDirection('backward');
-      setCurrentStep(2);
-      return;
-    }
-    if (dailyLoad.isFull) {
-      triggerFormError(`Slot produksi pada tanggal ${formatDateId(deliveryDate)} sudah penuh (${dailyLoad.orderCount} dari ${dailyLoad.maxOrders} pesanan). Tolong pilih tanggal lain.`);
-      setStepDirection('backward');
-      setCurrentStep(2);
-      return;
-    }
-    if (!agreedToTerms) {
-      triggerFormError('Tolong centang persetujuan ketentuan pemesanan Cakevelys terlebih dahulu.');
-      return;
-    }
-
-    const deliveryMethodLabel =
-      deliveryMethod === 'pickup'
-        ? `Self Pick Up (${pickupCity})`
-        : deliveryMethod === 'ojol_motor'
-        ? 'Pengiriman Ojol Motor (Shopee Express, Gosend, atau Grab)'
-        : 'Pengiriman Ojol Mobil (Shopee Express, GrabCar, atau GoCar)';
-
-    const addonNames = selectedAddons
+  const buildCartPayload = () => {
+    const addonsSummary = selectedAddons
       .map((id) => {
-        const item = ADDON_OPTIONS.find((a) => a.id === id);
-        if (!item) return null;
-        return item.perPcs ? `${item.name} (${candleQty} pcs)` : item.name;
+        const opt = ADDON_OPTIONS.find((a) => a.id === id);
+        if (!opt) return '';
+        return opt.perPcs ? `${opt.name} (${candleQty} pcs)` : opt.name;
       })
-      .filter(Boolean);
+      .filter(Boolean)
+      .join(', ');
 
-    const orderPayload = {
-      customerName: customerName.trim(),
-      customerInstagram: customerInstagram.trim()
-        ? customerInstagram.trim().startsWith('@')
-          ? customerInstagram.trim()
-          : `@${customerInstagram.trim()}`
-        : '',
-      customerPhone: customerPhone.trim(),
-      deliveryAddress: deliveryMethod === 'pickup' ? '' : deliveryAddress.trim(),
-      customerNotes: customerNotes.trim(),
-      deliveryDate,
-      deliveryTime,
-      deliveryMethod: deliveryMethodLabel,
+    return {
+      cartId: `${selectedProduct.id}-${Date.now()}`,
+      productId: selectedProduct.id,
+      category: selectedProduct.category,
+      name: selectedProduct.name,
+      sizeLabel: selectedProduct.sizeLabel,
+      imageUrl: selectedProduct.imageUrl,
+      needsCar: Boolean(selectedProduct.needsCar),
+      flavorName: flavorObj?.name || 'Standar',
+      shape: selectedProduct.category === 'Cake' ? shape : '',
+      complexityId: complexity.id,
+      complexityTitle: complexity.title,
+      cakeText: cakeText.trim(),
+      addonsSummary: addonsSummary || 'Pisau kue & kartu ucapan gratis',
       referenceImageUrl,
-      items: [
-        {
-          id: `item-${Date.now()}`,
-          name: selectedProduct.name,
-          category: selectedProduct.category,
-          flavor: flavorObj.name,
-          shape: selectedProduct.category === 'Cake' ? shape : '',
-          size: sizeLabelDisplay,
-          complexity: complexity.complexity,
-          cakeText: cakeText.trim() || 'Tanpa tulisan',
-          estimatedHours: complexity.hours,
-          addons: ['Gratis Pisau Kue dan Kartu Ucapan', ...addonNames],
-          notes: customAddonText ? `Pesan Kartu Ucapan: "${customAddonText}"` : '',
-        },
-      ],
-      pricing: {
-        basePrice: basePriceCalculated,
-        designFee,
-        deliveryFee,
-        addonsFee,
-        total: totalPrice,
-      },
+      qty: Math.max(1, qty),
+      unitBasePrice: unitPricing.basePrice,
+      unitDesignFee: unitPricing.designFee,
+      unitAddonsFee: unitPricing.addonsFee,
+      estimatedHours: complexity.hours || 3,
     };
-
-    const created = createCustomerOrder(orderPayload);
-    if (created && onOrderCreated) {
-      onOrderCreated(created);
-    }
   };
 
-  const selectedMedia = getProductMedia(selectedProduct);
-  const termsLines = String(currentTenant.termsText || '')
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean);
-
-  const deliveryMethodShort =
-    deliveryMethod === 'pickup'
-      ? `Self Pick Up (${pickupCity})`
-      : deliveryMethod === 'ojol_motor'
-      ? 'Ojol Motor'
-      : 'Ojol Mobil';
-
-  const addonsSummaryLabel =
-    selectedAddons.length > 0
-      ? `${selectedAddons.length} pilihan (${formatRupiah(addonsFee)})`
-      : 'Belum dipilih';
-
-  const nextStepCtaLabel =
-    currentStep === 1
-      ? 'Lanjut ke jadwal dan lokasi'
-      : currentStep === 2
-      ? 'Lanjut ke tambahan dan data'
-      : 'Periksa pesanan';
-
-  const renderProductCard = (item) => {
-    const isSelected = selectedProduct?.id === item.id;
-    const media = getProductMedia(item);
-    const priceDisplay = item.priceLabel || `Mulai ${formatRupiah(item.basePrice)}`;
-    return (
-      <button
-        key={item.id}
-        type="button"
-        className={`catalog-product-card ${isSelected ? 'is-selected' : ''}`}
-        onClick={() => handleSelectProduct(item)}
-        aria-pressed={isSelected}
-      >
-        <div className="catalog-product-media">
-          <img
-            src={media.url}
-            alt={item.name}
-            loading="lazy"
-            decoding="async"
-            draggable={false}
-            style={{ objectPosition: media.pos }}
-          />
-          <span className="catalog-product-badge">{media.badge}</span>
-          {isSelected && (
-            <span className="catalog-check-badge" aria-hidden="true">
-              <Check size={14} strokeWidth={3} />
-            </span>
-          )}
-        </div>
-        <div className="catalog-product-body">
-          <strong className="catalog-product-title">{item.name}</strong>
-          <span className="catalog-product-desc">{item.description}</span>
-          <div className="catalog-product-footer">
-            <span className="catalog-product-price">{priceDisplay}</span>
-            {item.timeNote && <span className="catalog-product-time">{item.timeNote}</span>}
-          </div>
-        </div>
-      </button>
-    );
+  const handleAddClick = () => {
+    if (!selectedProduct) return;
+    const item = buildCartPayload();
+    onAddToCart?.(item);
+    setAddedToast(`${item.qty}x ${item.name} ditambahkan ke keranjang.`);
+    window.setTimeout(() => setAddedToast(''), 3200);
   };
 
-  const pinnedAsideNode = (
-    <aside className="variant-pinned-aside" aria-label="Ringkasan varian produk aktif">
-      <div className="variant-pinned-card">
-        <div className="variant-pinned-top">
-          <span className="variant-pinned-eyebrow">PRATINJAU VARIAN AKTIF</span>
-          <span className="variant-pinned-category">{selectedMedia.badge}</span>
-        </div>
+  const handleDirectCheckout = () => {
+    if (!selectedProduct) return;
+    const item = buildCartPayload();
+    onQuickCheckout?.(item);
+  };
 
-        <div className="variant-pinned-stage-media" key={selectedProduct?.id || 'default'}>
-          <img
-            src={selectedMedia.url}
-            alt={selectedProduct?.name || 'Custom Cake Cakevelys'}
-            decoding="async"
-            draggable={false}
-            style={{ objectPosition: selectedMedia.pos }}
-          />
-          <span className="variant-pinned-size-pill">Ukuran {sizeLabelDisplay}</span>
-          {referenceImageUrl && (
-            <div className="variant-pinned-pip" title={referenceImageName || 'Referensi desain pilihan'}>
-              <img src={referenceImageUrl} alt="Inspirasi desain pilihan" decoding="async" draggable={false} />
-              <span>Referensi</span>
-            </div>
-          )}
-        </div>
-
-        <div className="variant-pinned-info">
-          <h3 className="variant-pinned-title">{selectedProduct?.name || 'Pilih varian produk'}</h3>
-          <p className="variant-pinned-sub">
-            {selectedProduct?.timeNote || 'Tersedia gratis pisau kue dan kartu ucapan.'}
-          </p>
-
-          <div className="variant-pinned-specs">
-            <div className="variant-pinned-spec-row">
-              <span>{selectedProduct?.category === 'Mentai Cake' ? 'Topping Mentai' : 'Varian Rasa'}</span>
-              <strong>{flavorObj.name}</strong>
-            </div>
-            {selectedProduct?.category === 'Cake' && (
-              <div className="variant-pinned-spec-row">
-                <span>Bentuk Kue</span>
-                <strong>{shape}</strong>
-              </div>
-            )}
-            <div className="variant-pinned-spec-row">
-              <span>Tingkat Desain</span>
-              <strong>{complexity.title}</strong>
-            </div>
-            <div className="variant-pinned-spec-row">
-              <span>Tulisan</span>
-              <strong>{cakeText.trim() || 'Tanpa tulisan'}</strong>
-            </div>
-            {currentStep >= 2 && (
-              <div className="variant-pinned-spec-row">
-                <span>Pengiriman</span>
-                <strong>{deliveryMethodShort}</strong>
-              </div>
-            )}
-            {selectedAddons.length > 0 && (
-              <div className="variant-pinned-spec-row">
-                <span>Tambahan</span>
-                <strong>{addonsSummaryLabel}</strong>
-              </div>
-            )}
-          </div>
-
-          <div className="variant-pinned-bonus">
-            <Gift size={14} aria-hidden="true" />
-            <span>Gratis pisau kue dan kartu ucapan resmi.</span>
-          </div>
-
-          {selectedProduct?.needsCar && (
-            <div className="variant-pinned-car-note">
-              Tolong gunakan Ojol Mobil atau Self Pick Up untuk ukuran ini.
-            </div>
-          )}
-        </div>
-
-        <div className="variant-pinned-footer">
-          <div className="variant-pinned-total-row">
-            <span>Estimasi Total Sementara</span>
-            <strong key={totalPrice} className="price-live-bump">{formatRupiah(totalPrice)}</strong>
-          </div>
-          {currentStep > 1 && (
-            <button type="button" className="variant-pinned-back-link" onClick={() => handleJumpToVariants()}>
-              Ubah varian produk di langkah 1
-            </button>
-          )}
-          <Button type="button" variant="primary" style={{ width: '100%' }} onClick={handleNextStep}>
-            {nextStepCtaLabel} <span aria-hidden="true">→</span>
-          </Button>
-        </div>
-      </div>
-    </aside>
-  );
-
-  const mobilePinnedBarNode = (
-    <div className="variant-mobile-pinned-wrap">
-      <div ref={mobileStickySentinelRef} className="variant-mobile-pinned-sentinel" aria-hidden="true" />
-      <div
-        className={`variant-mobile-pinned-bar ${isMobileBarStuck ? 'is-stuck' : ''}`}
-        role="region"
-        aria-label="Ringkasan varian produk aktif"
-      >
-        <img
-          src={selectedMedia.url}
-          alt={selectedProduct?.name || 'Produk dipilih'}
-          className="variant-mobile-thumb"
-          decoding="async"
-          draggable={false}
-          style={{ objectPosition: selectedMedia.pos }}
-        />
-        <div className="variant-mobile-meta">
-          <strong>{selectedProduct?.name || 'Belum pilih produk'}</strong>
-          <span>
-            {flavorObj.name}
-            {selectedProduct?.category === 'Cake' ? ` · ${shape.split(' ')[0]}` : ''} · {formatRupiah(totalPrice)}
-          </span>
-        </div>
-        <button type="button" className="variant-mobile-jump-btn" onClick={handleJumpToVariants}>
-          {currentStep === 1 ? (
-            <>
-              <span>Ubah menu</span>
-              <ArrowUp size={13} aria-hidden="true" />
-            </>
-          ) : (
-            <span>Ubah menu</span>
-          )}
-        </button>
-      </div>
-    </div>
-  );
+  const totalLinePrice = unitPricing.unitTotal * Math.max(1, qty);
 
   return (
-    <form ref={formTopRef} onSubmit={handleSubmit} className="stack-md" noValidate>
-      <details style={{ marginBottom: 2, color: 'var(--text-muted)', fontSize: 12 }}>
-        <summary style={{ cursor: 'pointer', width: 'fit-content' }}>Mode simulasi demo</summary>
-        <div style={{ padding: '10px 0' }}>
-          <Button type="button" variant="secondary" size="sm" onClick={handleFillDemo}>
-            Isi data contoh
-          </Button>
+    <div className="stack-md">
+      {/* Compact Header & 3-Step Order Guide */}
+      <div className="row-between" style={{ gap: 14, flexWrap: 'wrap' }}>
+        <div>
+          <span className="cv-section-kicker">KATALOG &amp; KUSTOMISASI MENU</span>
+          <h1 className="cv-section-h2" style={{ marginTop: 4 }}>
+            Pilih kue, lihat pratinjau langsung, lalu masukkan ke keranjang
+          </h1>
         </div>
-      </details>
+        <a
+          href={`https://instagram.com/${igHandle}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn btn-secondary btn-sm"
+        >
+          <Instagram size={14} aria-hidden="true" />
+          <span>Inspirasi Desain @{igHandle}</span>
+        </a>
+      </div>
 
-      <div className="storefront-stepper">
-        <div className="row-between">
-          <div>
-            <div style={{ color: 'var(--text-muted)', fontSize: 11, fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase' }}>
-              Pemesanan kue
-            </div>
-            <strong style={{ color: 'var(--cocoa)', fontSize: 16 }}>
-              {['Pilih menu dan detail pesanan', 'Jadwal, pengiriman, dan lokasi toko', 'Tambahan dekorasi dan data pemesan', 'Periksa pesanan dan ketentuan'][currentStep - 1]}
-            </strong>
+      <div className="cv-order-mini-steps">
+        {ORDER_STEPS.map((s) => (
+          <div key={s.num} className="cv-order-mini-step">
+            <strong>{s.num}. {s.title}</strong>
+            <span>{s.desc}</span>
           </div>
-          <span style={{ color: 'var(--primary)', fontSize: 12, fontWeight: 700 }}>
-            Langkah {currentStep} dari 4
-          </span>
-        </div>
+        ))}
+      </div>
 
-        <div className="storefront-step-track" role="list" aria-label="Tahapan pemesanan">
-          {WIZARD_STEPS.map((item) => {
-            const isDone = item.step < currentStep;
-            const isActive = item.step === currentStep;
+      {/* Category Filter Tabs */}
+      <div className="cv-cat-tabs" role="tablist" aria-label="Filter kategori produk">
+        {[
+          { key: 'all', label: `Semua Menu (${counts.all})` },
+          { key: 'Cake', label: `Custom Cake (${counts.Cake})` },
+          { key: 'Cookies', label: `Custom Cookie (${counts.Cookies})` },
+          { key: 'Mentai Cake', label: `Mentai Cake (${counts['Mentai Cake']})` },
+        ].map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            role="tab"
+            aria-selected={categoryFilter === tab.key}
+            className={`cv-cat-tab ${categoryFilter === tab.key ? 'is-active' : ''}`}
+            onClick={() => setCategoryFilter(tab.key)}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* 2-Zone Layout: Catalog Grid (Left) + Sticky Customizer & Live Preview (Right) */}
+      <div className="cv-two-zone">
+        <div key={categoryFilter} className="cv-product-grid cv-stagger-grid">
+          {filteredCatalog.map((item, idx) => {
+            const isSelected = !item.consultationOnly && selectedProduct?.id === item.id;
+            const waConsultItemHref = buildWhatsAppUrl(
+              currentTenant.whatsappNumber || CAKEVELYS_LIVE_INFO.whatsappNumber,
+              `Halo Admin ${currentTenant.name}, saya ingin konsultasi harga & desain untuk ${item.name}.`
+            );
+
             return (
-              <button
-                key={item.step}
-                type="button"
-                className={`storefront-step-pill ${isDone ? 'is-done is-clickable' : ''} ${isActive ? 'is-active' : ''}`}
-                onClick={() => handleStepPillClick(item.step)}
-                disabled={!isDone}
-                aria-current={isActive ? 'step' : undefined}
+              <article
+                key={item.id}
+                className={`cv-product-card ${isSelected ? 'is-selected' : ''}`}
+                style={{ '--stagger': `${Math.min(idx * 35, 280)}ms` }}
+                onClick={() => !item.consultationOnly && handleSelectProduct(item, false)}
               >
-                <div className="storefront-step-bar" />
-                <span className="storefront-step-caption">
-                  {isDone && (
-                    <span className="step-done-check" aria-hidden="true">
-                      <Check size={10} strokeWidth={3} />
-                    </span>
-                  )}
-                  {isActive && <span className="step-active-dot" aria-hidden="true" />}
-                  <span>{item.step}. {item.label}</span>
-                </span>
-              </button>
+                <div className="cv-product-media">
+                  <img src={item.imageUrl} alt={item.name} loading="lazy" />
+                  <span className="cv-product-cat">{getCategoryTag(item.category)}</span>
+                  {item.tag && <span className="cv-product-tag">{item.tag}</span>}
+                </div>
+
+                <div className="cv-product-body">
+                  <h3 className="cv-product-name">{item.name}</h3>
+                  <div className="cv-product-price">
+                    {item.consultationOnly ? (
+                      <span>{item.priceLabel || 'Harga via konsultasi'}</span>
+                    ) : item.category === 'Mentai Cake' && item.chickenExtra ? (
+                      <span>
+                        {formatRupiah(item.basePrice)} - {formatRupiah(item.basePrice + item.chickenExtra)}
+                      </span>
+                    ) : (
+                      <span>Mulai {formatRupiah(item.basePrice)}</span>
+                    )}
+                  </div>
+                  <p className="cv-product-desc">{item.description}</p>
+
+                  <div className="cv-product-meta">
+                    <span>{item.servingsLabel || item.sizeLabel}</span>
+                    {item.needsCar && <span style={{ color: 'var(--warning-text)' }}>Disarankan mobil</span>}
+                  </div>
+
+                  <div className="cv-product-actions">
+                    {item.consultationOnly ? (
+                      <a
+                        href={waConsultItemHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-secondary btn-sm"
+                        style={{ width: '100%', justifyContent: 'center' }}
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <MessageCircle size={14} aria-hidden="true" />
+                        <span>Konsultasi Harga via WhatsApp</span>
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        className={`btn btn-sm ${isSelected ? 'btn-primary' : 'btn-secondary'}`}
+                        style={{ width: '100%' }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleSelectProduct(item, true);
+                        }}
+                      >
+                        {isSelected ? (
+                          <>
+                            <Check size={14} aria-hidden="true" />
+                            <span>Sedang Dikustomisasi</span>
+                          </>
+                        ) : (
+                          <span>Pilih &amp; Kustomisasi</span>
+                        )}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </article>
             );
           })}
         </div>
 
-        <div className="row-between" style={{ marginTop: 12, fontSize: 12 }}>
-          <span style={{ color: 'var(--text-muted)' }}>
-            {selectedProduct?.name || 'Belum ada menu dipilih'}
-            {selectedProduct?.category === 'Cake' ? ` · ${shape.split(' ')[0]}` : ''}
-          </span>
-          <strong key={totalPrice} className="price-live-bump" style={{ color: 'var(--cocoa)' }}>
-            {formatRupiah(totalPrice)}
-          </strong>
-        </div>
-      </div>
+        {/* Sticky Customizer Panel */}
+        <aside ref={checkoutPanelRef} className="cv-checkout-panel cv-glass-card">
+          {selectedProduct && (
+            <div className="stack-md">
+              <div>
+                <div className="row-between" style={{ gap: 8 }}>
+                  <span style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--primary)', letterSpacing: '0.05em' }}>
+                    KUSTOMISASI PESANAN
+                  </span>
+                  <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                    {selectedProduct.servingsLabel || selectedProduct.sizeLabel}
+                  </span>
+                </div>
+                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 22, fontWeight: 600, marginTop: 2 }}>
+                  {selectedProduct.name}
+                </h2>
+              </div>
 
-      {formError && (
-        <div
-          key={errorShakeKey}
-          className="alert alert-danger alert-attention"
-          role="alert"
-          style={{ display: 'flex', alignItems: 'center', gap: 10 }}
-        >
-          <span style={{ fontSize: 18 }}>⚠️</span>
-          <div style={{ fontSize: 13, fontWeight: 600 }}>{formError}</div>
-        </div>
-      )}
+              {/* Innovative Feature: Live Visual Cake Preview */}
+              <LiveCakePreview
+                product={selectedProduct}
+                flavorObj={flavorObj}
+                shape={shape}
+                cakeText={cakeText}
+                complexity={complexity}
+                candleCount={selectedAddons.includes('add-candle') ? candleQty : 0}
+              />
 
-      <div className={currentStep < 4 ? 'variant-pinned-layout' : undefined}>
-        {currentStep < 4 && pinnedAsideNode}
+              {/* Rasa / Topping */}
+              <div className="field">
+                <label htmlFor="custom-flavor-select">
+                  {selectedProduct.category === 'Mentai Cake' ? 'Pilih Topping *' : 'Pilih Rasa *'}
+                </label>
+                <select
+                  id="custom-flavor-select"
+                  className="select"
+                  value={flavorId}
+                  onChange={(e) => setFlavorId(e.target.value)}
+                >
+                  {flavorOptions.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.name}
+                      {selectedProduct.category === 'Mentai Cake' && opt.isChicken && selectedProduct.chickenExtra
+                        ? ` (+${formatRupiah(selectedProduct.chickenExtra)})`
+                        : ''}
+                    </option>
+                  ))}
+                </select>
+                {flavorObj?.desc && <span className="field-hint">{flavorObj.desc}</span>}
+              </div>
 
-        <div className={currentStep < 4 ? 'variant-pinned-main' : undefined}>
-          {(currentStep === 2 || currentStep === 3) && mobilePinnedBarNode}
-
-          <div key={currentStep} className="wizard-step-card-stage" data-motion-dir={stepDirection}>
-          {currentStep === 1 && (
-            <Card
-              title="Pilih menu sesuai pricelist resmi"
-              subtitle="Tolong pilih produk serta ukuran di bawah ini. Harga dasar belum termasuk biaya desain."
-            >
-              <div className="free-inclusion-banner" style={{ marginBottom: 16 }}>
-                <span className="free-inclusion-icon" aria-hidden="true"><Gift size={17} /></span>
+              {/* Bentuk (Khusus Custom Cake) */}
+              {selectedProduct.category === 'Cake' && (
                 <div>
-                  <strong>Gratis Pisau Kue dan Kartu Ucapan</strong>
-                  <div>Setiap pembelian Custom Cake, Custom Cookie, maupun Custom Mentai Cake sudah termasuk pisau kue dan kartu ucapan gratis.</div>
+                  <span className="cv-filter-label">Bentuk Kue *</span>
+                  <div className="grid-2" style={{ marginTop: 6 }}>
+                    {CAKE_SHAPES.map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        className={`cv-mode-card ${shape === s.name ? 'is-active' : ''}`}
+                        onClick={() => setShape(s.name)}
+                      >
+                        <strong>{s.name}</strong>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* 4 Tingkat Kerumitan Desain */}
+              <div>
+                <span className="cv-filter-label">Tingkat Kerumitan Desain *</span>
+                <div className="cv-design-grid" style={{ marginTop: 6 }}>
+                  {DESIGN_COMPLEXITY_TIERS.map((tier) => (
+                    <button
+                      key={tier.id}
+                      type="button"
+                      className={`cv-design-card ${complexity.id === tier.id ? 'is-active' : ''}`}
+                      onClick={() => setComplexity(tier)}
+                    >
+                      <div className="row-between" style={{ gap: 6 }}>
+                        <strong>{tier.title}</strong>
+                        <span style={{ color: 'var(--primary)', fontWeight: 700, fontSize: 12 }}>{tier.feeLabel}</span>
+                      </div>
+                      <span style={{ fontSize: 11.5, color: 'var(--cocoa-soft)', marginTop: 2 }}>{tier.desc}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              <div ref={catalogAnchorRef} className="catalog-filter-toolbar">
-                <div className="catalog-filter-row" role="tablist" aria-label="Kategori menu">
-                  {CATEGORY_TABS.map((tab) => {
-                    const count =
-                      tab.id === 'all'
-                        ? currentTenant.catalog.length
-                        : currentTenant.catalog.filter((i) => i.category === tab.id).length;
-                    if (tab.id !== 'all' && count === 0) return null;
-                    const active = categoryFilter === tab.id;
+              {/* Request Tulisan / Karakter */}
+              <div className="field">
+                <label htmlFor="custom-cake-text">Request Tulisan / Karakter di Kue</label>
+                <input
+                  id="custom-cake-text"
+                  className="input"
+                  placeholder="Contoh: Happy Birthday Nabila!"
+                  value={cakeText}
+                  onChange={(e) => setCakeText(e.target.value)}
+                />
+              </div>
+
+              {/* Add-ons */}
+              <div>
+                <span className="cv-filter-label">Add-ons (Opsional)</span>
+                <div className="cv-chip-row" style={{ marginTop: 6 }}>
+                  {ADDON_OPTIONS.map((addon) => {
+                    const active = selectedAddons.includes(addon.id);
                     return (
                       <button
-                        key={tab.id}
+                        key={addon.id}
                         type="button"
-                        role="tab"
-                        aria-selected={active}
-                        className={`catalog-filter-pill ${active ? 'is-active' : ''}`}
-                        onClick={() => setCategoryFilter(tab.id)}
+                        className={`cv-cat-tab ${active ? 'is-active' : ''}`}
+                        onClick={() => toggleAddon(addon.id)}
                       >
-                        {tab.label} ({count})
+                        {addon.short}
                       </button>
                     );
                   })}
                 </div>
-
-                <button
-                  type="button"
-                  className="catalog-view-toggle"
-                  onClick={() => setIsCatalogGrid((prev) => !prev)}
-                  aria-pressed={isCatalogGrid}
-                >
-                  {isCatalogGrid ? (
-                    <>
-                      <GalleryHorizontalEnd size={14} aria-hidden="true" />
-                      <span>Mode geser</span>
-                    </>
-                  ) : (
-                    <>
-                      <Grid2X2 size={14} aria-hidden="true" />
-                      <span>Lihat semua</span>
-                    </>
-                  )}
-                </button>
+                {selectedAddons.includes('add-candle') && (
+                  <div className="row-between" style={{ marginTop: 8, fontSize: 12.5 }}>
+                    <span style={{ color: 'var(--cocoa-soft)' }}>Jumlah Lilin (Rp 2.000/pcs)</span>
+                    <div className="cv-qty-stepper">
+                      <button type="button" onClick={() => setCandleQty((n) => Math.max(1, n - 1))} aria-label="Kurangi lilin">
+                        <Minus size={13} aria-hidden="true" />
+                      </button>
+                      <span>{candleQty}</span>
+                      <button type="button" onClick={() => setCandleQty((n) => Math.min(20, n + 1))} aria-label="Tambah lilin">
+                        <Plus size={13} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
 
-              {isCatalogGrid ? (
-                <div className="catalog-product-grid-all">
-                  {filteredCatalog.map((item) => renderProductCard(item))}
+              {/* Direct Reference Photo Upload */}
+              <div className="field">
+                <div className="row-between">
+                  <label htmlFor="custom-ref-upload">
+                    <ImagePlus size={13} style={{ verticalAlign: -2 }} aria-hidden="true" /> Unggah Foto Referensi Desain (Opsional)
+                  </label>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    style={{ padding: '2px 6px', minHeight: 28, fontSize: 11.5 }}
+                    onClick={() => setShowInspiration((v) => !v)}
+                  >
+                    <Sparkles size={12} aria-hidden="true" /> {showInspiration ? 'Tutup Galeri' : 'Pilih dari Galeri'}
+                  </button>
                 </div>
-              ) : (
-                <HorizontalScrollRail
-                  title="Varian ukuran dan kategori"
-                  subtitle="Tolong geser ke samping untuk melihat seluruh pricelist resmi."
-                  ariaLabel="Pilihan varian ukuran dan produk"
-                  trackClassName="hscroll-track-products"
-                  resetKey={categoryFilter}
-                  scrollStep={272}
-                >
-                  {filteredCatalog.map((item) => renderProductCard(item))}
-                </HorizontalScrollRail>
+                <input
+                  id="custom-ref-upload"
+                  type="file"
+                  accept="image/*"
+                  className="input"
+                  onChange={handleReferenceFile}
+                />
+                {showInspiration && (
+                  <div className="cv-ref-picker">
+                    {GALLERY_SHOWCASE.map((g) => (
+                      <button
+                        key={g.id}
+                        type="button"
+                        className={`cv-ref-thumb ${referenceImageUrl === g.imageUrl ? 'is-active' : ''}`}
+                        onClick={() => {
+                          setReferenceImageUrl(g.imageUrl);
+                          setReferenceImageName(g.title);
+                        }}
+                      >
+                        <img src={g.imageUrl} alt={g.title} />
+                        <span>{g.title}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {referenceImageUrl && (
+                  <div className="row-between" style={{ marginTop: 6, fontSize: 12, color: 'var(--success-text)' }}>
+                    <span>Referensi terpilih: {referenceImageName}</span>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      style={{ minHeight: 26, padding: '2px 6px' }}
+                      onClick={() => {
+                        setReferenceImageUrl('');
+                        setReferenceImageName('');
+                      }}
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Quantity & Total */}
+              <div className="cv-custom-summary">
+                <div className="row-between">
+                  <span style={{ fontSize: 13, fontWeight: 600 }}>Jumlah Pesanan</span>
+                  <div className="cv-qty-stepper">
+                    <button type="button" onClick={() => setQty((n) => Math.max(1, n - 1))} aria-label="Kurangi jumlah kue">
+                      <Minus size={14} aria-hidden="true" />
+                    </button>
+                    <span>{qty}</span>
+                    <button type="button" onClick={() => setQty((n) => Math.min(10, n + 1))} aria-label="Tambah jumlah kue">
+                      <Plus size={14} aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+                <div className="row-between" style={{ marginTop: 10 }}>
+                  <span style={{ fontSize: 13, color: 'var(--cocoa-soft)' }}>Estimasi Subtotal</span>
+                  <strong style={{ fontSize: 20, fontFamily: 'var(--font-serif)', color: 'var(--primary)' }}>
+                    {formatRupiah(totalLinePrice)}
+                  </strong>
+                </div>
+              </div>
+
+              {addedToast && (
+                <div className="cv-cart-toast" role="status">
+                  <span>{addedToast}</span>
+                  {onOpenCart && (
+                    <button type="button" className="btn btn-sm btn-primary" onClick={onOpenCart}>
+                      Lihat Keranjang ({cartCount})
+                    </button>
+                  )}
+                </div>
               )}
 
-              {mobilePinnedBarNode}
-
-              <details open style={{ marginTop: 20, borderTop: '1px solid var(--border-soft)', paddingTop: 16 }} className="order-customize-panel">
-                <summary style={{ cursor: 'pointer', color: 'var(--cocoa)', fontSize: 14, fontWeight: 800, listStylePosition: 'inside' }}>
-                  <span className="customize-summary-title">
-                    <span className="inline-icon-chip" aria-hidden="true"><Sparkles size={14} /></span>
-                    Sesuaikan detail {selectedProduct?.name || 'pesananmu'}
-                  </span>
-                  <span className="customize-summary-hint">Tolong lengkapi pilihan bentuk kue, rasa, biaya desain, tulisan, dan foto referensi</span>
-                </summary>
-
-                {selectedProduct?.category === 'Cake' && (
-                  <div className="field" style={{ marginTop: 16 }}>
-                    <label className="field-label">Bentuk Kue</label>
-                    <div className="shape-pill-row" role="group" aria-label="Pilihan bentuk kue">
-                      {CAKE_SHAPES.map((item) => {
-                        const isSelected = shape === item.name;
-                        return (
-                          <button
-                            key={item.id}
-                            type="button"
-                            className={`shape-choice-pill ${isSelected ? 'is-selected' : ''}`}
-                            onClick={() => setShape(item.name)}
-                            aria-pressed={isSelected}
-                          >
-                            <span>{item.name}</span>
-                            {isSelected && <Check size={14} aria-hidden="true" />}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <div className="field-hint">Tersedia pilihan bentuk Circle (Bulat) atau Heart (Hati).</div>
-                  </div>
-                )}
-
-                <div className="field" style={{ marginTop: 16 }}>
-                  <HorizontalScrollRail
-                    title={selectedProduct?.category === 'Mentai Cake' ? 'Pilihan Topping Mentai' : 'Pilihan Varian Rasa'}
-                    subtitle={`Tolong geser dan sentuh varian favoritmu. Harga dasar saat ini: ${formatRupiah(basePriceCalculated)}.`}
-                    ariaLabel="Pilihan varian rasa atau topping"
-                    trackClassName="hscroll-track-flavors"
-                    resetKey={selectedProduct?.category}
-                    scrollStep={240}
-                  >
-                    {flavorOptions.map((f) => {
-                      const isSelected = flavorObj.id === f.id;
-                      const feeNumber =
-                        selectedProduct?.category === 'Mentai Cake'
-                          ? f.isChicken
-                            ? Number(selectedProduct?.chickenExtra || 0)
-                            : 0
-                          : Number(f.extraFee || 0);
-                      const feeTag = feeNumber > 0 ? `+${formatRupiah(feeNumber)}` : 'Termasuk harga dasar';
-                      return (
-                        <button
-                          key={f.id}
-                          type="button"
-                          className={`flavor-variant-card ${isSelected ? 'is-selected' : ''}`}
-                          onClick={() => setFlavorId(f.id)}
-                          aria-pressed={isSelected}
-                        >
-                          <div className="flavor-variant-head">
-                            <strong>{f.name.replace(/\s*\(\+Rp[^)]+\)/, '')}</strong>
-                            <span className={`flavor-fee-badge ${feeNumber > 0 ? 'has-extra' : ''}`}>
-                              {feeTag}
-                            </span>
-                          </div>
-                          <span className="flavor-variant-note">{f.note}</span>
-                        </button>
-                      );
-                    })}
-                  </HorizontalScrollRail>
-                </div>
-
-                <div className="field" style={{ marginTop: 16 }}>
-                  <label className="field-label">Tingkat Kerumitan Desain (Biaya desain di luar harga dasar)</label>
-                  <div className="grid-3" style={{ gap: 10 }}>
-                    {COMPLEXITY_OPTIONS.map((item) => {
-                      const isSelected = complexity.id === item.id;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          className={`storefront-choice-card ${isSelected ? 'is-selected' : ''}`}
-                          onClick={() => setComplexity(item)}
-                          aria-pressed={isSelected}
-                        >
-                          <div>
-                            <strong style={{ display: 'block', color: 'var(--cocoa)', fontSize: 13 }}>{item.title}</strong>
-                            <span style={{ display: 'block', marginTop: 3, color: 'var(--text-muted)', fontSize: 11, lineHeight: 1.4 }}>
-                              {item.desc}
-                            </span>
-                          </div>
-                          <span style={{ display: 'block', color: 'var(--primary)', fontWeight: 800, fontSize: 12 }}>
-                            {item.fee === 0 ? 'Rp0 (Standar)' : '+' + formatRupiah(item.fee)}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="grid-2" style={{ marginTop: 16, gap: 14 }}>
-                  <div className="field">
-                    <label className="field-label">Tulisan pada Kue atau Cookie</label>
-                    <input type="text" className="input" placeholder="Happy Birthday!" value={cakeText} onChange={(e) => setCakeText(e.target.value)} maxLength={45} />
-                    <div className="field-hint" style={{ textAlign: 'right' }}>{cakeText.length} / 45 karakter</div>
-                  </div>
-                  <div className="field">
-                    <label className="field-label">Unggah Gambar Referensi (Opsional)</label>
-                    <input
-                      type="file"
-                      className="input"
-                      accept="image/*"
-                      onChange={handleReferenceImageUpload}
-                      style={{ padding: '9px 10px', fontSize: 12 }}
-                    />
-                    <div className="field-hint">Hasil dekorasi handmade tidak bisa seratus persen sama dengan foto referensi. Maksimal 8 MB.</div>
-                    {referenceImageUrl && (
-                      <div className="reference-preview-card conditional-reveal">
-                        <img src={referenceImageUrl} alt="Pratinjau gambar referensi kue" decoding="async" />
-                        <div style={{ minWidth: 0, flex: 1 }}>
-                          <div style={{ color: 'var(--cocoa)', fontSize: 12.5, fontWeight: 700 }}>Gambar referensi dipilih</div>
-                          <div className="field-hint" style={{ overflowWrap: 'anywhere' }}>{referenceImageName || 'Inspirasi desain pilihan'}</div>
-                          <button
-                            type="button"
-                            className="btn btn-ghost btn-sm"
-                            onClick={() => { setReferenceImageUrl(''); setReferenceImageName(''); }}
-                            style={{ marginTop: 6 }}
-                          >
-                            Hapus gambar
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="field" style={{ marginTop: 16 }}>
-                  <HorizontalScrollRail
-                    title="Galeri Inspirasi Desain dari Katalog"
-                    subtitle="Tolong geser ke samping lalu klik foto apabila ingin dijadikan referensi desain."
-                    ariaLabel="Galeri inspirasi desain katalog Cakevelys"
-                    trackClassName="hscroll-track-presets"
-                    scrollStep={320}
-                  >
-                    {PRESET_REFERENCES.map((item) => {
-                      const isSelected = referenceImageUrl === item.url;
-                      return (
-                        <button
-                          key={item.url}
-                          type="button"
-                          className={`preset-ref-card ${isSelected ? 'is-selected' : ''}`}
-                          onClick={() => {
-                            if (isSelected) {
-                              setReferenceImageUrl('');
-                              setReferenceImageName('');
-                            } else {
-                              setReferenceImageUrl(item.url);
-                              setReferenceImageName(item.label);
-                            }
-                          }}
-                          aria-pressed={isSelected}
-                        >
-                          <div className="preset-ref-media">
-                            <img
-                              src={item.url}
-                              alt={item.label}
-                              loading="lazy"
-                              decoding="async"
-                              draggable={false}
-                              style={{ objectPosition: item.pos }}
-                            />
-                            {isSelected && (
-                              <span className="catalog-check-badge" style={{ width: 24, height: 24, top: 8, right: 8, fontSize: 11 }} aria-hidden="true">
-                                <Check size={12} strokeWidth={3} />
-                              </span>
-                            )}
-                          </div>
-                          <span className="preset-ref-label">{item.label}</span>
-                        </button>
-                      );
-                    })}
-                  </HorizontalScrollRail>
-                </div>
-              </details>
-            </Card>
+              <div className="stack-sm">
+                <Button
+                  type="button"
+                  variant="primary"
+                  style={{ width: '100%', minHeight: 46 }}
+                  onClick={handleAddClick}
+                >
+                  <ShoppingCart size={16} aria-hidden="true" />
+                  <span>+ Tambah ke Keranjang · {formatRupiah(totalLinePrice)}</span>
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  style={{ width: '100%', minHeight: 44 }}
+                  onClick={handleDirectCheckout}
+                >
+                  <span>Pesan Langsung ke Checkout</span>
+                </Button>
+              </div>
+            </div>
           )}
-
-        {currentStep === 2 && (
-          <Card
-            title="Jadwal, pengiriman, dan lokasi ambil di tempat"
-            subtitle="Tolong lakukan pemesanan maksimal satu hari sebelum acara. Pemesanan di hari yang sama mengikuti stok dan slot yang tersedia."
-          >
-            <div className="grid-2" style={{ gap: 16 }}>
-              <div className="field">
-                <label className="field-label">Tanggal Pengiriman atau Pengambilan</label>
-                <input
-                  type="date"
-                  className="input"
-                  value={deliveryDate}
-                  min={today}
-                  onChange={(e) => setDeliveryDate(e.target.value)}
-                />
-                {isSameDay && (
-                  <div
-                    className="conditional-reveal"
-                    style={{ marginTop: 6, padding: '8px 10px', background: 'var(--warning-bg)', border: '1px solid var(--warning-border)', borderRadius: 8, fontSize: 12, color: 'var(--warning-text)', fontWeight: 600 }}
-                  >
-                    ⚡ <strong>Pemesanan di Hari yang Sama:</strong> Menyesuaikan ketersediaan stok dan kapasitas dapur. Tolong pilih jam minimal 3 jam dari sekarang.
-                  </div>
-                )}
-              </div>
-
-              <div className="field">
-                <label className="field-label">Estimasi Jam Ambil atau Kirim</label>
-                <select className="select" value={deliveryTime} onChange={(e) => setDeliveryTime(e.target.value)}>
-                  <option value="10:00">10.00 WIB (Pagi)</option>
-                  <option value="11:30">11.30 WIB (Siang)</option>
-                  <option value="13:00">13.00 WIB (Siang)</option>
-                  <option value="15:00">15.00 WIB (Sore)</option>
-                  <option value="17:00">17.00 WIB (Sore)</option>
-                  <option value="19:00">19.00 WIB (Malam)</option>
-                </select>
-                <div className="field-hint">Tersedia pengambilan langsung di tempat atau pengiriman Ojol (Shopee Express, Gosend, atau Grab).</div>
-              </div>
-            </div>
-
-            <div
-              className="daily-quota-banner"
-              style={{
-                marginTop: 14,
-                padding: 14,
-                borderRadius: 12,
-                border: dailyLoad.isFull ? '1px solid var(--danger-border)' : dailyLoad.isWarning ? '1px solid var(--warning-border)' : '1px solid var(--success-border)',
-                background: dailyLoad.isFull ? 'var(--danger-bg)' : dailyLoad.isWarning ? 'var(--warning-bg)' : 'var(--success-bg)',
-              }}
-            >
-              <div className="row-between daily-quota-row">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <span style={{ fontSize: 18 }}>{dailyLoad.isFull ? '🔴' : dailyLoad.isWarning ? '🟡' : '🟢'}</span>
-                  <div>
-                    <strong style={{ fontSize: 14, color: dailyLoad.isFull ? 'var(--danger-text)' : dailyLoad.isWarning ? 'var(--warning-text)' : 'var(--success-text)' }}>
-                      {dailyLoad.isFull
-                        ? `Slot Tanggal ${formatDateId(deliveryDate)} Telah Penuh`
-                        : dailyLoad.isWarning
-                        ? `Slot Tanggal ${formatDateId(deliveryDate)} Tersisa Sedikit`
-                        : `Slot Tanggal ${formatDateId(deliveryDate)} Tersedia`}
-                    </strong>
-                    <div style={{ fontSize: 12, marginTop: 2, color: 'var(--cocoa-soft)' }}>
-                      Terisi <strong>{dailyLoad.orderCount} dari {dailyLoad.maxOrders} pesanan</strong> (Estimasi beban: {dailyLoad.totalHours} dari {dailyLoad.maxHours} jam kerja dapur).
-                    </div>
-                  </div>
-                </div>
-                <Badge tone={dailyLoad.isFull ? 'danger' : dailyLoad.isWarning ? 'warning' : 'success'}>
-                  {dailyLoad.remainingSlots} Slot Tersisa
-                </Badge>
-              </div>
-            </div>
-
-            <div className="field" style={{ marginTop: 14 }}>
-              <label className="field-label">Pilihan Pengiriman atau Ambil di Tempat</label>
-              <div className="grid-3" style={{ gap: 10 }}>
-                <button
-                  type="button"
-                  className={`storefront-choice-card ${deliveryMethod === 'pickup' ? 'is-selected' : ''}`}
-                  onClick={() => setDeliveryMethod('pickup')}
-                  aria-pressed={deliveryMethod === 'pickup'}
-                >
-                  <div className="choice-card-head">
-                    <span className="choice-icon-badge" aria-hidden="true"><Store size={16} /></span>
-                    <div>
-                      <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--cocoa)' }}>Self Pick Up (Rp0)</div>
-                      <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>Ambil langsung di {pickupCity}</div>
-                    </div>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  className={`storefront-choice-card ${deliveryMethod === 'ojol_car' ? 'is-selected' : ''}`}
-                  onClick={() => setDeliveryMethod('ojol_car')}
-                  aria-pressed={deliveryMethod === 'ojol_car'}
-                >
-                  <div className="choice-card-head">
-                    <span className="choice-icon-badge" aria-hidden="true"><Truck size={16} /></span>
-                    <div>
-                      <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--cocoa)' }}>Ojol Mobil (+Rp25.000)</div>
-                      <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>Disarankan untuk Cake 16 cm ke atas dan Mentai 14 cm</div>
-                    </div>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  className={`storefront-choice-card ${deliveryMethod === 'ojol_motor' ? 'is-selected' : ''}`}
-                  onClick={() => setDeliveryMethod('ojol_motor')}
-                  aria-pressed={deliveryMethod === 'ojol_motor'}
-                >
-                  <div className="choice-card-head">
-                    <span className="choice-icon-badge" aria-hidden="true"><Bike size={16} /></span>
-                    <div>
-                      <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--cocoa)' }}>Ojol Motor (+Rp15.000)</div>
-                      <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>Shopee Express, Gosend, atau Grab</div>
-                    </div>
-                  </div>
-                </button>
-              </div>
-            </div>
-
-            {isLargeSizeWarning && (
-              <div className="alert alert-warning conditional-reveal" style={{ marginTop: 12 }} role="status">
-                <div>
-                  <div className="alert-title">Tolong Perhatikan Saran Pengiriman</div>
-                  <div>
-                    Untuk Cake ukuran <strong>16 cm ke atas</strong> dan Mentai Cake ukuran <strong>14 cm</strong>, tolong gunakan <strong>Ojol Mobil atau Self Pick Up</strong>. Apabila tetap menggunakan pengiriman motor, segala kerusakan berada di luar tanggung jawab kami.
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <div className="location-pickup-box" style={{ marginTop: 16 }}>
-              <div className="location-pickup-title">
-                <MapPin size={16} color="var(--primary)" /> Alamat Toko dan Titik Ambil di Tempat
-              </div>
-              <p>
-                <strong>{pickupCity}.</strong> Tolong cek kata kunci <strong>&ldquo;Cakevelys&rdquo;</strong> pada Google Maps untuk petunjuk arah menuju toko.
-              </p>
-              <a
-                href={pickupMapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-secondary btn-sm"
-                style={{ width: 'fit-content', textDecoration: 'none' }}
-              >
-                Buka Lokasi Cakevelys di Google Maps <ExternalLink size={13} />
-              </a>
-            </div>
-
-            {deliveryMethod !== 'pickup' && (
-              <div className="field conditional-reveal" style={{ marginTop: 16 }}>
-                <label className="field-label">Alamat Lengkap Tujuan Pengiriman *</label>
-                <textarea
-                  className="textarea"
-                  rows={3}
-                  value={deliveryAddress}
-                  onChange={(e) => setDeliveryAddress(e.target.value)}
-                  placeholder="Tolong isi nama jalan, nomor rumah, RT dan RW, kelurahan, kecamatan, kota, serta patokan lokasi."
-                />
-                <div className="field-hint">Tolong pastikan pin alamat sudah sesuai agar kurir Shopee Express, Gosend, atau Grab mudah menemukan tujuan.</div>
-              </div>
-            )}
-          </Card>
-        )}
-
-        {currentStep === 3 && (
-          <Card
-            title="Tambahan dekorasi dan data pemesan"
-            subtitle="Tolong isi data pemesan dengan lengkap. Perubahan desain tidak dapat dilakukan saat hari pengerjaan."
-          >
-            <div className="field">
-              <HorizontalScrollRail
-                title="Pilih Add Ons Tambahan (Opsional)"
-                subtitle="Tolong geser ke samping untuk melihat foto serta harga tambahan dekorasi."
-                ariaLabel="Pilihan tambahan dekorasi kue"
-                trackClassName="hscroll-track-addons"
-                scrollStep={240}
-              >
-                {ADDON_OPTIONS.map((addon) => {
-                  const checked = selectedAddons.includes(addon.id);
-                  const totalItemCost = addon.perPcs ? addon.price * Math.max(1, candleQty) : addon.price;
-                  return (
-                    <div
-                      key={addon.id}
-                      className={`addon-rail-card ${checked ? 'is-selected' : ''}`}
-                    >
-                      <button
-                        type="button"
-                        className="addon-rail-toggle"
-                        onClick={() => handleToggleAddon(addon.id)}
-                        aria-pressed={checked}
-                      >
-                        <div className="addon-rail-media">
-                          <img
-                            src={addon.imageUrl}
-                            alt={addon.name}
-                            loading="lazy"
-                            decoding="async"
-                            draggable={false}
-                            style={{ objectPosition: addon.pos }}
-                          />
-                          {checked && (
-                            <span className="catalog-check-badge" style={{ width: 26, height: 26, top: 8, right: 8 }} aria-hidden="true">
-                              <Check size={13} strokeWidth={3} />
-                            </span>
-                          )}
-                        </div>
-                        <div className="addon-rail-body">
-                          <strong>{addon.name}</strong>
-                          <span>{addon.note}</span>
-                          <div className="addon-rail-footer">
-                            <b>+{formatRupiah(totalItemCost)}</b>
-                            <span className={`addon-state-pill ${checked ? 'is-selected' : ''}`}>
-                              {checked ? 'Dipilih' : 'Pilih'}
-                            </span>
-                          </div>
-                        </div>
-                      </button>
-
-                      {addon.perPcs && checked && (
-                        <div className="candle-qty-stepper conditional-reveal" data-no-drag>
-                          <span style={{ fontSize: 11.5, color: 'var(--cocoa-soft)' }}>Jumlah lilin:</span>
-                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                            <button
-                              type="button"
-                              className="candle-qty-btn"
-                              onClick={() => setCandleQty((q) => Math.max(1, q - 1))}
-                              aria-label="Kurangi jumlah lilin"
-                            >
-                              −
-                            </button>
-                            <strong
-                              key={candleQty}
-                              className="qty-digit-pop"
-                              style={{ minWidth: 24, textAlign: 'center', fontSize: 13 }}
-                            >
-                              {candleQty}
-                            </strong>
-                            <button
-                              type="button"
-                              className="candle-qty-btn"
-                              onClick={() => setCandleQty((q) => Math.min(20, q + 1))}
-                              aria-label="Tambah jumlah lilin"
-                            >
-                              +
-                            </button>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </HorizontalScrollRail>
-            </div>
-
-            <div className="field" style={{ marginTop: 14 }}>
-              <label className="field-label">Pesan Kartu Ucapan (Gratis di setiap pembelian)</label>
-              <input
-                type="text"
-                className="input"
-                placeholder="Tolong tulis pesan untuk dicetak pada kartu ucapan gratis..."
-                value={customAddonText}
-                onChange={(e) => setCustomAddonText(e.target.value)}
-              />
-            </div>
-
-            <div className="grid-3" style={{ marginTop: 16, gap: 14 }}>
-              <div className="field">
-                <label className="field-label">Nama Lengkap Pemesan *</label>
-                <input
-                  type="text"
-                  className="input"
-                  placeholder="Contoh: Ananda Putri"
-                  value={customerName}
-                  onChange={(e) => {
-                    setCustomerName(e.target.value);
-                    if (formError) setFormError('');
-                  }}
-                  required
-                />
-              </div>
-
-              <div className="field">
-                <label className="field-label">Username Instagram</label>
-                <input
-                  type="text"
-                  className="input"
-                  placeholder="@cakevelys"
-                  value={customerInstagram}
-                  onChange={(e) => setCustomerInstagram(e.target.value)}
-                />
-                <div className="field-hint">Boleh diisi atau dikosongkan. Pemesanan juga terhubung lewat DM Instagram @cakevelys.</div>
-              </div>
-
-              <div className="field">
-                <label className="field-label" htmlFor="storefront-wa-input">Nomor WhatsApp Aktif *</label>
-                <input
-                  id="storefront-wa-input"
-                  ref={phoneInputRef}
-                  type="tel"
-                  inputMode="numeric"
-                  autoComplete="tel"
-                  className={`input ${phoneError ? 'input-error' : ''}`.trim()}
-                  placeholder="081234567890"
-                  value={customerPhone}
-                  onChange={(e) => {
-                    setCustomerPhone(e.target.value);
-                    if (formError) setFormError('');
-                  }}
-                  onBlur={() => setPhoneTouched(true)}
-                  aria-invalid={Boolean(phoneError)}
-                  aria-describedby="storefront-wa-help"
-                  required
-                />
-                {phoneError ? (
-                  <div id="storefront-wa-help" className="field-error-msg" role="alert">
-                    <span aria-hidden="true">⚠️</span>
-                    <span>{phoneError}</span>
-                  </div>
-                ) : isPhoneValid ? (
-                  <div id="storefront-wa-help" className="field-valid-msg">
-                    ✓ Nomor WhatsApp valid ({customerPhone.length} digit angka).
-                  </div>
-                ) : (
-                  <div id="storefront-wa-help" className="field-hint">
-                    Tolong isi menggunakan angka 0 sampai 9 saja, tanpa huruf, spasi, atau simbol.
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="field" style={{ marginTop: 12 }}>
-              <label className="field-label">Catatan Tambahan untuk Baker atau Kurir</label>
-              <textarea
-                className="textarea"
-                rows={2}
-                placeholder="Tolong tulis catatan warna krim, permintaan khusus, atau petunjuk kurir..."
-                value={customerNotes}
-                onChange={(e) => setCustomerNotes(e.target.value)}
-              />
-            </div>
-          </Card>
-        )}
-
-        {currentStep === 4 && (
-          <Card
-            title="Periksa pesanan dan ketentuan pemesanan"
-            subtitle="Tolong periksa seluruh rincian pesanan beserta ketentuan resmi Cakevelys sebelum membayar."
-          >
-            <div className="order-review-summary">
-              <img
-                className="order-review-thumb"
-                src={referenceImageUrl || selectedMedia.url}
-                alt={selectedProduct?.name || 'Custom Cake'}
-                decoding="async"
-                style={!referenceImageUrl ? { objectPosition: selectedMedia.pos } : undefined}
-              />
-              <div style={{ minWidth: 0, flex: 1 }}>
-                <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--cocoa)' }}>
-                  {selectedProduct?.name}
-                  {selectedProduct?.category === 'Cake' ? `, bentuk ${shape}` : ''}
-                </div>
-                <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
-                  Varian: {flavorObj.name}. Tulisan: &ldquo;{cakeText.trim() || 'Tanpa tulisan'}&rdquo;. Gratis pisau kue dan kartu ucapan.
-                </div>
-                <div style={{ fontSize: 12, color: 'var(--cocoa-soft)', marginTop: 3 }}>
-                  Pemesan: <strong>{customerName.trim()}</strong> ({customerPhone.trim()}) · Jadwal: {formatDateId(deliveryDate)} pukul {deliveryTime.replace(':', '.')} WIB.
-                </div>
-              </div>
-            </div>
-
-            <div style={{ background: 'var(--bg-canvas)', borderRadius: 12, padding: 16, border: '1px solid var(--border-soft)' }}>
-              <h4 style={{ fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.5, color: 'var(--cocoa-soft)', marginBottom: 12 }}>
-                Ringkasan pembayaran
-              </h4>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13.5 }}>
-                <div className="row-between">
-                  <span>1. Harga Dasar Menu ({selectedProduct?.name}, varian {flavorObj.name})</span>
-                  <strong style={{ color: 'var(--cocoa)' }}>{formatRupiah(basePriceCalculated)}</strong>
-                </div>
-                <div className="row-between">
-                  <span>2. Biaya Desain ({complexity.title})</span>
-                  <strong style={{ color: 'var(--cocoa)' }}>{formatRupiah(designFee)}</strong>
-                </div>
-                <div className="row-between">
-                  <span>3. Biaya Pengiriman ({deliveryMethod === 'pickup' ? `Self Pick Up di ${pickupCity}` : deliveryMethod === 'ojol_motor' ? 'Ojol Motor' : 'Ojol Mobil'})</span>
-                  <strong style={{ color: 'var(--cocoa)' }}>{formatRupiah(deliveryFee)}</strong>
-                </div>
-                <div className="row-between">
-                  <span>4. Tambahan Dekorasi ({selectedAddons.length} pilihan) serta Gratis Pisau dan Kartu Ucapan</span>
-                  <strong style={{ color: 'var(--cocoa)' }}>{formatRupiah(addonsFee)}</strong>
-                </div>
-                <div
-                  className="row-between"
-                  style={{
-                    marginTop: 8,
-                    paddingTop: 12,
-                    borderTop: '2px dashed var(--border-strong)',
-                    fontSize: 16,
-                  }}
-                >
-                  <strong style={{ color: 'var(--cocoa)' }}>TOTAL PEMBAYARAN (NOMINAL PAS)</strong>
-                  <strong style={{ fontSize: 20, color: 'var(--primary)' }}>{formatRupiah(totalPrice)}</strong>
-                </div>
-              </div>
-            </div>
-
-            <div className="storage-life-strip">
-              <strong>Ketahanan Penyimpanan Produk:</strong> Cake bertahan kurang lebih 5 hari di dalam kulkas, Cookies bertahan 2 minggu di dalam kulkas, dan Mentai Cake bertahan 1 hari di suhu ruang atau 2 hari di dalam kulkas.
-            </div>
-
-            <div style={{ marginTop: 14, padding: 14, background: 'var(--bg-blush)', borderRadius: 10, border: '1px solid var(--primary-soft)' }}>
-              <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--primary)', marginBottom: 6 }}>
-                Wajib Dibaca: Ketentuan Pemesanan Cakevelys
-              </div>
-              <div className="terms-compact-list">
-                {termsLines.map((line) => (
-                  <div key={line}>{line}</div>
-                ))}
-              </div>
-              <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginTop: 12, cursor: 'pointer', fontSize: 12.5, fontWeight: 700, color: 'var(--cocoa)' }}>
-                <input
-                  type="checkbox"
-                  style={{ marginTop: 3 }}
-                  checked={agreedToTerms}
-                  onChange={(e) => setAgreedToTerms(e.target.checked)}
-                  required
-                />
-                <span>
-                  Saya telah membaca, memahami, dan menyetujui seluruh ketentuan pemesanan Cakevelys di atas (komitmen pesanan, pembayaran penuh tanpa pengembalian dana, tidak menerima perubahan desain saat hari pengerjaan, dan ketentuan pengiriman).
-                </span>
-              </label>
-            </div>
-
-            <div className="wizard-submit-wrap">
-              <Button
-                type="submit"
-                variant="primary"
-                size="lg"
-                className="wizard-submit-btn"
-                disabled={dailyLoad.isFull || !agreedToTerms}
-              >
-                Lanjut ke Pembayaran QRIS ({formatRupiah(totalPrice)}) →
-              </Button>
-            </div>
-          </Card>
-        )}
-          </div>
-        </div>
+        </aside>
       </div>
-
-      <div className="row-between wizard-nav-bar" style={{ paddingTop: 8 }}>
-        <Button type="button" variant="secondary" onClick={handlePreviousStep} disabled={currentStep === 1}>
-          Kembali
-        </Button>
-        {currentStep < 4 && (
-          <Button type="button" variant="primary" onClick={handleNextStep}>
-            {nextStepCtaLabel} <span aria-hidden="true">→</span>
-          </Button>
-        )}
-      </div>
-    </form>
+    </div>
   );
 }

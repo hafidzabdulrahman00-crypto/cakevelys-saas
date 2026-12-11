@@ -111,7 +111,7 @@ export default function ComplaintFormDialog({
             <option value="">Pilih pesanan lunas...</option>
             {eligibleOrders.map((item) => (
               <option key={item.id} value={item.id}>
-                {item.orderCode} — {item.customerName} ({formatDateId(item.deliveryDate)})
+                {item.orderCode} · {item.customerName} ({formatDateId(item.deliveryDate)})
               </option>
             ))}
           </select>
@@ -216,7 +216,7 @@ export default function ComplaintFormDialog({
 
         {resolutionType === 'refund_20' && (
           <p style={{ fontSize: 11, color: 'var(--warning-text)', display: 'flex', alignItems: 'center', gap: 5 }}>
-            <AlertTriangle size={13} /> Nominal kompensasi otomatis masuk ke rekap keuangan Anggota 4.
+            <AlertTriangle size={13} /> Nominal kompensasi otomatis masuk ke laporan keuangan toko.
           </p>
         )}
       </form>

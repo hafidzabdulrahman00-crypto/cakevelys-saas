@@ -50,7 +50,7 @@ export default function CustomerFormDialog({ open, onClose, onSubmit }) {
               className="input"
               value={form.name}
               onChange={(event) => update('name', event.target.value)}
-              placeholder="Contoh: Sari Simulasi"
+              placeholder="Contoh: Sari Rahma"
             />
           </div>
           <div className="field">
@@ -87,8 +87,8 @@ export default function CustomerFormDialog({ open, onClose, onSubmit }) {
 
         <AlertBanner
           tone="info"
-          title="Data fiktif untuk simulasi"
-          description="Gunakan hanya nama dan catatan contoh. Dilarang memasukkan data pelanggan asli Cakevelys."
+          title="Catatan privasi data pelanggan"
+          description="Simpan hanya kontak dan catatan preferensi atau alergi yang relevan dengan pesanan."
         />
       </form>
     </Modal>

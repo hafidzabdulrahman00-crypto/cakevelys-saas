@@ -7,7 +7,7 @@ export default function SupplierList({ suppliers, onAdd }) {
   return (
     <Card
       title="Master Pemasok"
-      subtitle={`${suppliers.length} pemasok terdaftar — utama & cadangan`}
+      subtitle={`${suppliers.length} pemasok terdaftar (utama & cadangan)`}
       action={
         <Button size="sm" onClick={onAdd}>
           + Tambah Pemasok

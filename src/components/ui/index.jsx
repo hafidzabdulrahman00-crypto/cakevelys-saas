@@ -1,4 +1,6 @@
 import React from 'react';
+import { AlertCircle, Check, Clock3, Info } from 'lucide-react';
+import AnimatedNumber from '../AnimatedNumber';
 
 export function formatRupiah(value) {
   const num = Number(value) || 0;
@@ -25,8 +27,21 @@ export function ModuleTag({ children }) {
   return <span className="module-tag">{children}</span>;
 }
 
+const BADGE_ICON_MAP = {
+  success: Check,
+  warning: Clock3,
+  danger: AlertCircle,
+  info: Info,
+};
+
 export function Badge({ tone = 'neutral', children }) {
-  return <span className={`badge badge-${tone}`}>{children}</span>;
+  const Icon = BADGE_ICON_MAP[tone];
+  return (
+    <span className={`badge badge-${tone}`}>
+      {Icon && <Icon size={12} aria-hidden="true" />}
+      <span>{children}</span>
+    </span>
+  );
 }
 
 export function Button({ variant = 'primary', size = 'md', className = '', type = 'button', ...props }) {
@@ -58,7 +73,9 @@ export function StatCard({ label, value, hint, icon, module }) {
         <span className="stat-label">{label}</span>
         {icon ? <div className="stat-icon">{icon}</div> : module ? <ModuleTag>{module}</ModuleTag> : null}
       </div>
-      <div className="stat-value">{value}</div>
+      <div className="stat-value">
+        {typeof value === 'number' ? <AnimatedNumber value={value} /> : value}
+      </div>
       {hint && <div className="stat-hint">{hint}</div>}
     </div>
   );

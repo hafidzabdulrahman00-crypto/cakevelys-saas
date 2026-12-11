@@ -57,139 +57,194 @@ const CAKEVELYS_PRICELIST_2026 = [
   {
     id: 'cake-10',
     category: 'Cake',
-    name: 'Custom Cake 10 cm (Bento)',
+    name: 'Custom Cake · 10 cm',
+    tag: 'Bento',
     sizeLabel: '10 cm (Bento)',
     basePrice: 58000,
     needsCar: false,
-    imageUrl: '/images/pricelist/cake-10cm.jpg',
+    consultationOnly: false,
+    servingsLabel: '1 - 3 orang',
+    minGuests: 1,
+    maxGuests: 3,
+    imageUrl: '/images/live/cake-10cm.jpeg',
     timeNote: 'Estimasi 3,5 sampai 5 jam',
-    description: 'Bento cake ukuran 10 cm dengan pilihan bentuk bulat atau hati, gratis pisau kue dan kartu ucapan.',
+    description: 'Bento sponge cake lembut ukuran 10 cm dengan pilihan bentuk bulat atau hati. Sudah termasuk pisau kue dan kartu ucapan.',
   },
   {
     id: 'cake-12',
     category: 'Cake',
-    name: 'Custom Cake 12 cm',
+    name: 'Custom Cake · 12 cm',
+    tag: '',
     sizeLabel: '12 cm',
     basePrice: 78000,
     needsCar: false,
-    imageUrl: '/images/pricelist/cake-12cm.jpg',
+    consultationOnly: false,
+    servingsLabel: '3 - 5 orang',
+    minGuests: 3,
+    maxGuests: 5,
+    imageUrl: '/images/live/cake-12cm.jpeg',
     timeNote: 'Estimasi 3,5 sampai 5 jam',
-    description: 'Custom cake ukuran 12 cm dengan tiga pilihan rasa sponge cake, gratis pisau kue dan kartu ucapan.',
+    description: 'Custom cake 12 cm dengan pilihan rasa Vanilla, Redvelvet, atau Chocolate Sponge Cake. Sudah termasuk pisau dan kartu ucapan.',
   },
   {
     id: 'cake-14',
     category: 'Cake',
-    name: 'Custom Cake 14 cm',
+    name: 'Custom Cake · 14 cm',
+    tag: 'Karakter',
     sizeLabel: '14 cm',
     basePrice: 110000,
     needsCar: false,
-    imageUrl: '/images/pricelist/cake-14cm.jpg',
+    consultationOnly: false,
+    servingsLabel: '5 - 8 orang',
+    minGuests: 5,
+    maxGuests: 8,
+    imageUrl: '/images/live/cake-14cm.jpeg',
     timeNote: 'Estimasi 4 sampai 5,5 jam',
-    description: 'Custom cake ukuran 14 cm favorit untuk perayaan spesial, sudah termasuk pisau kue dan kartu ucapan gratis.',
+    description: 'Ukuran favorit untuk desain karakter maupun vintage cake. Sudah termasuk pisau kue dan kartu ucapan gratis.',
   },
   {
     id: 'cake-16',
     category: 'Cake',
-    name: 'Custom Cake 16 cm',
+    name: 'Custom Cake · 16 cm',
+    tag: 'Favorit',
     sizeLabel: '16 cm',
     basePrice: 150000,
     needsCar: true,
-    imageUrl: '/images/pricelist/cake-16cm.jpg',
+    consultationOnly: false,
+    servingsLabel: '8 - 12 orang',
+    minGuests: 8,
+    maxGuests: 12,
+    imageUrl: '/images/live/cake-16cm.jpeg',
     timeNote: 'Estimasi 4,5 sampai 6 jam',
-    description: 'Custom cake ukuran 16 cm. Tolong gunakan pengiriman mobil atau ambil langsung di tempat.',
+    description: 'Custom cake 16 cm pilihan favorit perayaan ulang tahun dan keluarga. Disarankan pengiriman mobil atau self pick-up.',
   },
   {
     id: 'cake-18',
     category: 'Cake',
-    name: 'Custom Cake 18 cm',
+    name: 'Custom Cake · 18 cm',
+    tag: '',
     sizeLabel: '18 cm',
     basePrice: 180000,
     needsCar: true,
-    imageUrl: '/images/pricelist/cake-18cm.jpg',
+    consultationOnly: false,
+    servingsLabel: '12 - 18 orang',
+    minGuests: 12,
+    maxGuests: 18,
+    imageUrl: '/images/live/cake-18cm.jpeg',
     timeNote: 'Estimasi 5 sampai 6 jam',
-    description: 'Custom cake ukuran 18 cm untuk momen bersama keluarga. Tolong gunakan pengiriman mobil atau ambil langsung di tempat.',
+    description: 'Custom cake 18 cm untuk momen ramai bersama keluarga atau tim kantor. Disarankan pengiriman mobil atau self pick-up.',
   },
   {
     id: 'cake-custom',
     category: 'Cake',
-    name: 'Custom Cake Ukuran Khusus',
-    sizeLabel: 'Custom Size',
-    basePrice: 200000,
-    priceLabel: 'Mulai Rp200.000++',
+    name: 'Custom Cake · 20 cm ke atas / Tier',
+    tag: 'Konsultasi',
+    sizeLabel: '20 cm+ / Tier',
+    basePrice: 0,
+    priceLabel: 'Harga via konsultasi',
     needsCar: true,
-    imageUrl: '/images/pricelist/cake-custom.jpg',
-    timeNote: 'Estimasi 5 sampai 6 jam',
-    description: 'Custom cake ukuran besar atau bertingkat mulai dari Rp200.000 ke atas. Tolong gunakan pengiriman mobil atau ambil langsung di tempat.',
+    consultationOnly: true,
+    servingsLabel: '20+ orang',
+    minGuests: 15,
+    maxGuests: 50,
+    imageUrl: '/images/live/gallery-lily-princess.jpeg',
+    timeNote: 'Estimasi 5 sampai 6+ jam',
+    description: 'Ukuran besar dan kue bertingkat (tier) menyesuaikan desain. Konsultasikan langsung agar kami bantu hitung harga pastinya.',
   },
   {
     id: 'cookie-12',
     category: 'Cookies',
-    name: 'Custom Cookie 12 cm (Bento)',
-    sizeLabel: '12 cm (Bento)',
+    name: 'Custom Cookie · Bento 12 cm',
+    tag: 'Bento',
+    sizeLabel: 'Bento 12 cm',
     basePrice: 45000,
     needsCar: false,
-    imageUrl: '/images/pricelist/cookie-12cm.jpg',
+    consultationOnly: false,
+    servingsLabel: '1 - 4 orang',
+    minGuests: 1,
+    maxGuests: 4,
+    imageUrl: '/images/live/cookie-12cm.jpeg',
     timeNote: 'Estimasi 1 sampai 2 jam',
-    description: 'Bento soft cookie ukuran 12 cm dengan enam pilihan rasa, sudah termasuk pisau kue dan kartu ucapan gratis.',
+    description: 'Cookie cake tebal dan chewy ukuran bento 12 cm dengan 6 pilihan rasa dan opsi filling. Termasuk pisau dan kartu ucapan.',
   },
   {
     id: 'cookie-18',
     category: 'Cookies',
-    name: 'Custom Cookie 18 cm (Giant)',
-    sizeLabel: '18 cm (Giant)',
+    name: 'Custom Cookie · Giant 18 cm',
+    tag: 'Giant',
+    sizeLabel: 'Giant 18 cm',
     basePrice: 78000,
     needsCar: false,
-    imageUrl: '/images/pricelist/cookie-18cm.jpg',
+    consultationOnly: false,
+    servingsLabel: '5 - 10 orang',
+    minGuests: 5,
+    maxGuests: 10,
+    imageUrl: '/images/live/cookie-18cm.jpeg',
     timeNote: 'Estimasi 1,5 sampai 2 jam',
-    description: 'Giant soft cookie ukuran 18 cm dengan dekorasi custom, sudah termasuk pisau kue dan kartu ucapan gratis.',
+    description: 'Giant soft cookie cake 18 cm dengan dekorasi buttercream dan tulisan bebas. Tersedia 6 varian rasa.',
   },
   {
     id: 'cookie-custom',
     category: 'Cookies',
-    name: 'Custom Cookie Ukuran Khusus',
-    sizeLabel: 'Custom Size',
-    basePrice: 150000,
-    priceLabel: 'Mulai Rp150.000++',
+    name: 'Custom Cookie · Custom / Jumbo',
+    tag: 'Konsultasi',
+    sizeLabel: 'Custom / Jumbo',
+    basePrice: 0,
+    priceLabel: 'Harga via konsultasi',
     needsCar: false,
-    imageUrl: '/images/pricelist/cookie-custom.jpg',
+    consultationOnly: true,
+    servingsLabel: '10+ orang',
+    minGuests: 10,
+    maxGuests: 30,
+    imageUrl: '/images/live/gallery-giant-cookie.jpeg',
     timeNote: 'Estimasi 2 jam',
-    description: 'Custom cookie susun atau ukuran khusus mulai dari Rp150.000 ke atas dengan enam pilihan rasa.',
+    description: 'Ukuran jumbo atau susun sesuai permintaan khusus. Hubungi admin untuk estimasi harga dan desain terbaik.',
   },
   {
     id: 'mentai-10',
     category: 'Mentai Cake',
-    name: 'Custom Mentai Cake 10 cm',
+    name: 'Mentai Cake · 10 cm',
+    tag: '',
     sizeLabel: '10 cm',
     basePrice: 50000,
     chickenExtra: 5000,
     needsCar: false,
-    imageUrl: '/images/pricelist/mentai-10cm.jpg',
+    consultationOnly: false,
+    servingsLabel: '1 - 3 orang',
+    minGuests: 1,
+    maxGuests: 3,
+    imageUrl: '/images/live/mentai-10cm.jpeg',
     timeNote: 'Estimasi 1 sampai 1,5 jam',
-    description: 'Mentai cake gurih ukuran 10 cm dengan pilihan Crabstick Rp50.000 atau Chicken Rp55.000.',
+    description: 'Mentai cake gurih dengan topping melimpah. Pilihan Crabstick Rp 50.000 atau Chicken Rp 55.000.',
   },
   {
     id: 'mentai-14',
     category: 'Mentai Cake',
-    name: 'Custom Mentai Cake 14 cm',
+    name: 'Mentai Cake · 14 cm',
+    tag: '',
     sizeLabel: '14 cm',
     basePrice: 100000,
     chickenExtra: 10000,
     needsCar: true,
-    imageUrl: '/images/pricelist/mentai-14cm.jpg',
+    consultationOnly: false,
+    servingsLabel: '4 - 8 orang',
+    minGuests: 4,
+    maxGuests: 8,
+    imageUrl: '/images/live/mentai-14cm.jpeg',
     timeNote: 'Estimasi 1,5 sampai 2 jam',
-    description: 'Mentai cake gurih ukuran 14 cm dengan pilihan Crabstick Rp100.000 atau Chicken Rp110.000. Tolong gunakan mobil atau ambil langsung di tempat.',
+    description: 'Mentai cake gurih ukuran 14 cm. Pilihan Crabstick Rp 100.000 atau Chicken Rp 110.000. Disarankan self pick-up atau mobil.',
   },
 ];
 
-const CAKEVELYS_TAGLINE_2026 = 'Custom Cake, Custom Cookie, dan Custom Mentai Cake di Banyumanik, Semarang.';
+const CAKEVELYS_TAGLINE_2026 = 'from our kitchen, to yours · Custom Cake, Custom Cookie & Mentai Cake Banyumanik, Semarang.';
 
 const CAKEVELYS_TERMS_2026 =
-  '1. Tolong jaga komitmen pemesanan dan hindari pembatalan sepihak.\n2. Semua pemesanan resmi dapat dilakukan lewat portal ini atau DM Instagram @cakevelys.\n3. Harga tertera belum termasuk biaya desain. Tolong tanyakan atau konsultasikan biaya desain terlebih dahulu.\n4. Semua desain dan gambar tidak bisa seratus persen sama dengan referensi karena produk dibuat secara handmade.\n5. Kami tidak menerima tambahan atau perubahan desain pada hari pengerjaan.\n6. Tolong lakukan pemesanan paling lambat satu hari sebelum acara. Pemesanan di hari yang sama tetap dapat dilayani sesuai ketersediaan stok.\n7. Ketahanan produk: Cake bertahan kurang lebih 5 hari di dalam kulkas, Cookies bertahan 2 minggu di dalam kulkas, dan Mentai Cake bertahan 1 hari di suhu ruang atau 2 hari di dalam kulkas.\n8. Untuk Cake ukuran 16 cm ke atas serta Mentai Cake ukuran 14 cm, tolong gunakan pengiriman mobil atau ambil langsung di tempat. Apabila tetap memilih pengiriman motor, segala kerusakan berada di luar tanggung jawab kami.\n9. Semua pembayaran yang sudah dilakukan bersifat lunas dan tidak dapat dibatalkan maupun dikembalikan.';
+  '1. Pemesanan melalui website ini, WhatsApp, atau DM Instagram @cakevelys. Mohon jaga komitmen pemesanan (no hit & run).\n2. Harga produk tertera belum termasuk design fee; biaya desain menyesuaikan tingkat kerumitan (Polos gratis, Minimalis +Rp 10.000, Karakter 2D +Rp 25.000, Full Custom/3D +Rp 50.000).\n3. Seluruh produk dibuat secara handmade sehingga desain dan gambar tidak bisa 100% identik dengan foto referensi.\n4. Pemesanan maksimal H-1 sebelum tanggal acara. Order di hari yang sama (Same-Day) menyesuaikan ketersediaan slot dapur.\n5. Tidak menerima tambahan atau perubahan desain pada hari-H pengerjaan.\n6. Ketahanan produk: Cake bertahan sekitar 5 hari di kulkas, Cookies 2 minggu, dan Mentai Cake 1 hari di suhu ruang atau 2 hari di kulkas.\n7. Cake ukuran 16 cm ke atas serta Mentai Cake 14 cm disarankan menggunakan pengiriman mobil atau self pick-up.\n8. Jika tetap memilih pengiriman motor untuk ukuran besar, kerusakan di luar tanggung jawab kami. Pembayaran lunas tidak dapat dibatalkan maupun dikembalikan.';
 
 const PRODUCT_TIME_ESTIMATES = {
-  Cake: { sederhana: 3.5, simple: 3.5, sedang: 4.5, rumit: 6.0 },
-  Cookies: { sederhana: 1.0, simple: 1.0, sedang: 1.5, rumit: 2.0 },
-  'Mentai Cake': { sederhana: 1.0, simple: 1.0, sedang: 1.5, rumit: 2.0 },
+  Cake: { polos: 3.0, sederhana: 3.5, simple: 3.5, minimalis: 4.0, sedang: 4.5, karakter_2d: 5.0, rumit: 6.0, full_3d: 6.0 },
+  Cookies: { polos: 1.0, sederhana: 1.0, simple: 1.0, minimalis: 1.25, sedang: 1.5, karakter_2d: 1.75, rumit: 2.0, full_3d: 2.0 },
+  'Mentai Cake': { polos: 1.0, sederhana: 1.0, simple: 1.0, minimalis: 1.25, sedang: 1.5, karakter_2d: 1.75, rumit: 2.0, full_3d: 2.0 },
 };
 
 function offsetDate(daysFromToday) {
@@ -206,19 +261,33 @@ function estimateHours(category, complexity = 'sedang') {
   return table[complexity] || 2;
 }
 
-const SECURITY_HEADERS = {
-  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+const BASE_SECURITY_HEADERS = {
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains; preload',
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
+  'X-Permitted-Cross-Domain-Policies': 'none',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Resource-Policy': 'same-origin',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
-  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
-  'Content-Security-Policy':
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
 };
 
-function withSecurityHeaders(response) {
+const BASE_CSP =
+  "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+
+function buildSecurityHeaders(isHttps = true) {
+  return {
+    ...BASE_SECURITY_HEADERS,
+    'Content-Security-Policy': isHttps ? `${BASE_CSP}; upgrade-insecure-requests` : BASE_CSP,
+  };
+}
+
+const SECURITY_HEADERS = buildSecurityHeaders(true);
+
+function withSecurityHeaders(response, isHttps = true) {
   const next = new Response(response.body, response);
-  for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
+  const headers = buildSecurityHeaders(isHttps);
+  for (const [key, value] of Object.entries(headers)) {
     if (!next.headers.has(key)) {
       next.headers.set(key, value);
     }
@@ -237,6 +306,57 @@ function json(data, status = 200) {
   });
 }
 
+function sanitizeText(value, maxLen = 300) {
+  return String(value ?? '')
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+    .trim()
+    .slice(0, maxLen);
+}
+
+const MAX_IMAGE_DATA_URL_LEN = 650000;
+const SAFE_RASTER_DATA_URL_RE = /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i;
+const ALLOWED_ORDER_STATUSES = new Set(['unprocessed', 'in_progress', 'ready_to_deliver', 'completed']);
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function sanitizeReferenceImage(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return { ok: true, value: '' };
+  if (/^data:/i.test(raw)) {
+    const compact = raw.replace(/\s+/g, '');
+    if (compact.length > MAX_IMAGE_DATA_URL_LEN) {
+      return { ok: false, status: 413, error: 'Ukuran foto referensi terlalu besar (maksimal ~480 KB setelah kompresi).' };
+    }
+    if (!SAFE_RASTER_DATA_URL_RE.test(compact)) {
+      return { ok: false, status: 400, error: 'Format foto referensi harus JPG, PNG, atau WEBP yang valid.' };
+    }
+    return { ok: true, value: compact };
+  }
+  if (/^(\/images\/|https:\/\/)/i.test(raw) && raw.length <= 500) {
+    return { ok: true, value: raw };
+  }
+  return { ok: false, status: 400, error: 'URL foto referensi tidak valid.' };
+}
+
+function sanitizeProofPayload(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return { ok: true, value: 'bukti-qris-unggah.jpg' };
+  if (/^data:/i.test(raw)) {
+    const compact = raw.replace(/\s+/g, '');
+    if (compact.length > MAX_IMAGE_DATA_URL_LEN) {
+      return { ok: false, status: 413, error: 'Ukuran foto bukti transfer terlalu besar (maksimal ~480 KB).' };
+    }
+    if (!SAFE_RASTER_DATA_URL_RE.test(compact)) {
+      return { ok: false, status: 400, error: 'Format bukti transfer harus gambar JPG, PNG, atau WEBP yang valid.' };
+    }
+    return { ok: true, value: compact };
+  }
+  if (/^javascript:/i.test(raw)) {
+    return { ok: false, status: 400, error: 'Referensi bukti transfer tidak valid.' };
+  }
+  const clean = sanitizeText(raw, 200).replace(/[<>]/g, '');
+  return { ok: true, value: clean || 'bukti-qris-unggah.jpg' };
+}
+
 function safeJsonParse(raw, fallback) {
   try {
     return raw ? JSON.parse(raw) : fallback;
@@ -245,9 +365,140 @@ function safeJsonParse(raw, fallback) {
   }
 }
 
+const DEFAULT_NAMIRA_PASS_HASH = 'cv256_45c5460b161da0e1199bd56460b72f4385ffa4a6ff730fb6cd6a73fe8b20a054';
+const DEFAULT_DAPUR_PASS_HASH = 'cv256_39d4546bab08b32c7b2283e5ed0bb26fb0a4937c39aabbafdcd2f852fc25f07c';
+const DEFAULT_OWNER_AUTH_HASH = 'cv256_3cdc3b16e6f5fad42dbf2935b6a55b159bf933476bac93999d0744457546db7f';
+
+function hashVendorSecret(plain) {
+  const input = `cv_vendor_2026::${String(plain || '')}`;
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < input.length; i += 1) {
+    const ch = input.charCodeAt(i);
+    h1 ^= ch;
+    h1 = Math.imul(h1, 0x01000193) >>> 0;
+    h2 ^= ch + (i + 1) * 31;
+    h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+  }
+  return `vhash_${h1.toString(16).padStart(8, '0')}${h2.toString(16).padStart(8, '0')}`;
+}
+
+async function sha256Hex(input) {
+  const bytes = new TextEncoder().encode(String(input || ''));
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+async function sha256VendorSecret(plain) {
+  const hex = await sha256Hex(`cv_sec_2026_v2::${String(plain || '')}`);
+  return `cv256_${hex}`;
+}
+
+function constantTimeEqual(a, b) {
+  const strA = String(a || '');
+  const strB = String(b || '');
+  const len = Math.max(strA.length, strB.length);
+  let diff = strA.length ^ strB.length;
+  for (let i = 0; i < len; i += 1) {
+    diff |= (strA.charCodeAt(i) || 0) ^ (strB.charCodeAt(i) || 0);
+  }
+  return diff === 0;
+}
+
+async function verifySecretHash(plain, storedHash) {
+  const target = String(storedHash || '').trim();
+  if (!target) return false;
+  if (target.startsWith('cv256_')) {
+    const computed = await sha256VendorSecret(plain);
+    return constantTimeEqual(computed, target);
+  }
+  if (target.startsWith('vhash_')) {
+    const computed = hashVendorSecret(plain);
+    return constantTimeEqual(computed, target);
+  }
+  return false;
+}
+
+function defaultVouchersForSlug() {
+  return [
+    {
+      id: 'vch-cakevelys10',
+      code: 'CAKEVELYS10',
+      percent: 10,
+      maxQuota: 25,
+      usedCount: 0,
+      active: true,
+      label: 'Diskon 10% subtotal produk',
+    },
+    {
+      id: 'vch-hemat15',
+      code: 'HEMAT15',
+      percent: 15,
+      maxQuota: 10,
+      usedCount: 0,
+      active: false,
+      label: 'Promo spesial akhir pekan 15%',
+    },
+  ];
+}
+
+function defaultVendorAccountsForSlug() {
+  return [
+    {
+      id: 'vacc-namira',
+      username: 'namira@cakevelys.id',
+      alias: 'cakevelys',
+      displayName: 'Kak Namira',
+      role: 'owner',
+      active: true,
+      passwordHash: DEFAULT_NAMIRA_PASS_HASH,
+    },
+    {
+      id: 'vacc-dapur',
+      username: 'dapur@cakevelys.id',
+      alias: 'admindapur',
+      displayName: 'Admin Dapur',
+      role: 'admin',
+      active: true,
+      passwordHash: DEFAULT_DAPUR_PASS_HASH,
+    },
+  ];
+}
+
+function sanitizeVendorAccount(acc) {
+  return {
+    id: acc.id,
+    username: acc.username,
+    alias: acc.alias || '',
+    displayName: acc.displayName,
+    role: acc.role === 'admin' ? 'admin' : 'owner',
+    active: acc.active !== false,
+  };
+}
+
+function getRawVendorAccounts(bizRow) {
+  if (bizRow?.vendor_accounts_json && String(bizRow.vendor_accounts_json).trim() !== '') {
+    const parsed = safeJsonParse(bizRow.vendor_accounts_json, null);
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      return parsed;
+    }
+  }
+  return defaultVendorAccountsForSlug(bizRow?.slug);
+}
+
+function getOwnerAuthHash(bizRow) {
+  if (bizRow?.owner_auth_hash && String(bizRow.owner_auth_hash).trim() !== '') {
+    return String(bizRow.owner_auth_hash).trim();
+  }
+  return DEFAULT_OWNER_AUTH_HASH;
+}
+
 function mapBusinessRow(row) {
   const isCakevelys = row.slug === 'cakevelys';
-  const handle = row.instagram_handle || (isCakevelys ? '@cakevelys' : '@dapurmelati.demo');
+  const handle = row.instagram_handle || '@cakevelys';
+  const rawAccounts = getRawVendorAccounts(row);
   return {
     id: row.id,
     name: row.name,
@@ -256,11 +507,13 @@ function mapBusinessRow(row) {
     ownerName: row.owner_name || '',
     instagramHandle: handle,
     instagram: handle.replace(/^@/, ''),
+    whatsappNumber: row.whatsapp_number || (isCakevelys ? '62895391631300' : ''),
     city: isCakevelys ? 'Banyumanik, Semarang' : 'Semarang',
     pickupAddress: isCakevelys
-      ? 'Banyumanik, Semarang (Cek "Cakevelys" di Google Maps)'
-      : 'Studio Dapur Melati (Simulasi Tenant B)',
-    mapsUrl: isCakevelys ? 'https://share.google/IE0uQyELsgOeJ95qe' : '',
+      ? 'Villa Krista Blok A5, Gedawang, Banyumanik, Kota Semarang 50266'
+      : 'Tembalang, Semarang',
+    mapsUrl: isCakevelys ? 'https://maps.app.goo.gl/2eSKTmAxVoww9qh16' : '',
+    hours: isCakevelys ? 'Senin - Minggu, 09.00 - 21.00 WIB' : 'Selasa - Minggu, 09.00 - 19.00 WIB',
     maxOrdersPerDay: Number(row.max_orders_per_day) || 5,
     maxHoursPerDay: Number(row.max_hours_per_day) || 9,
     paymentDeadlineHours: Number(row.payment_deadline_hours) || 6,
@@ -269,6 +522,11 @@ function mapBusinessRow(row) {
     bankFallbackInfo: row.bank_fallback_info || '',
     termsText: row.terms_text || '',
     catalog: safeJsonParse(row.catalog_json, []),
+    vouchers:
+      row.vouchers_json && String(row.vouchers_json).trim() !== ''
+        ? safeJsonParse(row.vouchers_json, defaultVouchersForSlug(row.slug))
+        : defaultVouchersForSlug(row.slug),
+    vendorAccounts: rawAccounts.map(sanitizeVendorAccount),
   };
 }
 
@@ -291,6 +549,7 @@ function mapOrderRow(row) {
     customerId: row.customer_id,
     customerName: row.customer_name,
     customerInstagram: row.customer_instagram || '-',
+    customerPhone: row.customer_phone || '',
     deliveryAddress: row.delivery_address || '',
     deliveryDate: row.delivery_date,
     deliveryTime: row.delivery_time || '13:00',
@@ -381,6 +640,7 @@ async function ensureTables(db) {
       tagline TEXT DEFAULT '',
       owner_name TEXT DEFAULT '',
       instagram_handle TEXT DEFAULT '',
+      whatsapp_number TEXT DEFAULT '',
       max_orders_per_day INTEGER NOT NULL DEFAULT 5,
       max_hours_per_day REAL NOT NULL DEFAULT 9,
       payment_deadline_hours INTEGER NOT NULL DEFAULT 6,
@@ -408,6 +668,8 @@ async function ensureTables(db) {
       customer_id TEXT,
       customer_name TEXT NOT NULL,
       customer_instagram TEXT DEFAULT '-',
+      customer_phone TEXT DEFAULT '',
+      delivery_address TEXT DEFAULT '',
       delivery_date TEXT NOT NULL,
       delivery_time TEXT DEFAULT '13:00',
       delivery_method TEXT DEFAULT 'Kurir Instant',
@@ -477,8 +739,48 @@ async function ensureTables(db) {
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     )`,
     `CREATE INDEX IF NOT EXISTS idx_purchases_business ON purchases (business_id)`,
+    `CREATE TABLE IF NOT EXISTS vendor_sessions (
+      token_hash TEXT PRIMARY KEY,
+      business_id TEXT NOT NULL,
+      account_id TEXT NOT NULL,
+      username TEXT NOT NULL,
+      display_name TEXT NOT NULL,
+      role TEXT NOT NULL,
+      expires_at INTEGER NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    )`,
+    `CREATE TABLE IF NOT EXISTS vendor_auth_attempts (
+      attempt_key TEXT PRIMARY KEY,
+      fail_count INTEGER NOT NULL DEFAULT 0,
+      locked_until INTEGER NOT NULL DEFAULT 0,
+      updated_at INTEGER NOT NULL DEFAULT 0
+    )`,
   ];
   await db.batch(statements.map((sql) => db.prepare(sql)));
+
+  const bizInfo = await db.prepare('PRAGMA table_info(businesses)').all();
+  const bizCols = new Set((bizInfo.results || []).map((col) => col.name));
+  if (!bizCols.has('whatsapp_number')) {
+    await db.prepare("ALTER TABLE businesses ADD COLUMN whatsapp_number TEXT DEFAULT ''").run();
+  }
+  if (!bizCols.has('vouchers_json')) {
+    await db.prepare("ALTER TABLE businesses ADD COLUMN vouchers_json TEXT DEFAULT ''").run();
+  }
+  if (!bizCols.has('vendor_accounts_json')) {
+    await db.prepare("ALTER TABLE businesses ADD COLUMN vendor_accounts_json TEXT DEFAULT ''").run();
+  }
+  if (!bizCols.has('owner_auth_hash')) {
+    await db.prepare("ALTER TABLE businesses ADD COLUMN owner_auth_hash TEXT DEFAULT ''").run();
+  }
+
+  const orderInfo = await db.prepare('PRAGMA table_info(orders)').all();
+  const orderCols = new Set((orderInfo.results || []).map((col) => col.name));
+  if (!orderCols.has('delivery_address')) {
+    await db.prepare("ALTER TABLE orders ADD COLUMN delivery_address TEXT DEFAULT ''").run();
+  }
+  if (!orderCols.has('customer_phone')) {
+    await db.prepare("ALTER TABLE orders ADD COLUMN customer_phone TEXT DEFAULT ''").run();
+  }
 }
 
 async function seedDemoData(db, forceReset = false) {
@@ -504,14 +806,7 @@ async function seedDemoData(db, forceReset = false) {
   const yesterday = offsetDate(-1);
 
   const cakevelysCatalog = CAKEVELYS_PRICELIST_2026;
-  const melatiCatalog = [
-    { id: 'cat-m1', category: 'Cake', name: 'Bento Cake 10 cm', basePrice: 75000, timeNote: '±2–3 jam' },
-    { id: 'cat-m2', category: 'Cookies', name: 'Soft Cookies Gift Box', basePrice: 65000, timeNote: '±1 jam' },
-  ];
-
   const termsCakevelys = CAKEVELYS_TERMS_2026;
-  const termsMelati =
-    '1. Pembayaran lunas di muka.\n2. Tidak melayani pembatalan sepihak.\n3. Ubah jadwal maksimal H-1.';
 
   await db.batch([
     db
@@ -521,57 +816,31 @@ async function seedDemoData(db, forceReset = false) {
       )
       .bind(
         'tenant-cakevelys-demo',
-        'Cakevelys (Demo Simulasi)',
+        'Cakevelys',
         'cakevelys',
         CAKEVELYS_TAGLINE_2026,
-        'Kak Namira (Simulasi)',
+        'Kak Namira',
         '@cakevelys',
         5,
         9,
         6,
         350000,
         DEMO_STATIC_QRIS,
-        'Transfer Bank Simulasi 0000-1234-5678 a.n. Cakevelys Demo',
+        'Rekening Cadangan BCA a.n. Cakevelys Studio',
         termsCakevelys,
         JSON.stringify(cakevelysCatalog)
       ),
-    db
-      .prepare(
-        `INSERT INTO businesses (id, name, slug, tagline, owner_name, instagram_handle, max_orders_per_day, max_hours_per_day, payment_deadline_hours, monthly_overhead_estimate, static_qris_string, bank_fallback_info, terms_text, catalog_json)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-      )
-      .bind(
-        'tenant-melati-demo',
-        'Dapur Melati (Demo Multi-Tenant B)',
-        'dapur-melati',
-        'Studio Bento Cake & Tart Rumahan (Contoh Tenant Lain)',
-        'Siti Simulasi',
-        '@dapurmelati.demo',
-        6,
-        10,
-        4,
-        250000,
-        DEMO_STATIC_QRIS,
-        'Transfer Bank Simulasi 9999-8888-7777 a.n. Dapur Melati Demo',
-        termsMelati,
-        JSON.stringify(melatiCatalog)
-      ),
 
-    // Customers (100% fiktif)
     db
       .prepare('INSERT INTO customers (id, business_id, name, instagram_handle, phone, notes) VALUES (?, ?, ?, ?, ?, ?)')
-      .bind('cust-1', 'tenant-cakevelys-demo', 'Rina Contoh', '@rina.contoh', '0812-0000-0101', 'Suka rasa cokelat tidak terlalu manis (data fiktif).'),
+      .bind('cust-1', 'tenant-cakevelys-demo', 'Nabila Putri', '@nabilaputri', '0812-3456-4821', 'Suka rasa cokelat tidak terlalu manis.'),
     db
       .prepare('INSERT INTO customers (id, business_id, name, instagram_handle, phone, notes) VALUES (?, ?, ?, ?, ?, ?)')
-      .bind('cust-2', 'tenant-cakevelys-demo', 'Budi Simulasi', '@budi.simulasi', '0812-0000-0102', 'Sering pesan untuk acara kantor (data fiktif).'),
+      .bind('cust-2', 'tenant-cakevelys-demo', 'Rafi Pratama', '@rafipratama', '0812-9876-1024', 'Sering pesan untuk acara kantor.'),
     db
       .prepare('INSERT INTO customers (id, business_id, name, instagram_handle, phone, notes) VALUES (?, ?, ?, ?, ?, ?)')
-      .bind('cust-3', 'tenant-cakevelys-demo', 'Dina Fiktif', '@dina.fiktif', '0812-0000-0103', 'Alergi kacang (data fiktif).'),
-    db
-      .prepare('INSERT INTO customers (id, business_id, name, instagram_handle, phone, notes) VALUES (?, ?, ?, ?, ?, ?)')
-      .bind('cust-m1', 'tenant-melati-demo', 'Andi Tenant B', '@andi.tenantb', '0813-0000-0201', 'Pelanggan contoh khusus Dapur Melati.'),
+      .bind('cust-3', 'tenant-cakevelys-demo', 'Tania Maharani', '@taniamhrn', '0813-7788-2319', 'Alergi kacang.'),
 
-    // Orders (100% fiktif)
     db
       .prepare(
         `INSERT INTO orders (id, business_id, order_code, customer_id, customer_name, customer_instagram, delivery_date, delivery_time, delivery_method, is_same_day, items_json, reference_image_url, pricing_json, payment_status, payment_deadline, payment_proof_name, order_status, reschedule_history_json, created_at)
@@ -582,30 +851,30 @@ async function seedDemoData(db, forceReset = false) {
         'tenant-cakevelys-demo',
         'CV-2026-001',
         'cust-1',
-        'Rina Contoh',
-        '@rina.contoh',
+        'Nabila Putri',
+        '@nabilaputri',
         tomorrow,
         '14:00',
-        'Kurir Instant',
+        'Ojol Mobil',
         0,
         JSON.stringify([
           {
             category: 'Cake',
             name: 'Custom Cake 16 cm',
-            flavor: 'Cokelat Belgian',
+            flavor: 'Chocolate Sponge Cake',
             size: '16 cm',
-            inscription: 'Happy Birthday Rina',
-            cakeText: 'Happy Birthday Rina',
+            inscription: 'Happy Birthday Nabila',
+            cakeText: 'Happy Birthday Nabila',
             complexity: 'rumit',
             estimatedHours: 6,
             addonsNote: 'Lilin angka + topper pita',
           },
         ]),
         '',
-        JSON.stringify({ basePrice: 150000, designFee: 50000, deliveryFee: 25000, addonsFee: 15000, total: 240000 }),
+        JSON.stringify({ basePrice: 150000, designFee: 35000, deliveryFee: 25000, addonsFee: 12000, total: 222000 }),
         'waiting_verification',
         `${today} 21:00`,
-        'bukti-qris-simulasi-001.jpg',
+        'bukti-qris-001.jpg',
         'unprocessed',
         '[]',
         `${today} 10:15`
@@ -620,30 +889,30 @@ async function seedDemoData(db, forceReset = false) {
         'tenant-cakevelys-demo',
         'CV-2026-002',
         'cust-2',
-        'Budi Simulasi',
-        '@budi.simulasi',
+        'Rafi Pratama',
+        '@rafipratama',
         tomorrow,
         '10:00',
-        'Ambil Sendiri (Pick-up)',
+        'Self Pick Up (Banyumanik)',
         0,
         JSON.stringify([
           {
             category: 'Cake',
             name: 'Custom Cake 14 cm',
-            flavor: 'Vanilla Berry',
+            flavor: 'Redvelvet Sponge Cake',
             size: '14 cm',
-            inscription: 'Congrats Tim 3!',
-            cakeText: 'Congrats Tim 3!',
+            inscription: 'Congrats Tim!',
+            cakeText: 'Congrats Tim!',
             complexity: 'sedang',
             estimatedHours: 4.5,
-            addonsNote: 'Lilin spiral',
+            addonsNote: 'Lilin kue',
           },
         ]),
         '',
-        JSON.stringify({ basePrice: 140000, designFee: 35000, deliveryFee: 0, addonsFee: 10000, total: 185000 }),
+        JSON.stringify({ basePrice: 110000, designFee: 15000, deliveryFee: 0, addonsFee: 2000, total: 127000 }),
         'paid',
         `${yesterday} 20:00`,
-        'bukti-qris-simulasi-002.jpg',
+        'bukti-qris-002.jpg',
         'in_progress',
         '[]',
         `${yesterday} 14:20`
@@ -658,30 +927,30 @@ async function seedDemoData(db, forceReset = false) {
         'tenant-cakevelys-demo',
         'CV-2026-003',
         'cust-3',
-        'Dina Fiktif',
-        '@dina.fiktif',
+        'Tania Maharani',
+        '@taniamhrn',
         today,
         '17:00',
-        'Kurir Instant',
+        'Ojol Mobil',
         1,
         JSON.stringify([
           {
             category: 'Mentai Cake',
-            name: 'Mentai Cake Custom',
-            flavor: 'Salmon Mentai Pedas Sedang',
-            size: '16 cm',
+            name: 'Custom Mentai Cake 14 cm',
+            flavor: 'Chicken',
+            size: '14 cm',
             inscription: 'Happy Anniversary',
             cakeText: 'Happy Anniversary',
-            complexity: 'sederhana',
+            complexity: 'simple',
             estimatedHours: 1.5,
             addonsNote: 'Tanpa kacang',
           },
         ]),
         '',
-        JSON.stringify({ basePrice: 120000, designFee: 15000, deliveryFee: 20000, addonsFee: 0, total: 155000 }),
+        JSON.stringify({ basePrice: 110000, designFee: 0, deliveryFee: 25000, addonsFee: 0, total: 135000 }),
         'paid',
         `${today} 12:30`,
-        'bukti-qris-simulasi-003.jpg',
+        'bukti-qris-003.jpg',
         'ready_to_deliver',
         '[]',
         `${today} 11:00`
@@ -696,30 +965,30 @@ async function seedDemoData(db, forceReset = false) {
         'tenant-cakevelys-demo',
         'CV-2026-004',
         'cust-1',
-        'Rina Contoh',
-        '@rina.contoh',
+        'Nabila Putri',
+        '@nabilaputri',
         yesterday,
         '15:00',
-        'Kurir Instant',
+        'Ojol Motor',
         0,
         JSON.stringify([
           {
             category: 'Cookies',
-            name: 'Decorated Cookies Box',
-            flavor: 'Butter Vanilla',
-            size: 'Isi 12 pcs',
+            name: 'Custom Cookie 18 cm (Giant)',
+            flavor: 'Choco Paradise',
+            size: '18 cm (Giant)',
             inscription: 'Thank You',
             cakeText: 'Thank You',
             complexity: 'sedang',
             estimatedHours: 1.5,
-            addonsNote: 'Pita merah muda',
+            addonsNote: 'Kartu ucapan khusus',
           },
         ]),
         '',
-        JSON.stringify({ basePrice: 85000, designFee: 25000, deliveryFee: 20000, addonsFee: 5000, total: 135000 }),
+        JSON.stringify({ basePrice: 88000, designFee: 15000, deliveryFee: 15000, addonsFee: 0, total: 118000 }),
         'paid',
         `${offsetDate(-3)} 19:00`,
-        'bukti-qris-simulasi-004.jpg',
+        'bukti-qris-004.jpg',
         'completed',
         '[]',
         `${offsetDate(-3)} 13:00`
@@ -734,71 +1003,33 @@ async function seedDemoData(db, forceReset = false) {
         'tenant-cakevelys-demo',
         'CV-2026-005',
         'cust-2',
-        'Budi Simulasi',
-        '@budi.simulasi',
+        'Rafi Pratama',
+        '@rafipratama',
         dayAfter,
         '13:00',
-        'Kurir Instant',
+        'Ojol Mobil',
         0,
         JSON.stringify([
           {
             category: 'Cake',
-            name: 'Custom Cake 16 cm',
-            flavor: 'Red Velvet',
-            size: '16 cm',
+            name: 'Custom Cake 18 cm',
+            flavor: 'Redvelvet Sponge Cake',
+            size: '18 cm',
             inscription: 'HBD Pak Budi',
             cakeText: 'HBD Pak Budi',
             complexity: 'sedang',
-            estimatedHours: 4.5,
+            estimatedHours: 5.0,
             addonsNote: 'Topper emas',
           },
         ]),
         '',
-        JSON.stringify({ basePrice: 155000, designFee: 40000, deliveryFee: 25000, addonsFee: 15000, total: 235000 }),
+        JSON.stringify({ basePrice: 180000, designFee: 15000, deliveryFee: 25000, addonsFee: 10000, total: 230000 }),
         'pending_payment',
         `${today} 22:00`,
         '',
         'unprocessed',
         '[]',
         `${today} 16:00`
-      ),
-    db
-      .prepare(
-        `INSERT INTO orders (id, business_id, order_code, customer_id, customer_name, customer_instagram, delivery_date, delivery_time, delivery_method, is_same_day, items_json, reference_image_url, pricing_json, payment_status, payment_deadline, payment_proof_name, order_status, reschedule_history_json, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-      )
-      .bind(
-        'ord-m1',
-        'tenant-melati-demo',
-        'DM-2026-001',
-        'cust-m1',
-        'Andi Tenant B',
-        '@andi.tenantb',
-        tomorrow,
-        '11:00',
-        'Ambil Sendiri',
-        0,
-        JSON.stringify([
-          {
-            category: 'Cake',
-            name: 'Bento Cake 10 cm',
-            flavor: 'Matcha',
-            size: '10 cm',
-            inscription: 'Semangat!',
-            cakeText: 'Semangat!',
-            complexity: 'sederhana',
-            estimatedHours: 2.5,
-            addonsNote: 'Sendok kayu',
-          },
-        ]),
-        '',
-        JSON.stringify({ basePrice: 75000, designFee: 15000, deliveryFee: 0, addonsFee: 5000, total: 95000 }),
-        'paid',
-        `${today} 18:00`,
-        'bukti-qris-melati-001.jpg',
-        'completed',
-        '[]',
-        `${yesterday} 09:00`
       ),
 
     // Complaints
@@ -813,11 +1044,11 @@ async function seedDemoData(db, forceReset = false) {
         'ord-4',
         'CV-2026-004',
         'cust-1',
-        'Rina Contoh',
-        'Salah Rasa / Detail',
-        'Contoh simulasi komplain kesalahan produksi (terpisah dari kebijakan tidak boleh batal).',
+        'Nabila Putri',
+        'Salah Detail Dekorasi',
+        'Tulisan pada kue sedikit kurang rapi saat diterima, diselesaikan dengan kompensasi 20%.',
         'refund_20',
-        22000,
+        20600,
         'resolved',
         yesterday
       ),
@@ -825,13 +1056,10 @@ async function seedDemoData(db, forceReset = false) {
     // Suppliers
     db
       .prepare('INSERT INTO suppliers (id, business_id, name, channel, lead_time_days, is_backup, contact, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind('sup-1', 'tenant-cakevelys-demo', 'Toko Bahan Kue Online Jaya (Simulasi)', 'online', 4, 0, 'Marketplace / Chat Toko Simulasi', 'Pemasok utama whip cream, cokelat compound, dan topper.'),
+      .bind('sup-1', 'tenant-cakevelys-demo', 'Toko Bahan Kue Jaya Semarang', 'online', 4, 0, 'Marketplace / WhatsApp Pemasok', 'Pemasok utama whip cream, cokelat compound, dan topper.'),
     db
       .prepare('INSERT INTO suppliers (id, business_id, name, channel, lead_time_days, is_backup, contact, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind('sup-2', 'tenant-cakevelys-demo', 'TBK Dekat Rumah (Cadangan)', 'offline', 0, 1, 'Kunjungan langsung', 'Pemasok cadangan untuk kebutuhan mendadak.'),
-    db
-      .prepare('INSERT INTO suppliers (id, business_id, name, channel, lead_time_days, is_backup, contact, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind('sup-m1', 'tenant-melati-demo', 'Supplier Bahan Melati (Simulasi)', 'offline', 0, 0, 'Toko Lokal Simulasi', 'Pemasok khusus Tenant B.'),
+      .bind('sup-2', 'tenant-cakevelys-demo', 'TBK Banyumanik (Cadangan)', 'offline', 0, 1, 'Kunjungan langsung', 'Pemasok cadangan untuk kebutuhan mendadak.'),
 
     // Inventory
     db
@@ -846,9 +1074,6 @@ async function seedDemoData(db, forceReset = false) {
     db
       .prepare('INSERT INTO inventory (id, business_id, name, unit, current_stock, min_threshold, primary_supplier_id, backup_supplier_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
       .bind('inv-4', 'tenant-cakevelys-demo', 'Mentega / Butter Unsalted', 'blok', 5, 2, 'sup-2', 'sup-1'),
-    db
-      .prepare('INSERT INTO inventory (id, business_id, name, unit, current_stock, min_threshold, primary_supplier_id, backup_supplier_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind('inv-m1', 'tenant-melati-demo', 'Box Bento Bagasse', 'pack', 3, 1, 'sup-m1', ''),
 
     // Purchases
     db
@@ -857,9 +1082,9 @@ async function seedDemoData(db, forceReset = false) {
         'pur-1',
         'tenant-cakevelys-demo',
         'sup-1',
-        'Toko Bahan Kue Online Jaya (Simulasi)',
+        'Toko Bahan Kue Jaya Semarang',
         offsetDate(-4),
-        'NOTA-SIM-2026-01',
+        'NOTA-2026-01',
         JSON.stringify([{ inventoryId: 'inv-2', name: 'Cokelat Compound Dark 1kg', qty: 3 }]),
         210000,
         'received'
@@ -870,52 +1095,80 @@ async function seedDemoData(db, forceReset = false) {
         'pur-2',
         'tenant-cakevelys-demo',
         'sup-1',
-        'Toko Bahan Kue Online Jaya (Simulasi)',
+        'Toko Bahan Kue Jaya Semarang',
         today,
-        'NOTA-SIM-2026-02',
+        'NOTA-2026-02',
         JSON.stringify([{ inventoryId: 'inv-1', name: 'Whipped Cream 1L', qty: 4 }]),
         220000,
         'ordered'
-      ),
-    db
-      .prepare('INSERT INTO purchases (id, business_id, supplier_id, supplier_name, date, receipt_number, items_json, total_cost, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(
-        'pur-m1',
-        'tenant-melati-demo',
-        'sup-m1',
-        'Supplier Bahan Melati (Simulasi)',
-        yesterday,
-        'NOTA-MELATI-01',
-        JSON.stringify([{ inventoryId: 'inv-m1', name: 'Box Bento Bagasse', qty: 2 }]),
-        60000,
-        'received'
       ),
   ]);
 }
 
 async function syncCakevelysPricelist2026(db) {
+  await db.batch([
+    db.prepare("DELETE FROM purchases WHERE business_id = 'tenant-melati-demo'"),
+    db.prepare("DELETE FROM inventory WHERE business_id = 'tenant-melati-demo'"),
+    db.prepare("DELETE FROM suppliers WHERE business_id = 'tenant-melati-demo'"),
+    db.prepare("DELETE FROM complaints WHERE business_id = 'tenant-melati-demo'"),
+    db.prepare("DELETE FROM orders WHERE business_id = 'tenant-melati-demo'"),
+    db.prepare("DELETE FROM customers WHERE business_id = 'tenant-melati-demo'"),
+    db.prepare("DELETE FROM businesses WHERE id = 'tenant-melati-demo'"),
+  ]);
+
   const row = await db
-    .prepare('SELECT catalog_json, static_qris_string FROM businesses WHERE id = ?')
+    .prepare('SELECT name, owner_name, whatsapp_number, catalog_json, static_qris_string FROM businesses WHERE id = ?')
     .bind('tenant-cakevelys-demo')
     .first();
   if (!row) return;
+
+  // Bersihkan label lama yang masih mengandung kata Simulasi/Fiktif/NOTA-SIM pada database D1 lokal
+  const legacyCheck = await db
+    .prepare(
+      `SELECT
+        (SELECT COUNT(*) FROM businesses WHERE name LIKE '%Simulasi%') +
+        (SELECT COUNT(*) FROM customers WHERE name LIKE '%Simulasi%' OR name LIKE '%Fiktif%' OR name LIKE '%Uji Coba%') +
+        (SELECT COUNT(*) FROM orders WHERE customer_name LIKE '%Simulasi%' OR customer_name LIKE '%Fiktif%' OR customer_name LIKE '%Uji Coba%' OR payment_proof_name LIKE '%simulasi%') +
+        (SELECT COUNT(*) FROM purchases WHERE receipt_number LIKE '%NOTA-SIM%') AS cnt`
+    )
+    .first();
+
+  if (Number(legacyCheck?.cnt || 0) > 0) {
+    await db.batch([
+      db.prepare(`UPDATE businesses SET name = 'Cakevelys', owner_name = 'Kak Namira', bank_fallback_info = 'Rekening Cadangan BCA a.n. Cakevelys Studio' WHERE id = 'tenant-cakevelys-demo'`),
+      db.prepare(`UPDATE customers SET name = 'Nabila Putri', instagram_handle = '@nabilaputri', phone = '0812-3456-4821', notes = 'Suka rasa cokelat tidak terlalu manis.' WHERE id = 'cust-1'`),
+      db.prepare(`UPDATE customers SET name = 'Rafi Pratama', instagram_handle = '@rafipratama', phone = '0812-9876-1024', notes = 'Sering pesan untuk acara kantor.' WHERE id = 'cust-2'`),
+      db.prepare(`UPDATE customers SET name = 'Tania Maharani', instagram_handle = '@taniamhrn', phone = '0813-7788-2319', notes = 'Alergi kacang.' WHERE id = 'cust-3'`),
+      db.prepare(`UPDATE orders SET customer_name = 'Nabila Putri', customer_instagram = '@nabilaputri', payment_proof_name = 'bukti-qris-001.jpg' WHERE id = 'ord-1'`),
+      db.prepare(`UPDATE orders SET customer_name = 'Nabila Putri', customer_instagram = '@nabilaputri', payment_proof_name = 'bukti-qris-004.jpg' WHERE id = 'ord-4'`),
+      db.prepare(`UPDATE orders SET customer_name = 'Rafi Pratama', customer_instagram = '@rafipratama', payment_proof_name = 'bukti-qris-002.jpg' WHERE id = 'ord-2'`),
+      db.prepare(`UPDATE orders SET customer_name = 'Rafi Pratama', customer_instagram = '@rafipratama' WHERE id = 'ord-5'`),
+      db.prepare(`UPDATE orders SET customer_name = 'Tania Maharani', customer_instagram = '@taniamhrn', payment_proof_name = 'bukti-qris-003.jpg' WHERE id = 'ord-3'`),
+      db.prepare(`UPDATE suppliers SET name = 'Toko Bahan Kue Jaya Semarang', contact = 'Marketplace / WhatsApp Pemasok' WHERE id = 'sup-1'`),
+      db.prepare(`UPDATE purchases SET receipt_number = 'NOTA-2026-01', supplier_name = 'Toko Bahan Kue Jaya Semarang' WHERE id = 'pur-1'`),
+      db.prepare(`UPDATE purchases SET receipt_number = 'NOTA-2026-02', supplier_name = 'Toko Bahan Kue Jaya Semarang' WHERE id = 'pur-2'`),
+      db.prepare(`UPDATE complaints SET customer_name = 'Nabila Putri', description = 'Tulisan pada kue sedikit kurang rapi saat diterima, diselesaikan dengan kompensasi 20%.' WHERE id = 'cmp-1'`),
+    ]);
+  }
+
   const catalog = safeJsonParse(row.catalog_json, []);
-  const has11WithImages =
+  const has11LiveImages =
     Array.isArray(catalog) &&
     catalog.length === 11 &&
-    String(catalog[0]?.imageUrl || '').startsWith('/images/pricelist/');
-  const needsUpgrade = !has11WithImages || String(row.static_qris_string || '').includes('JAKARTA');
+    String(catalog[0]?.imageUrl || '').startsWith('/images/live/');
+  const needsUpgrade = !has11LiveImages || !row.whatsapp_number || String(row.static_qris_string || '').includes('JAKARTA');
   if (!needsUpgrade) return;
 
   await db
     .prepare(
       `UPDATE businesses
-       SET tagline = ?, instagram_handle = ?, static_qris_string = ?, terms_text = ?, catalog_json = ?
+       SET tagline = ?, instagram_handle = ?, whatsapp_number = ?, static_qris_string = ?, terms_text = ?, catalog_json = ?
        WHERE id = ?`
     )
     .bind(
       CAKEVELYS_TAGLINE_2026,
       '@cakevelys',
+      row.whatsapp_number || '62895391631300',
       DEMO_STATIC_QRIS,
       CAKEVELYS_TERMS_2026,
       JSON.stringify(CAKEVELYS_PRICELIST_2026),
@@ -949,18 +1202,265 @@ async function fetchFullState(db) {
 }
 
 async function verifyTenantExists(db, businessId) {
+  await ensureTables(db);
   const row = await db.prepare('SELECT id, slug FROM businesses WHERE id = ?').bind(businessId).first();
   return row || null;
+}
+
+const VENDOR_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+const AUTH_WINDOW_MS = 10 * 60 * 1000;
+const AUTH_MAX_FAILS = 5;
+const AUTH_LOCKOUT_MS = 30 * 1000;
+
+function getClientIp(request) {
+  return (
+    request.headers.get('CF-Connecting-IP') ||
+    request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() ||
+    '127.0.0.1'
+  );
+}
+
+async function checkRateLimit(db, attemptKey) {
+  const row = await db
+    .prepare('SELECT fail_count, locked_until, updated_at FROM vendor_auth_attempts WHERE attempt_key = ?')
+    .bind(attemptKey)
+    .first();
+  if (row && Number(row.locked_until) > Date.now()) {
+    const retryAfterSec = Math.max(1, Math.ceil((Number(row.locked_until) - Date.now()) / 1000));
+    return { blocked: true, retryAfterSec, lockedUntil: Number(row.locked_until) };
+  }
+  return { blocked: false, row };
+}
+
+async function recordAuthFailure(db, attemptKey) {
+  const now = Date.now();
+  const row = await db
+    .prepare('SELECT fail_count, locked_until, updated_at FROM vendor_auth_attempts WHERE attempt_key = ?')
+    .bind(attemptKey)
+    .first();
+  const expiredWindow = !row || now - Number(row.updated_at || 0) > AUTH_WINDOW_MS || (Number(row.locked_until || 0) > 0 && Number(row.locked_until) <= now);
+  const nextCount = (expiredWindow ? 0 : Number(row.fail_count || 0)) + 1;
+  const locked = nextCount >= AUTH_MAX_FAILS;
+  const lockedUntil = locked ? now + AUTH_LOCKOUT_MS : 0;
+  const retryAfterSec = locked ? Math.ceil(AUTH_LOCKOUT_MS / 1000) : 0;
+  await db
+    .prepare(
+      `INSERT INTO vendor_auth_attempts (attempt_key, fail_count, locked_until, updated_at)
+       VALUES (?, ?, ?, ?)
+       ON CONFLICT(attempt_key) DO UPDATE SET
+         fail_count = excluded.fail_count,
+         locked_until = excluded.locked_until,
+         updated_at = excluded.updated_at`
+    )
+    .bind(attemptKey, nextCount, lockedUntil, now)
+    .run();
+  return { failCount: nextCount, locked, retryAfterSec, lockedUntil };
+}
+
+async function clearAuthFailures(db, attemptKey) {
+  await db.prepare('DELETE FROM vendor_auth_attempts WHERE attempt_key = ?').bind(attemptKey).run();
+}
+
+async function checkPublicWriteThrottle(db, request, scope, maxPerMinute = 20) {
+  await ensureTables(db);
+  const now = Date.now();
+  const windowMs = 60 * 1000;
+  const key = `pub::${getClientIp(request)}::${scope}`;
+  const row = await db
+    .prepare('SELECT fail_count, locked_until, updated_at FROM vendor_auth_attempts WHERE attempt_key = ?')
+    .bind(key)
+    .first();
+
+  if (row && Number(row.locked_until) > now) {
+    const retryAfterSec = Math.max(1, Math.ceil((Number(row.locked_until) - now) / 1000));
+    return {
+      ok: false,
+      response: json(
+        {
+          ok: false,
+          retryAfterSec,
+          error: `Terlalu banyak permintaan dalam 1 menit. Silakan coba lagi dalam ${retryAfterSec} detik.`,
+        },
+        429
+      ),
+    };
+  }
+
+  const expired = !row || now - Number(row.updated_at || 0) > windowMs;
+  const nextCount = (expired ? 0 : Number(row.fail_count || 0)) + 1;
+  const lockedUntil = nextCount > maxPerMinute ? now + windowMs : 0;
+
+  await db
+    .prepare(
+      `INSERT INTO vendor_auth_attempts (attempt_key, fail_count, locked_until, updated_at)
+       VALUES (?, ?, ?, ?)
+       ON CONFLICT(attempt_key) DO UPDATE SET
+         fail_count = excluded.fail_count,
+         locked_until = excluded.locked_until,
+         updated_at = excluded.updated_at`
+    )
+    .bind(key, nextCount, lockedUntil, now)
+    .run();
+
+  if (lockedUntil > now) {
+    return {
+      ok: false,
+      response: json(
+        {
+          ok: false,
+          retryAfterSec: 60,
+          error: 'Terlalu banyak permintaan dalam 1 menit. Silakan coba lagi dalam 60 detik.',
+        },
+        429
+      ),
+    };
+  }
+  return { ok: true };
+}
+
+function extractVendorToken(request) {
+  const direct = request.headers.get('X-Vendor-Token');
+  if (direct && direct.trim()) return direct.trim();
+  const authHeader = request.headers.get('Authorization') || '';
+  if (authHeader.toLowerCase().startsWith('bearer ')) {
+    return authHeader.slice(7).trim();
+  }
+  return '';
+}
+
+async function issueVendorSession(db, { businessId, account }) {
+  const now = Date.now();
+  await db.prepare('DELETE FROM vendor_sessions WHERE expires_at < ?').bind(now).run();
+  const rawToken = `cvtok_${crypto.randomUUID().replace(/-/g, '')}${crypto.randomUUID().replace(/-/g, '')}`;
+  const tokenHash = await sha256Hex(`cv_sess_2026::${rawToken}`);
+  const expiresAt = now + VENDOR_SESSION_TTL_MS;
+  const role = account.role === 'admin' ? 'admin' : 'owner';
+
+  await db
+    .prepare(
+      `INSERT INTO vendor_sessions (token_hash, business_id, account_id, username, display_name, role, expires_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`
+    )
+    .bind(tokenHash, businessId, account.id, account.username, account.displayName, role, expiresAt)
+    .run();
+
+  return {
+    token: rawToken,
+    accountId: account.id,
+    username: account.username,
+    displayName: account.displayName,
+    role,
+    businessId,
+    expiresAt,
+  };
+}
+
+async function requireVendorAuth(request, db, expectedBusinessId = null, { ownerOnly = false } = {}) {
+  await ensureTables(db);
+  const rawToken = extractVendorToken(request);
+  if (!rawToken) {
+    return {
+      ok: false,
+      response: json({ ok: false, error: 'Sesi login vendor diperlukan. Silakan masuk terlebih dahulu.' }, 401),
+    };
+  }
+
+  const tokenHash = await sha256Hex(`cv_sess_2026::${rawToken}`);
+  const sess = await db.prepare('SELECT * FROM vendor_sessions WHERE token_hash = ?').bind(tokenHash).first();
+  if (!sess || Number(sess.expires_at) <= Date.now()) {
+    if (sess) {
+      await db.prepare('DELETE FROM vendor_sessions WHERE token_hash = ?').bind(tokenHash).run();
+    }
+    return {
+      ok: false,
+      response: json({ ok: false, error: 'Sesi vendor tidak valid atau telah berakhir. Silakan login kembali.' }, 401),
+    };
+  }
+
+  const bizRow = await db.prepare('SELECT id, slug, vendor_accounts_json FROM businesses WHERE id = ?').bind(sess.business_id).first();
+  if (!bizRow) {
+    await db.prepare('DELETE FROM vendor_sessions WHERE token_hash = ?').bind(tokenHash).run();
+    return {
+      ok: false,
+      response: json({ ok: false, error: 'Toko vendor tidak ditemukan.' }, 401),
+    };
+  }
+
+  const rawAccounts = getRawVendorAccounts(bizRow);
+  const liveAcc = rawAccounts.find((a) => a.id === sess.account_id);
+  if (!liveAcc || liveAcc.active === false) {
+    await db.prepare('DELETE FROM vendor_sessions WHERE token_hash = ?').bind(tokenHash).run();
+    return {
+      ok: false,
+      response: json({ ok: false, error: 'Akun vendor tidak aktif atau telah dihapus.' }, 401),
+    };
+  }
+
+  const authoritativeRole = liveAcc.role === 'admin' ? 'admin' : 'owner';
+  if (expectedBusinessId && sess.business_id !== expectedBusinessId) {
+    return {
+      ok: false,
+      response: json({ ok: false, error: 'Sesi vendor tidak memiliki akses ke toko ini.' }, 403),
+    };
+  }
+  if (ownerOnly && authoritativeRole !== 'owner') {
+    return {
+      ok: false,
+      response: json({ ok: false, error: 'Akses ditolak: tindakan ini hanya diizinkan untuk Pemilik Toko.' }, 403),
+    };
+  }
+
+  return {
+    ok: true,
+    session: {
+      accountId: liveAcc.id,
+      username: liveAcc.username,
+      displayName: liveAcc.displayName,
+      role: authoritativeRole,
+      businessId: sess.business_id,
+      expiresAt: Number(sess.expires_at),
+      tokenHash,
+    },
+  };
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const { pathname } = url;
+    const isHttps = url.protocol === 'https:';
 
     if (!pathname.startsWith('/api/')) {
       const assetRes = await env.ASSETS.fetch(request);
-      return withSecurityHeaders(assetRes);
+      return withSecurityHeaders(assetRes, isHttps);
+    }
+
+    const allowedMethods = new Set(['GET', 'HEAD', 'POST', 'PATCH']);
+    if (!allowedMethods.has(request.method)) {
+      return json({ ok: false, error: 'Metode HTTP tidak diizinkan.' }, 405);
+    }
+
+    const contentLength = Number(request.headers.get('Content-Length') || 0);
+    if (Number.isFinite(contentLength) && contentLength > 1000000) {
+      return json({ ok: false, error: 'Ukuran data melebihi batas maksimum keamanan (1 MB).' }, 413);
+    }
+
+    if (request.method === 'POST' || request.method === 'PATCH') {
+      const secFetchSite = (request.headers.get('Sec-Fetch-Site') || '').toLowerCase();
+      if (secFetchSite === 'cross-site') {
+        return json({ ok: false, error: 'Permintaan lintas-asal ditolak demi keamanan.' }, 403);
+      }
+      const originHeader = request.headers.get('Origin');
+      if (originHeader) {
+        try {
+          const originHost = new URL(originHeader).host;
+          if (originHost !== url.host) {
+            return json({ ok: false, error: 'Origin permintaan tidak sesuai dengan domain resmi.' }, 403);
+          }
+        } catch {
+          return json({ ok: false, error: 'Header Origin tidak valid.' }, 403);
+        }
+      }
     }
 
     try {
@@ -988,8 +1488,268 @@ export default {
         return json({ ok: true, database: 'Cloudflare D1', ...data });
       }
 
-      // 3. Reset data demo fiktif
+      // 2b. Autentikasi & Sesi Portal Vendor (Server-Side D1 + SHA-256 + Rate Limit)
+      if (pathname === '/api/vendor/session' && request.method === 'GET') {
+        const auth = await requireVendorAuth(request, db);
+        if (!auth.ok) return auth.response;
+        const { tokenHash: _ignored, ...safeSession } = auth.session;
+        return json({ ok: true, session: safeSession });
+      }
+
+      if (pathname === '/api/vendor/logout' && request.method === 'POST') {
+        await ensureTables(db);
+        const rawToken = extractVendorToken(request);
+        if (rawToken) {
+          const tokenHash = await sha256Hex(`cv_sess_2026::${rawToken}`);
+          await db.prepare('DELETE FROM vendor_sessions WHERE token_hash = ?').bind(tokenHash).run();
+        }
+        return json({ ok: true });
+      }
+
+      if (pathname === '/api/vendor/login' && request.method === 'POST') {
+        await seedDemoData(db, false);
+        await syncCakevelysPricelist2026(db);
+        const body = await request.json().catch(() => ({}));
+        const businessId = String(body.businessId || 'tenant-cakevelys-demo').trim();
+        const idClean = String(body.identifier || '').trim().toLowerCase();
+        const passClean = String(body.password || '');
+
+        if (!idClean || !passClean) {
+          return json({ ok: false, error: 'Masukkan username/email dan kata sandi vendor.' }, 400);
+        }
+
+        const attemptKey = `${getClientIp(request)}::login::${idClean}`;
+        const rate = await checkRateLimit(db, attemptKey);
+        if (rate.blocked) {
+          return json(
+            {
+              ok: false,
+              retryAfterSec: rate.retryAfterSec,
+              lockedUntil: rate.lockedUntil,
+              error: `Terlalu banyak percobaan gagal. Demi keamanan, akses dikunci sementara selama ${rate.retryAfterSec} detik.`,
+            },
+            429
+          );
+        }
+
+        const bizRow = await db.prepare('SELECT * FROM businesses WHERE id = ?').bind(businessId).first();
+        if (!bizRow) {
+          return json({ ok: false, error: 'Toko vendor tidak ditemukan.' }, 404);
+        }
+
+        const rawAccounts = getRawVendorAccounts(bizRow);
+        const matchedIdx = rawAccounts.findIndex(
+          (acc) =>
+            String(acc.username || '').trim().toLowerCase() === idClean ||
+            (acc.alias && String(acc.alias).trim().toLowerCase() === idClean)
+        );
+        const matched = matchedIdx >= 0 ? rawAccounts[matchedIdx] : null;
+        const passValid = matched ? await verifySecretHash(passClean, matched.passwordHash) : false;
+
+        if (!matched || !passValid) {
+          const fail = await recordAuthFailure(db, attemptKey);
+          if (fail.locked) {
+            return json(
+              {
+                ok: false,
+                retryAfterSec: fail.retryAfterSec,
+                lockedUntil: fail.lockedUntil,
+                error: `Terlalu banyak percobaan gagal. Demi keamanan, akses dikunci sementara selama ${fail.retryAfterSec} detik.`,
+              },
+              429
+            );
+          }
+          return json({ ok: false, error: 'Username/email atau kata sandi vendor tidak valid.' }, 401);
+        }
+
+        if (matched.active === false) {
+          return json({ ok: false, error: 'Akun vendor ini sedang dinonaktifkan oleh pemilik toko.' }, 403);
+        }
+
+        await clearAuthFailures(db, attemptKey);
+
+        if (String(matched.passwordHash || '').startsWith('vhash_')) {
+          const upgraded = rawAccounts.map((acc, idx) =>
+            idx === matchedIdx ? { ...acc, passwordHash: null } : acc
+          );
+          upgraded[matchedIdx].passwordHash = await sha256VendorSecret(passClean);
+          await db
+            .prepare('UPDATE businesses SET vendor_accounts_json = ? WHERE id = ?')
+            .bind(JSON.stringify(upgraded), businessId)
+            .run();
+        }
+
+        const session = await issueVendorSession(db, { businessId, account: matched });
+        return json({ ok: true, session });
+      }
+
+      if (pathname === '/api/vendor/register' && request.method === 'POST') {
+        await seedDemoData(db, false);
+        await syncCakevelysPricelist2026(db);
+        const body = await request.json().catch(() => ({}));
+        const businessId = String(body.businessId || 'tenant-cakevelys-demo').trim();
+        const authCodeClean = String(body.authCode || '').trim().toUpperCase();
+        const cleanName = String(body.displayName || '').trim();
+        const cleanUser = String(body.username || '').trim().toLowerCase();
+        const cleanPass = String(body.password || '');
+        const cleanRole = body.role === 'owner' ? 'owner' : 'admin';
+
+        const attemptKey = `${getClientIp(request)}::authcode::global`;
+        const rate = await checkRateLimit(db, attemptKey);
+        if (rate.blocked) {
+          return json(
+            {
+              ok: false,
+              retryAfterSec: rate.retryAfterSec,
+              lockedUntil: rate.lockedUntil,
+              error: `Terlalu banyak percobaan kode otorisasi gagal. Coba lagi dalam ${rate.retryAfterSec} detik.`,
+            },
+            429
+          );
+        }
+
+        const bizRow = await db.prepare('SELECT * FROM businesses WHERE id = ?').bind(businessId).first();
+        if (!bizRow) return json({ ok: false, error: 'Toko vendor tidak ditemukan.' }, 404);
+
+        const codeValid = await verifySecretHash(authCodeClean, getOwnerAuthHash(bizRow));
+        if (!codeValid) {
+          const fail = await recordAuthFailure(db, attemptKey);
+          if (fail.locked) {
+            return json(
+              {
+                ok: false,
+                retryAfterSec: fail.retryAfterSec,
+                lockedUntil: fail.lockedUntil,
+                error: `Terlalu banyak percobaan kode otorisasi gagal. Coba lagi dalam ${fail.retryAfterSec} detik.`,
+              },
+              429
+            );
+          }
+          return json(
+            { ok: false, error: 'Kode otorisasi pemilik toko tidak valid. Hubungi pemilik Cakevelys untuk akses pendaftaran.' },
+            403
+          );
+        }
+
+        if (cleanName.length < 2) return json({ ok: false, error: 'Nama vendor minimal 2 huruf.' }, 400);
+        if (cleanUser.length < 4 || /\s/.test(cleanUser)) {
+          return json({ ok: false, error: 'Username/email minimal 4 karakter tanpa spasi.' }, 400);
+        }
+        if (cleanPass.length < 6) return json({ ok: false, error: 'Kata sandi vendor minimal 6 karakter.' }, 400);
+
+        const rawAccounts = getRawVendorAccounts(bizRow);
+        if (
+          rawAccounts.some(
+            (acc) =>
+              String(acc.username || '').trim().toLowerCase() === cleanUser ||
+              (acc.alias && String(acc.alias).trim().toLowerCase() === cleanUser)
+          )
+        ) {
+          return json({ ok: false, error: `Username "${cleanUser}" sudah terdaftar pada toko ini.` }, 409);
+        }
+
+        const created = {
+          id: `vacc-${crypto.randomUUID().slice(0, 8)}`,
+          username: cleanUser,
+          alias: '',
+          displayName: cleanName,
+          role: cleanRole,
+          active: true,
+          passwordHash: await sha256VendorSecret(cleanPass),
+        };
+        const nextAccounts = [...rawAccounts, created];
+        await db
+          .prepare('UPDATE businesses SET vendor_accounts_json = ? WHERE id = ?')
+          .bind(JSON.stringify(nextAccounts), businessId)
+          .run();
+
+        await clearAuthFailures(db, attemptKey);
+        const session = await issueVendorSession(db, { businessId, account: created });
+        return json({
+          ok: true,
+          session,
+          vendorAccounts: nextAccounts.map(sanitizeVendorAccount),
+        }, 201);
+      }
+
+      if (pathname === '/api/vendor/reset-password' && request.method === 'POST') {
+        await seedDemoData(db, false);
+        await syncCakevelysPricelist2026(db);
+        const body = await request.json().catch(() => ({}));
+        const businessId = String(body.businessId || 'tenant-cakevelys-demo').trim();
+        const idClean = String(body.identifier || '').trim().toLowerCase();
+        const newPass = String(body.newPassword || '');
+        const authCodeClean = String(body.authCode || '').trim().toUpperCase();
+
+        const attemptKey = `${getClientIp(request)}::authcode::global`;
+        const rate = await checkRateLimit(db, attemptKey);
+        if (rate.blocked) {
+          return json(
+            {
+              ok: false,
+              retryAfterSec: rate.retryAfterSec,
+              lockedUntil: rate.lockedUntil,
+              error: `Terlalu banyak percobaan kode otorisasi gagal. Coba lagi dalam ${rate.retryAfterSec} detik.`,
+            },
+            429
+          );
+        }
+
+        const bizRow = await db.prepare('SELECT * FROM businesses WHERE id = ?').bind(businessId).first();
+        if (!bizRow) return json({ ok: false, error: 'Toko vendor tidak ditemukan.' }, 404);
+
+        const codeValid = await verifySecretHash(authCodeClean, getOwnerAuthHash(bizRow));
+        if (!codeValid) {
+          const fail = await recordAuthFailure(db, attemptKey);
+          if (fail.locked) {
+            return json(
+              {
+                ok: false,
+                retryAfterSec: fail.retryAfterSec,
+                lockedUntil: fail.lockedUntil,
+                error: `Terlalu banyak percobaan kode otorisasi gagal. Coba lagi dalam ${fail.retryAfterSec} detik.`,
+              },
+              429
+            );
+          }
+          return json({ ok: false, error: 'Kode otorisasi pemilik toko tidak valid.' }, 403);
+        }
+
+        if (!idClean) return json({ ok: false, error: 'Masukkan username/email vendor yang terdaftar.' }, 400);
+        if (newPass.length < 6) return json({ ok: false, error: 'Kata sandi baru minimal 6 karakter.' }, 400);
+
+        const rawAccounts = getRawVendorAccounts(bizRow);
+        const matchedIdx = rawAccounts.findIndex(
+          (acc) =>
+            String(acc.username || '').trim().toLowerCase() === idClean ||
+            (acc.alias && String(acc.alias).trim().toLowerCase() === idClean)
+        );
+        if (matchedIdx < 0) {
+          return json({ ok: false, error: 'Akun vendor tersebut belum terdaftar di toko ini.' }, 404);
+        }
+
+        const matched = rawAccounts[matchedIdx];
+        const nextHash = await sha256VendorSecret(newPass);
+        const nextAccounts = rawAccounts.map((acc, idx) =>
+          idx === matchedIdx ? { ...acc, passwordHash: nextHash } : acc
+        );
+        await db.batch([
+          db.prepare('UPDATE businesses SET vendor_accounts_json = ? WHERE id = ?').bind(JSON.stringify(nextAccounts), businessId),
+          db.prepare('DELETE FROM vendor_sessions WHERE account_id = ?').bind(matched.id),
+        ]);
+
+        await clearAuthFailures(db, attemptKey);
+        return json({
+          ok: true,
+          username: matched.username,
+          displayName: matched.displayName,
+        });
+      }
+
+      // 3. Reset data awal (khusus Pemilik Toko)
       if (pathname === '/api/reset-demo' && request.method === 'POST') {
+        const auth = await requireVendorAuth(request, db, null, { ownerOnly: true });
+        if (!auth.ok) return auth.response;
         await seedDemoData(db, true);
         const data = await fetchFullState(db);
         return json({ ok: true, ...data });
@@ -1026,21 +1786,154 @@ export default {
           });
         }
 
-        // PATCH /api/tenant/:businessId/settings
+        // POST /api/tenant/:businessId/vendor-accounts (khusus Pemilik Toko)
+        if (subPath === '/vendor-accounts' && request.method === 'POST') {
+          const auth = await requireVendorAuth(request, db, businessId, { ownerOnly: true });
+          if (!auth.ok) return auth.response;
+
+          const body = await request.json().catch(() => ({}));
+          const action = String(body.action || '').trim();
+          const current = await db.prepare('SELECT * FROM businesses WHERE id = ?').bind(businessId).first();
+          const rawAccounts = getRawVendorAccounts(current);
+
+          if (action === 'create') {
+            const cleanName = String(body.displayName || '').trim();
+            const cleanUser = String(body.username || '').trim().toLowerCase();
+            const cleanPass = String(body.password || '');
+            const cleanRole = body.role === 'owner' ? 'owner' : 'admin';
+            if (cleanName.length < 2) return json({ ok: false, error: 'Nama vendor minimal 2 huruf.' }, 400);
+            if (cleanUser.length < 4 || /\s/.test(cleanUser)) {
+              return json({ ok: false, error: 'Username/email minimal 4 karakter tanpa spasi.' }, 400);
+            }
+            if (cleanPass.length < 6) return json({ ok: false, error: 'Kata sandi vendor minimal 6 karakter.' }, 400);
+            if (
+              rawAccounts.some(
+                (acc) =>
+                  String(acc.username || '').trim().toLowerCase() === cleanUser ||
+                  (acc.alias && String(acc.alias).trim().toLowerCase() === cleanUser)
+              )
+            ) {
+              return json({ ok: false, error: `Username "${cleanUser}" sudah terdaftar pada toko ini.` }, 409);
+            }
+            const created = {
+              id: `vacc-${crypto.randomUUID().slice(0, 8)}`,
+              username: cleanUser,
+              alias: '',
+              displayName: cleanName,
+              role: cleanRole,
+              active: true,
+              passwordHash: await sha256VendorSecret(cleanPass),
+            };
+            const nextAccounts = [...rawAccounts, created];
+            await db
+              .prepare('UPDATE businesses SET vendor_accounts_json = ? WHERE id = ?')
+              .bind(JSON.stringify(nextAccounts), businessId)
+              .run();
+            return json({
+              ok: true,
+              account: sanitizeVendorAccount(created),
+              vendorAccounts: nextAccounts.map(sanitizeVendorAccount),
+            }, 201);
+          }
+
+          if (action === 'change-password') {
+            const targetId = String(body.accountId || '').trim();
+            const newPass = String(body.newPassword || '');
+            if (newPass.length < 6) return json({ ok: false, error: 'Kata sandi baru minimal 6 karakter.' }, 400);
+            const targetIdx = rawAccounts.findIndex((a) => a.id === targetId);
+            if (targetIdx < 0) return json({ ok: false, error: 'Akun vendor tidak ditemukan.' }, 404);
+            const nextHash = await sha256VendorSecret(newPass);
+            const nextAccounts = rawAccounts.map((acc, idx) =>
+              idx === targetIdx ? { ...acc, passwordHash: nextHash } : acc
+            );
+            await db.batch([
+              db.prepare('UPDATE businesses SET vendor_accounts_json = ? WHERE id = ?').bind(JSON.stringify(nextAccounts), businessId),
+              db.prepare('DELETE FROM vendor_sessions WHERE account_id = ? AND token_hash != ?').bind(targetId, auth.session.tokenHash),
+            ]);
+            return json({ ok: true, vendorAccounts: nextAccounts.map(sanitizeVendorAccount) });
+          }
+
+          if (action === 'toggle') {
+            const targetId = String(body.accountId || '').trim();
+            if (targetId === auth.session.accountId) {
+              return json({ ok: false, error: 'Tidak dapat menonaktifkan akun yang sedang login.' }, 400);
+            }
+            const target = rawAccounts.find((a) => a.id === targetId);
+            if (!target) return json({ ok: false, error: 'Akun vendor tidak ditemukan.' }, 404);
+            const nextActive = target.active === false;
+            const nextAccounts = rawAccounts.map((acc) =>
+              acc.id === targetId ? { ...acc, active: nextActive } : acc
+            );
+            const stmts = [
+              db.prepare('UPDATE businesses SET vendor_accounts_json = ? WHERE id = ?').bind(JSON.stringify(nextAccounts), businessId),
+            ];
+            if (!nextActive) {
+              stmts.push(db.prepare('DELETE FROM vendor_sessions WHERE account_id = ?').bind(targetId));
+            }
+            await db.batch(stmts);
+            return json({ ok: true, vendorAccounts: nextAccounts.map(sanitizeVendorAccount) });
+          }
+
+          if (action === 'delete') {
+            const targetId = String(body.accountId || '').trim();
+            if (targetId === auth.session.accountId) {
+              return json({ ok: false, error: 'Tidak dapat menghapus akun yang sedang login.' }, 400);
+            }
+            if (rawAccounts.length <= 1) {
+              return json({ ok: false, error: 'Minimal harus tersisa satu akun vendor aktif.' }, 400);
+            }
+            const nextAccounts = rawAccounts.filter((acc) => acc.id !== targetId);
+            await db.batch([
+              db.prepare('UPDATE businesses SET vendor_accounts_json = ? WHERE id = ?').bind(JSON.stringify(nextAccounts), businessId),
+              db.prepare('DELETE FROM vendor_sessions WHERE account_id = ?').bind(targetId),
+            ]);
+            return json({ ok: true, vendorAccounts: nextAccounts.map(sanitizeVendorAccount) });
+          }
+
+          if (action === 'rotate-auth-code') {
+            const currentPass = String(body.currentPassword || '');
+            const cleanNewCode = String(body.newAuthCode || '').trim().toUpperCase();
+            if (cleanNewCode.length < 6) {
+              return json({ ok: false, error: 'Kode otorisasi baru minimal 6 karakter.' }, 400);
+            }
+            const ownerAcc = rawAccounts.find((a) => a.id === auth.session.accountId);
+            const passOk = ownerAcc ? await verifySecretHash(currentPass, ownerAcc.passwordHash) : false;
+            if (!passOk) {
+              return json({ ok: false, error: 'Kata sandi pemilik saat ini salah.' }, 403);
+            }
+            const nextAuthHash = await sha256VendorSecret(cleanNewCode);
+            await db
+              .prepare('UPDATE businesses SET owner_auth_hash = ? WHERE id = ?')
+              .bind(nextAuthHash, businessId)
+              .run();
+            return json({ ok: true, vendorAccounts: rawAccounts.map(sanitizeVendorAccount) });
+          }
+
+          return json({ ok: false, error: 'Aksi manajemen akun vendor tidak dikenali.' }, 400);
+        }
+
+        // PATCH /api/tenant/:businessId/settings (vouchers: owner/admin; profil & QRIS: khusus owner)
         if (subPath === '/settings' && request.method === 'PATCH') {
-          const body = await request.json();
+          const body = await request.json().catch(() => ({}));
+          const bodyKeys = Object.keys(body || {});
+          const isVoucherOnlyPatch = bodyKeys.length > 0 && bodyKeys.every((k) => k === 'vouchers');
+          const auth = await requireVendorAuth(request, db, businessId, { ownerOnly: !isVoucherOnlyPatch });
+          if (!auth.ok) return auth.response;
+
           const current = await db.prepare('SELECT * FROM businesses WHERE id = ?').bind(businessId).first();
           await db
             .prepare(
               `UPDATE businesses
-               SET name = ?, tagline = ?, max_orders_per_day = ?, max_hours_per_day = ?,
+               SET name = ?, tagline = ?, whatsapp_number = ?, max_orders_per_day = ?, max_hours_per_day = ?,
                    payment_deadline_hours = ?, monthly_overhead_estimate = ?,
-                   static_qris_string = ?, bank_fallback_info = ?, terms_text = ?, catalog_json = ?
+                   static_qris_string = ?, bank_fallback_info = ?, terms_text = ?, catalog_json = ?,
+                   vouchers_json = ?
                WHERE id = ?`
             )
             .bind(
               body.name ?? current.name,
               body.tagline ?? current.tagline,
+              body.whatsappNumber ?? current.whatsapp_number ?? '',
               Number(body.maxOrdersPerDay ?? current.max_orders_per_day),
               Number(body.maxHoursPerDay ?? current.max_hours_per_day),
               Number(body.paymentDeadlineHours ?? current.payment_deadline_hours),
@@ -1049,6 +1942,7 @@ export default {
               body.bankFallbackInfo ?? current.bank_fallback_info,
               body.termsText ?? current.terms_text,
               body.catalog ? JSON.stringify(body.catalog) : current.catalog_json,
+              Array.isArray(body.vouchers) ? JSON.stringify(body.vouchers) : (current.vouchers_json || ''),
               businessId
             )
             .run();
@@ -1058,22 +1952,44 @@ export default {
 
         // POST /api/tenant/:businessId/orders
         if (subPath === '/orders' && request.method === 'POST') {
-          const body = await request.json();
+          const throttle = await checkPublicWriteThrottle(db, request, 'orders', 20);
+          if (!throttle.ok) return throttle.response;
+
+          const body = await request.json().catch(() => ({}));
+          if (!ISO_DATE_RE.test(String(body.deliveryDate || ''))) {
+            return json({ ok: false, error: 'Format tanggal pengiriman tidak valid (YYYY-MM-DD).' }, 400);
+          }
+          if (!Array.isArray(body.items) || body.items.length === 0 || body.items.length > 25) {
+            return json({ ok: false, error: 'Daftar item pesanan harus berisi 1 sampai 25 item.' }, 400);
+          }
+          const refImgCheck = sanitizeReferenceImage(body.referenceImageUrl);
+          if (!refImgCheck.ok) {
+            return json({ ok: false, error: refImgCheck.error }, refImgCheck.status);
+          }
+
+          const cleanCustomerName = sanitizeText(body.customerName, 100) || 'Pelanggan';
+          const cleanCustomerPhone = sanitizeText(body.customerPhone, 25);
+          const cleanCustomerIg = sanitizeText(body.customerInstagram, 60) || '-';
+          const cleanCustomerNotes = sanitizeText(body.customerNotes, 400);
+          const cleanDeliveryAddress = sanitizeText(body.deliveryAddress, 300);
+          const cleanDeliveryTime = sanitizeText(body.deliveryTime, 20) || '13:00';
+          const cleanDeliveryMethod = sanitizeText(body.deliveryMethod, 120) || 'Kurir Instant';
+
           const countRes = await db
             .prepare('SELECT COUNT(*) AS cnt FROM orders WHERE business_id = ?')
             .bind(businessId)
             .first();
           const orderNum = Number(countRes?.cnt || 0) + 1;
           const prefix = tenant.slug === 'cakevelys' ? 'CV' : 'TM';
-          const orderCode = body.orderCode || `${prefix}-2026-${String(orderNum).padStart(3, '0')}`;
-          const orderId = body.id || `ord-${crypto.randomUUID().slice(0, 8)}`;
+          const orderCode = sanitizeText(body.orderCode, 32) || `${prefix}-2026-${String(orderNum).padStart(3, '0')}`;
+          const orderId = sanitizeText(body.id, 48) || `ord-${crypto.randomUUID().slice(0, 8)}`;
 
-          let customerId = body.customerId;
+          let customerId = body.customerId ? sanitizeText(body.customerId, 48) : '';
           let createdCustomer = null;
           if (!customerId) {
-            const ig = String(body.customerInstagram || '-').trim();
-            const existingCust = body.customerPhone && body.customerPhone !== '-'
-              ? await db.prepare('SELECT * FROM customers WHERE business_id = ? AND phone = ?').bind(businessId, body.customerPhone).first()
+            const ig = cleanCustomerIg;
+            const existingCust = cleanCustomerPhone && cleanCustomerPhone !== '-'
+              ? await db.prepare('SELECT * FROM customers WHERE business_id = ? AND phone = ?').bind(businessId, cleanCustomerPhone).first()
               : (ig !== '-' ? await db.prepare('SELECT * FROM customers WHERE business_id = ? AND lower(instagram_handle) = lower(?)').bind(businessId, ig).first() : null);
             if (existingCust) {
               customerId = existingCust.id;
@@ -1081,24 +1997,58 @@ export default {
               customerId = `cust-${crypto.randomUUID().slice(0, 8)}`;
               await db
                 .prepare('INSERT INTO customers (id, business_id, name, instagram_handle, phone, notes) VALUES (?, ?, ?, ?, ?, ?)')
-                .bind(customerId, businessId, body.customerName || 'Pelanggan', ig, body.customerPhone || '-', body.customerNotes || '')
+                .bind(customerId, businessId, cleanCustomerName, ig, cleanCustomerPhone || '-', cleanCustomerNotes)
                 .run();
               createdCustomer = mapCustomerRow({
                 id: customerId,
                 business_id: businessId,
-                name: body.customerName || 'Pelanggan',
+                name: cleanCustomerName,
                 instagram_handle: ig,
-                phone: body.customerPhone || '-',
-                notes: body.customerNotes || '',
+                phone: cleanCustomerPhone || '-',
+                notes: cleanCustomerNotes,
               });
             }
           }
 
-          const basePrice = Number(body.pricing?.basePrice) || 0;
-          const designFee = Number(body.pricing?.designFee) || 0;
-          const deliveryFee = Number(body.pricing?.deliveryFee) || 0;
-          const addonsFee = Number(body.pricing?.addonsFee) || 0;
-          const pricing = { basePrice, designFee, deliveryFee, addonsFee, total: basePrice + designFee + deliveryFee + addonsFee };
+          const basePrice = Math.max(0, Number(body.pricing?.basePrice) || 0);
+          const designFee = Math.max(0, Number(body.pricing?.designFee) || 0);
+          const deliveryFee = Math.max(0, Number(body.pricing?.deliveryFee) || 0);
+          const addonsFee = Math.max(0, Number(body.pricing?.addonsFee) || 0);
+          const requestedVoucherCode = String(body.pricing?.voucherCode || '').trim().toUpperCase();
+          let voucherCode = '';
+          let discountAmount = 0;
+
+          if (requestedVoucherCode) {
+            const bizRow = await db
+              .prepare('SELECT slug, vouchers_json FROM businesses WHERE id = ?')
+              .bind(businessId)
+              .first();
+            const currentVouchers =
+              bizRow?.vouchers_json && String(bizRow.vouchers_json).trim() !== ''
+                ? safeJsonParse(bizRow.vouchers_json, defaultVouchersForSlug(bizRow?.slug))
+                : defaultVouchersForSlug(bizRow?.slug);
+            const matchedVoucher = currentVouchers.find(
+              (v) =>
+                String(v.code || '').toUpperCase() === requestedVoucherCode &&
+                v.active !== false &&
+                (Number(v.usedCount) || 0) < (Number(v.maxQuota) || 1)
+            );
+            if (matchedVoucher) {
+              voucherCode = requestedVoucherCode;
+              const maxAllowedDiscount = Math.round(((basePrice + designFee + addonsFee) * (Number(matchedVoucher.percent) || 0)) / 100);
+              discountAmount = Math.min(maxAllowedDiscount, Math.max(0, Number(body.pricing?.discountAmount) || maxAllowedDiscount));
+            }
+          }
+
+          const pricing = {
+            basePrice,
+            designFee,
+            deliveryFee,
+            addonsFee,
+            discountAmount,
+            voucherCode,
+            total: Math.max(0, basePrice + designFee + deliveryFee + addonsFee - discountAmount),
+          };
 
           const items = (body.items || []).map((item) => ({
             ...item,
@@ -1112,32 +2062,53 @@ export default {
 
           await db
             .prepare(
-              `INSERT INTO orders (id, business_id, order_code, customer_id, customer_name, customer_instagram, delivery_address, delivery_date, delivery_time, delivery_method, is_same_day, items_json, reference_image_url, pricing_json, payment_status, payment_deadline, payment_proof_name, order_status, reschedule_history_json, created_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+              `INSERT INTO orders (id, business_id, order_code, customer_id, customer_name, customer_instagram, customer_phone, delivery_address, delivery_date, delivery_time, delivery_method, is_same_day, items_json, reference_image_url, pricing_json, payment_status, payment_deadline, payment_proof_name, order_status, reschedule_history_json, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
             )
             .bind(
               orderId,
               businessId,
               orderCode,
               customerId,
-              body.customerName || 'Pelanggan',
-              body.customerInstagram || '-',
-              body.deliveryAddress || '',
+              cleanCustomerName,
+              cleanCustomerIg,
+              cleanCustomerPhone,
+              cleanDeliveryAddress,
               body.deliveryDate,
-              body.deliveryTime || '13:00',
-              body.deliveryMethod || 'Kurir Instant',
+              cleanDeliveryTime,
+              cleanDeliveryMethod,
               isSameDay,
               JSON.stringify(items),
-              body.referenceImageUrl || '',
+              refImgCheck.value,
               JSON.stringify(pricing),
               'pending_payment',
-              body.paymentDeadline || `${offsetDate(0)} 23:59`,
+              sanitizeText(body.paymentDeadline, 40) || `${offsetDate(0)} 23:59`,
               '',
               'unprocessed',
               '[]',
               createdAt
             )
             .run();
+
+          if (voucherCode) {
+            const bizRow = await db
+              .prepare('SELECT slug, vouchers_json FROM businesses WHERE id = ?')
+              .bind(businessId)
+              .first();
+            const currentVouchers =
+              bizRow?.vouchers_json && String(bizRow.vouchers_json).trim() !== ''
+                ? safeJsonParse(bizRow.vouchers_json, defaultVouchersForSlug(bizRow?.slug))
+                : defaultVouchersForSlug(bizRow?.slug);
+            const nextVouchers = currentVouchers.map((v) =>
+              String(v.code || '').toUpperCase() === voucherCode
+                ? { ...v, usedCount: (Number(v.usedCount) || 0) + 1 }
+                : v
+            );
+            await db
+              .prepare('UPDATE businesses SET vouchers_json = ? WHERE id = ?')
+              .bind(JSON.stringify(nextVouchers), businessId)
+              .run();
+          }
 
           const inserted = await db
             .prepare('SELECT * FROM orders WHERE id = ? AND business_id = ?')
@@ -1151,6 +2122,10 @@ export default {
         if (orderActionMatch && request.method === 'PATCH') {
           const orderId = decodeURIComponent(orderActionMatch[1]);
           const action = orderActionMatch[2];
+          if (action !== 'payment-proof') {
+            const auth = await requireVendorAuth(request, db, businessId);
+            if (!auth.ok) return auth.response;
+          }
           const body = await request.json().catch(() => ({}));
           const existing = await db
             .prepare('SELECT * FROM orders WHERE id = ? AND business_id = ?')
@@ -1159,9 +2134,18 @@ export default {
           if (!existing) return json({ ok: false, error: 'Pesanan tidak ditemukan pada toko ini.' }, 404);
 
           if (action === 'payment-proof') {
+            const throttle = await checkPublicWriteThrottle(db, request, 'proof', 20);
+            if (!throttle.ok) return throttle.response;
+            if (existing.payment_status === 'paid' || existing.payment_status === 'expired') {
+              return json({ ok: false, error: 'Bukti pembayaran tidak dapat diubah untuk pesanan yang sudah lunas atau kedaluwarsa.' }, 400);
+            }
+            const proofCheck = sanitizeProofPayload(body.proofName);
+            if (!proofCheck.ok) {
+              return json({ ok: false, error: proofCheck.error }, proofCheck.status);
+            }
             await db
               .prepare('UPDATE orders SET payment_proof_name = ?, payment_status = ? WHERE id = ? AND business_id = ?')
-              .bind(body.proofName || 'bukti-qris-unggah.jpg', 'waiting_verification', orderId, businessId)
+              .bind(proofCheck.value, 'waiting_verification', orderId, businessId)
               .run();
           } else if (action === 'verify') {
             await db
@@ -1176,21 +2160,28 @@ export default {
                 .run();
             }
           } else if (action === 'status') {
+            if (!ALLOWED_ORDER_STATUSES.has(String(body.nextStatus || ''))) {
+              return json({ ok: false, error: 'Status produksi pesanan tidak valid.' }, 400);
+            }
             await db
               .prepare('UPDATE orders SET order_status = ? WHERE id = ? AND business_id = ?')
               .bind(body.nextStatus, orderId, businessId)
               .run();
           } else if (action === 'reschedule') {
+            const nextDate = String(body.newDate || '').trim();
+            if (!ISO_DATE_RE.test(nextDate) || nextDate < offsetDate(1)) {
+              return json({ ok: false, error: 'Tanggal ubah jadwal harus berformat YYYY-MM-DD dan minimal H+1 (besok).' }, 400);
+            }
             const history = safeJsonParse(existing.reschedule_history_json, []);
             history.push({
               fromDate: existing.delivery_date,
-              toDate: body.newDate,
-              reason: body.reason || '',
+              toDate: nextDate,
+              reason: sanitizeText(body.reason, 240),
               changedAt: new Date().toISOString(),
             });
             await db
               .prepare('UPDATE orders SET delivery_date = ?, is_same_day = ?, reschedule_history_json = ? WHERE id = ? AND business_id = ?')
-              .bind(body.newDate, body.newDate === offsetDate(0) ? 1 : 0, JSON.stringify(history), orderId, businessId)
+              .bind(nextDate, nextDate === offsetDate(0) ? 1 : 0, JSON.stringify(history), orderId, businessId)
               .run();
           }
 
@@ -1203,6 +2194,8 @@ export default {
 
         // POST /api/tenant/:businessId/customers
         if (subPath === '/customers' && request.method === 'POST') {
+          const auth = await requireVendorAuth(request, db, businessId);
+          if (!auth.ok) return auth.response;
           const body = await request.json();
           const id = body.id || `cust-${crypto.randomUUID().slice(0, 8)}`;
           await db
@@ -1215,8 +2208,44 @@ export default {
 
         // POST /api/tenant/:businessId/complaints
         if (subPath === '/complaints' && request.method === 'POST') {
-          const body = await request.json();
-          const id = body.id || `cmp-${crypto.randomUUID().slice(0, 8)}`;
+          const optAuth = await requireVendorAuth(request, db, businessId);
+          const isVendor = optAuth.ok;
+          if (!isVendor) {
+            const throttle = await checkPublicWriteThrottle(db, request, 'complaints', 15);
+            if (!throttle.ok) return throttle.response;
+          }
+          const body = await request.json().catch(() => ({}));
+          const id = sanitizeText(body.id, 48) || `cmp-${crypto.randomUUID().slice(0, 8)}`;
+          const safeResType = body.resolutionType === 'remake' ? 'remake' : 'refund_20';
+          const orderRow = await db
+            .prepare('SELECT id, order_code, customer_id, customer_name, payment_status, pricing_json FROM orders WHERE id = ? AND business_id = ?')
+            .bind(sanitizeText(body.orderId, 64), businessId)
+            .first();
+
+          if (!isVendor) {
+            if (!orderRow) {
+              return json({ ok: false, error: 'Pesanan terkait komplain tidak ditemukan.' }, 404);
+            }
+            if (orderRow.payment_status !== 'paid') {
+              return json({ ok: false, error: 'Komplain produksi hanya berlaku untuk pesanan yang sudah terverifikasi Lunas.' }, 400);
+            }
+          }
+
+          let safeComp = isVendor ? Math.max(0, Number(body.compensationAmount) || 0) : 0;
+          if (!isVendor && safeResType === 'refund_20' && orderRow) {
+            const orderPricing = safeJsonParse(orderRow.pricing_json, {});
+            const eligibleBase = Math.max(0, Number(orderPricing.basePrice) || 0) + Math.max(0, Number(orderPricing.designFee) || 0);
+            safeComp = Math.round(eligibleBase * 0.2);
+          }
+
+          const safeStatus = isVendor ? (body.status === 'resolved' ? 'resolved' : 'open') : 'open';
+          const resolvedOrderId = orderRow ? orderRow.id : sanitizeText(body.orderId, 64);
+          const resolvedOrderCode = orderRow ? orderRow.order_code : sanitizeText(body.orderCode, 32);
+          const resolvedCustomerId = orderRow ? (orderRow.customer_id || '') : sanitizeText(body.customerId, 48);
+          const resolvedCustomerName = orderRow ? orderRow.customer_name : sanitizeText(body.customerName, 100);
+          const safeCategory = sanitizeText(body.category, 80) || 'Lainnya';
+          const safeDescription = sanitizeText(body.description, 800);
+
           await db
             .prepare(
               `INSERT INTO complaints (id, business_id, order_id, order_code, customer_id, customer_name, category, description, resolution_type, compensation_amount, status, created_at)
@@ -1225,15 +2254,15 @@ export default {
             .bind(
               id,
               businessId,
-              body.orderId,
-              body.orderCode,
-              body.customerId || '',
-              body.customerName,
-              body.category,
-              body.description || '',
-              body.resolutionType,
-              Number(body.compensationAmount) || 0,
-              body.status || 'open',
+              resolvedOrderId,
+              resolvedOrderCode,
+              resolvedCustomerId,
+              resolvedCustomerName,
+              safeCategory,
+              safeDescription,
+              safeResType,
+              safeComp,
+              safeStatus,
               offsetDate(0)
             )
             .run();
@@ -1244,6 +2273,8 @@ export default {
         // PATCH /api/tenant/:businessId/complaints/:id/resolve
         const cmpMatch = subPath.match(/^\/complaints\/([^/]+)\/resolve$/);
         if (cmpMatch && request.method === 'PATCH') {
+          const auth = await requireVendorAuth(request, db, businessId);
+          if (!auth.ok) return auth.response;
           const cmpId = decodeURIComponent(cmpMatch[1]);
           const body = await request.json().catch(() => ({}));
           const existing = await db
@@ -1252,8 +2283,14 @@ export default {
             .first();
           if (!existing) return json({ ok: false, error: 'Komplain tidak ditemukan.' }, 404);
           await db
-            .prepare('UPDATE complaints SET status = ?, compensation_amount = ? WHERE id = ? AND business_id = ?')
-            .bind('resolved', Number(body.compensationAmount ?? existing.compensation_amount), cmpId, businessId)
+            .prepare('UPDATE complaints SET status = ?, compensation_amount = ?, description = ? WHERE id = ? AND business_id = ?')
+            .bind(
+              'resolved',
+              Number(body.compensationAmount ?? existing.compensation_amount),
+              body.description ?? existing.description,
+              cmpId,
+              businessId
+            )
             .run();
           const updated = await db.prepare('SELECT * FROM complaints WHERE id = ? AND business_id = ?').bind(cmpId, businessId).first();
           return json({ ok: true, complaint: mapComplaintRow(updated) });
@@ -1261,6 +2298,8 @@ export default {
 
         // POST /api/tenant/:businessId/suppliers
         if (subPath === '/suppliers' && request.method === 'POST') {
+          const auth = await requireVendorAuth(request, db, businessId);
+          if (!auth.ok) return auth.response;
           const body = await request.json();
           const id = body.id || `sup-${crypto.randomUUID().slice(0, 8)}`;
           await db
@@ -1282,6 +2321,8 @@ export default {
 
         // POST /api/tenant/:businessId/inventory
         if (subPath === '/inventory' && request.method === 'POST') {
+          const auth = await requireVendorAuth(request, db, businessId);
+          if (!auth.ok) return auth.response;
           const body = await request.json();
           const id = body.id || `inv-${crypto.randomUUID().slice(0, 8)}`;
           await db
@@ -1304,6 +2345,8 @@ export default {
         // PATCH /api/tenant/:businessId/inventory/:itemId
         const invMatch = subPath.match(/^\/inventory\/([^/]+)$/);
         if (invMatch && request.method === 'PATCH') {
+          const auth = await requireVendorAuth(request, db, businessId);
+          if (!auth.ok) return auth.response;
           const itemId = decodeURIComponent(invMatch[1]);
           const body = await request.json();
           await db
@@ -1316,6 +2359,8 @@ export default {
 
         // POST /api/tenant/:businessId/purchases
         if (subPath === '/purchases' && request.method === 'POST') {
+          const auth = await requireVendorAuth(request, db, businessId);
+          if (!auth.ok) return auth.response;
           const body = await request.json();
           const id = body.id || `pur-${crypto.randomUUID().slice(0, 8)}`;
           const status = body.status || 'ordered';
@@ -1353,6 +2398,8 @@ export default {
         // PATCH /api/tenant/:businessId/purchases/:purchaseId/receive
         const purMatch = subPath.match(/^\/purchases\/([^/]+)\/receive$/);
         if (purMatch && request.method === 'PATCH') {
+          const auth = await requireVendorAuth(request, db, businessId);
+          if (!auth.ok) return auth.response;
           const purId = decodeURIComponent(purMatch[1]);
           const existing = await db
             .prepare('SELECT * FROM purchases WHERE id = ? AND business_id = ?')
@@ -1380,7 +2427,8 @@ export default {
 
       return json({ ok: false, error: 'Endpoint API tidak ditemukan.' }, 404);
     } catch (err) {
-      return json({ ok: false, error: err?.message || 'Terjadi kesalahan pada server Cloudflare Worker.' }, 500);
+      console.error('[cakevelys-worker-error]', err?.message || err);
+      return json({ ok: false, error: 'Terjadi gangguan internal pada server. Silakan coba beberapa saat lagi.' }, 500);
     }
   },
 };

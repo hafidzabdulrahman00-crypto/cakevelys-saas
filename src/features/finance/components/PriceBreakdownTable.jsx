@@ -35,7 +35,7 @@ export default function PriceBreakdownTable({ orders }) {
   return (
     <Card
       title="Transparansi 4 Komponen Harga per Pesanan"
-      subtitle="Rincian tagihan pesanan lunas — langsung dari data Order Admin."
+      subtitle="Rincian tagihan pesanan lunas langsung dari data Order Admin."
       action={
         <div className="row-gap">
           {FILTERS.map((item) => (

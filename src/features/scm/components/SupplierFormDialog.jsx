@@ -70,8 +70,8 @@ export default function SupplierFormDialog({ open, onClose, onSubmit }) {
           <div className="field">
             <label>Kanal Pemasok</label>
             <select className="select" value={form.channel} onChange={(event) => handleChannel(event.target.value)}>
-              <option value="offline">Offline — beli langsung</option>
-              <option value="online">Online — kirim 3–4 hari</option>
+              <option value="offline">Offline (beli langsung)</option>
+              <option value="online">Online (kirim 3 sampai 4 hari)</option>
             </select>
           </div>
           <div className="field">
@@ -120,8 +120,8 @@ export default function SupplierFormDialog({ open, onClose, onSubmit }) {
 
         <AlertBanner
           tone="info"
-          title="Data fiktif untuk simulasi"
-          description="Gunakan hanya nama dan kontak contoh. Dilarang memasukkan data pemasok asli Cakevelys."
+          title="Catatan kontak pemasok"
+          description="Simpan nama pemasok, kanal pengiriman, dan kontak yang diperlukan untuk pemesanan stok."
         />
       </form>
     </Modal>

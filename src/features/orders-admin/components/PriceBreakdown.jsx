@@ -41,7 +41,7 @@ export default function PriceBreakdown({ pricing = {} }) {
         </div>
       </div>
       <p style={{ marginTop: 10, fontSize: 11, color: 'var(--text-muted)' }}>
-        Full Payment di muka — tidak tersedia DP, pembatalan, atau refund untuk pesanan lunas.
+        Full Payment di muka; tidak tersedia DP, pembatalan, atau refund untuk pesanan lunas.
       </p>
     </div>
   );

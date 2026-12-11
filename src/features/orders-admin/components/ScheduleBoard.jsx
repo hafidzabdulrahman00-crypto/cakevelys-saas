@@ -41,7 +41,7 @@ export default function ScheduleBoard({ orders, getDailyLoad, selectedDate, onSe
           <Button size="sm" variant="ghost" onClick={() => setOffset((value) => Math.max(0, value - 7))} disabled={offset === 0}>
             <ChevronLeft size={15} />
           </Button>
-          <Badge tone="neutral">{formatDateId(days[0])} — {formatDateId(days[days.length - 1])}</Badge>
+          <Badge tone="neutral">{formatDateId(days[0])} - {formatDateId(days[days.length - 1])}</Badge>
           <Button size="sm" variant="ghost" onClick={() => setOffset((value) => value + 7)}>
             <ChevronRight size={15} />
           </Button>

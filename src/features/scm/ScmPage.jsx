@@ -16,6 +16,8 @@ import StockAdjustDialog from './components/StockAdjustDialog';
 import SupplierFormDialog from './components/SupplierFormDialog';
 import SupplierList from './components/SupplierList';
 import { isLowStock } from './utils';
+import { isBentoVariant } from '../../utils/uiVariant';
+import SegmentedControl from '../../components/SegmentedControl';
 
 export default function ScmPage() {
   const {
@@ -30,6 +32,8 @@ export default function ScmPage() {
     markPurchaseReceived,
   } = useStore();
 
+  const isBentoAdmin = isBentoVariant();
+  const [scmTab, setScmTab] = useState('inventory');
   const [notice, setNotice] = useState(null);
   const [stockTarget, setStockTarget] = useState(null);
   const [supplierOpen, setSupplierOpen] = useState(false);
@@ -90,11 +94,14 @@ export default function ScmPage() {
   };
 
   return (
-    <div className="stack-md">
+    <div className={`stack-md ${isBentoAdmin ? 'cb-admin-page' : ''}`.trim()}>
       <PageHeader
-        title="SCM — Pemasok, Pembelian & Stok Terbaca"
-        subtitle={`Pemantauan bahan baku, nota belanja, dan pemasok untuk ${currentTenant.name}.`}
-        module="SCM • Anggota 4"
+        title={isBentoAdmin ? 'Stok Bahan' : 'Stok Bahan, Pemasok & Nota Belanja'}
+        subtitle={
+          isBentoAdmin
+            ? 'Stok bertambah saat nota belanja ditandai Diterima'
+            : `Pemantauan bahan baku, nota belanja, dan pemasok untuk ${currentTenant.name}.`
+        }
         actions={
           <>
             <Button size="sm" variant="secondary" onClick={() => setSupplierOpen(true)}>
@@ -120,50 +127,105 @@ export default function ScmPage() {
         />
       )}
 
-      <AlertBanner
-        tone="warning"
-        title="Aturan Stok Cakevelys"
-        description="Stok TIDAK dikurangi otomatis oleh resep kue (resep belum tervalidasi). Stok bertambah hanya saat nota pembelian ditandai Diterima. Bahan dengan stok ≤ batas minimum otomatis berpenanda Stok Menipis."
-      />
+      {!isBentoAdmin && (
+        <AlertBanner
+          tone="warning"
+          title="Aturan Stok Cakevelys"
+          description="Stok TIDAK dikurangi otomatis oleh resep kue (resep belum tervalidasi). Stok bertambah hanya saat nota pembelian ditandai Diterima. Bahan dengan stok ≤ batas minimum otomatis berpenanda Stok Menipis."
+        />
+      )}
 
-      <div className="grid-4">
-        <StatCard label="Jenis Bahan" value={stats.materials} hint="Terdaftar di dapur" icon={<Package size={17} />} />
-        <StatCard
-          label="Stok Menipis"
-          value={stats.lowStock}
-          hint="Perlu segera dipesan"
-          icon={<AlertTriangle size={17} />}
-        />
-        <StatCard
-          label="Pemasok"
-          value={suppliers.length}
-          hint={`${stats.primarySuppliers} utama · ${stats.backupSuppliers} cadangan`}
-          icon={<Users size={17} />}
-        />
-        <StatCard
-          label="Nota Diterima"
-          value={stats.receivedCount}
-          hint={`${formatRupiah(stats.receivedTotal)} · ${stats.orderedCount} menunggu`}
-          icon={<ClipboardList size={17} />}
-        />
+      <div className={isBentoAdmin ? 'cb-admin-grid' : 'grid-4'}>
+        <div className={isBentoAdmin ? 'cb-admin-span-3' : undefined}>
+          <StatCard
+            label={isBentoAdmin ? 'Bahan Baku' : 'Jenis Bahan'}
+            value={stats.materials}
+            hint={isBentoAdmin ? undefined : 'Terdaftar di dapur'}
+            icon={isBentoAdmin ? undefined : <Package size={17} />}
+          />
+        </div>
+        <div className={isBentoAdmin ? 'cb-admin-span-3' : undefined}>
+          <StatCard
+            label="Stok Menipis"
+            value={stats.lowStock}
+            hint={isBentoAdmin ? undefined : 'Perlu segera dipesan'}
+            icon={isBentoAdmin ? undefined : <AlertTriangle size={17} />}
+          />
+        </div>
+        <div className={isBentoAdmin ? 'cb-admin-span-3' : undefined}>
+          <StatCard
+            label="Pemasok"
+            value={suppliers.length}
+            hint={isBentoAdmin ? `${stats.primarySuppliers} utama` : `${stats.primarySuppliers} utama · ${stats.backupSuppliers} cadangan`}
+            icon={isBentoAdmin ? undefined : <Users size={17} />}
+          />
+        </div>
+        <div className={isBentoAdmin ? 'cb-admin-span-3' : undefined}>
+          <StatCard
+            label="Nota Diterima"
+            value={stats.receivedCount}
+            hint={isBentoAdmin ? formatRupiah(stats.receivedTotal) : `${formatRupiah(stats.receivedTotal)} · ${stats.orderedCount} menunggu`}
+            icon={isBentoAdmin ? undefined : <ClipboardList size={17} />}
+          />
+        </div>
       </div>
 
-      <InventoryList
-        inventory={inventory}
-        suppliers={suppliers}
-        onAdjust={setStockTarget}
-        onAdd={() => setInventoryOpen(true)}
-      />
+      {isBentoAdmin && (
+        <div className="cb-segmented-wrap">
+          <SegmentedControl
+            ariaLabel="Tampilan stok dan pengadaan"
+            value={scmTab}
+            onChange={setScmTab}
+            options={[
+              { id: 'inventory', label: `Stok Dapur (${inventory.length})` },
+              { id: 'purchases', label: `Nota Belanja (${purchases.length})` },
+              { id: 'suppliers', label: `Pemasok (${suppliers.length})` },
+            ]}
+          />
+        </div>
+      )}
 
-      <div className="grid-2">
-        <SupplierList suppliers={suppliers} onAdd={() => setSupplierOpen(true)} />
-        <PurchaseList
-          purchases={purchases}
-          suppliers={suppliers}
-          onReceive={handleReceive}
-          onAdd={() => setPurchaseOpen(true)}
-        />
-      </div>
+      {(!isBentoAdmin || scmTab === 'inventory') && (
+        <div key="scm-inventory" className={isBentoAdmin ? 'cb-tab-panel' : undefined}>
+          <InventoryList
+            inventory={inventory}
+            suppliers={suppliers}
+            minimal={isBentoAdmin}
+            onAdjust={setStockTarget}
+            onAdd={() => setInventoryOpen(true)}
+          />
+        </div>
+      )}
+
+      {!isBentoAdmin ? (
+        <div className="grid-2">
+          <SupplierList suppliers={suppliers} onAdd={() => setSupplierOpen(true)} />
+          <PurchaseList
+            purchases={purchases}
+            suppliers={suppliers}
+            onReceive={handleReceive}
+            onAdd={() => setPurchaseOpen(true)}
+          />
+        </div>
+      ) : (
+        <>
+          {scmTab === 'purchases' && (
+            <div key="scm-purchases" className="cb-tab-panel">
+              <PurchaseList
+                purchases={purchases}
+                suppliers={suppliers}
+                onReceive={handleReceive}
+                onAdd={() => setPurchaseOpen(true)}
+              />
+            </div>
+          )}
+          {scmTab === 'suppliers' && (
+            <div key="scm-suppliers" className="cb-tab-panel">
+              <SupplierList suppliers={suppliers} onAdd={() => setSupplierOpen(true)} />
+            </div>
+          )}
+        </>
+      )}
 
       <StockAdjustDialog
         open={Boolean(stockTarget)}
