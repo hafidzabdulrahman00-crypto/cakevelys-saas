@@ -109,7 +109,7 @@ export default function BentoHomePage({
   const pickupAddress = currentTenant.pickupAddress || CAKEVELYS_LIVE_INFO.pickupAddress;
   const waHref = buildWhatsAppUrl(
     currentTenant.whatsappNumber || CAKEVELYS_LIVE_INFO.whatsappNumber,
-    `Halo Admin ${currentTenant.name}, saya ingin konsultasi pesanan kue custom dari website Bento Edition.`
+    `Halo Admin ${currentTenant.name}, saya ingin konsultasi pesanan kue custom dari website Cakevelys.`
   );
 
   const lookbookWorks = useMemo(() => [...GALLERY_SHOWCASE, ...LOOKBOOK_EXTRAS], []);
@@ -135,7 +135,7 @@ export default function BentoHomePage({
       {
         category: 'Cake',
         title: 'Custom Cake',
-        desc: 'Sponge cake lembut Vanilla, Redvelvet, dan Chocolate dengan bentuk bulat atau hati.',
+        desc: 'Sponge cake lembut Vanilla, Red Velvet, dan Chocolate dengan bentuk bulat atau hati.',
         minPrice: minNonZero('Cake') || 58000,
         count: countCat('Cake') || 6,
         imageUrl: '/images/live/cake-18cm.jpeg',
@@ -202,8 +202,8 @@ export default function BentoHomePage({
             <span className="cv-slot-dot" aria-hidden="true" />
             <span>
               {tomorrowLoad.isFull
-                ? `Slot Produksi Besok Penuh (${tomorrowLoad.orderCount}/${tomorrowLoad.maxOrders} kuota)`
-                : `Slot Besok Tersedia: Sisa ${tomorrowLoad.remainingSlots} dari ${tomorrowLoad.maxOrders} kuota dapur`}
+                ? `Slot besok penuh (${tomorrowLoad.orderCount}/${tomorrowLoad.maxOrders})`
+                : `Slot besok: sisa ${tomorrowLoad.remainingSlots} dari ${tomorrowLoad.maxOrders} kuota`}
             </span>
           </div>
 
@@ -212,7 +212,7 @@ export default function BentoHomePage({
             Setiap perayaan layak jadi tak terlupakan.
           </h1>
           <p className="cb-hero-lead">
-            Custom cake, giant soft cookie, dan mentai cake buatan tangan dari dapur Banyumanik, Semarang. Kustomisasi desain dengan pratinjau langsung, masukkan ke keranjang, dan bayar praktis lewat QRIS nominal pas.
+            Custom cake, giant cookie, dan mentai cake buatan tangan dari Banyumanik, Semarang. Atur desain lewat pratinjau langsung, lalu bayar praktis via QRIS nominal pas.
           </p>
 
           <div className="row-gap" style={{ flexWrap: 'wrap', marginTop: 18 }}>

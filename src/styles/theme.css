@@ -10308,3 +10308,341 @@ html.lenis body {
     border-radius: 20px;
   }
 }
+
+/* ==========================================================================
+   CROSS-DEVICE RESPONSIVE POLISH, ANTI-CLIP TOPBAR & 2x2 MOBILE BENTO KPIs
+   ========================================================================== */
+
+.topbar-label-short {
+  display: none;
+}
+
+.cb-admin-breadcrumb {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.cb-breadcrumb-prefix {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.cb-breadcrumb-current {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.cv-bottom-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cv-bottom-badge {
+  position: absolute;
+  top: -5px;
+  right: -10px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+  line-height: 1;
+  border: 1.5px solid #ffffff;
+}
+
+.card-header {
+  flex-wrap: wrap;
+}
+
+.card-header > div {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.cb-segmented-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.cb-segmented-wrap::-webkit-scrollbar,
+.cb-segmented-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.cb-segmented-bar {
+  flex-wrap: nowrap;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+@media (max-width: 1024px) {
+  .cv-admin-shell .admin-topbar-status {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .cb-breadcrumb-prefix {
+    display: none;
+  }
+
+  .cb-admin-bento .topbar {
+    gap: 8px;
+    padding: 8px 12px;
+    min-height: 52px;
+  }
+
+  .cb-admin-bento .topbar-left {
+    gap: 8px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .cb-admin-bento .topbar-controls {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .topbar-label-full {
+    display: none;
+  }
+
+  .topbar-label-short {
+    display: inline;
+  }
+
+  .cb-admin-bento .topbar-store-btn {
+    min-height: 38px;
+    padding: 6px 10px;
+    font-size: 12px;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .cb-admin-bento .mobile-menu-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 680px) {
+  /* Admin Mobile Compact 2x2 Bento KPI Grid & Balanced Density */
+  .cb-admin-bento .page-content {
+    padding: 14px 12px 84px;
+    gap: 14px;
+  }
+
+  .cb-admin-page {
+    gap: 14px !important;
+  }
+
+  .cb-admin-bento .page-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .cb-admin-bento .page-header > div:first-child {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .cb-admin-bento .page-header h1 {
+    font-size: 20px;
+  }
+
+  .cb-admin-bento .page-header-actions {
+    width: auto;
+    flex-shrink: 0;
+  }
+
+  .cb-admin-bento .page-header-actions .btn {
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .cb-admin-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .cb-admin-span-3 {
+    grid-column: span 1;
+  }
+
+  .cb-admin-span-4,
+  .cb-admin-span-5,
+  .cb-admin-span-6,
+  .cb-admin-span-7,
+  .cb-admin-span-8,
+  .cb-admin-span-12 {
+    grid-column: span 2;
+  }
+
+  .cb-admin-bento .card,
+  .cb-admin-bento .stat-card,
+  .cb-admin-tile {
+    padding: 14px 15px;
+    border-radius: 16px;
+  }
+
+  .cb-admin-bento .stat-value {
+    font-size: clamp(18px, 5vw, 22px);
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+  }
+
+  .cb-admin-bento .stat-label {
+    font-size: 11.5px;
+  }
+
+  .cb-admin-bento .stat-hint {
+    font-size: 11px;
+    margin-top: 3px;
+  }
+
+  .cb-segmented-btn {
+    padding: 6px 11px;
+    font-size: 12px;
+  }
+
+  .cb-action-row {
+    padding: 10px 11px;
+    font-size: 12.5px;
+    gap: 9px;
+  }
+
+  .cb-action-text {
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .cb-order-id-col {
+    min-width: 0;
+  }
+
+  .cb-order-id-col strong,
+  .cb-order-id-col span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cv-admin-bottom-btn {
+    font-size: 11px;
+    gap: 2px;
+  }
+
+  /* Storefront Mobile Navbar & Bento Home Scale */
+  .cv-brand {
+    min-width: 0;
+    flex: 1;
+    gap: 9px;
+  }
+
+  .cv-brand > div {
+    min-width: 0;
+  }
+
+  .cv-brand-title {
+    font-size: 15.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cv-brand-sub {
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cv-slot-badge {
+    font-size: 12px;
+    padding: 5px 10px;
+    max-width: 100%;
+    line-height: 1.35;
+  }
+
+  .cb-bento-wrap {
+    padding-block: 14px 32px;
+    gap: 14px;
+  }
+
+  .cb-bento-tile {
+    padding: 16px 15px;
+    border-radius: 18px;
+    gap: 10px;
+  }
+
+  .cb-hero-h1 {
+    font-size: clamp(24px, 6.4vw, 34px);
+  }
+
+  .cb-hero-lead {
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+
+  .cb-hero-img-box {
+    max-height: 268px;
+  }
+
+  .cb-metrics-row strong {
+    font-size: 20px;
+  }
+
+  .cb-voucher-code {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 375px) {
+  .cv-brand-sub {
+    display: none;
+  }
+}
+
+@media (max-width: 370px) {
+  .topbar-logout-label {
+    display: none;
+  }
+}
+
+@media (max-width: 350px) {
+  .cb-admin-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cb-admin-span-3,
+  .cb-admin-span-4,
+  .cb-admin-span-5,
+  .cb-admin-span-6,
+  .cb-admin-span-7,
+  .cb-admin-span-8,
+  .cb-admin-span-12 {
+    grid-column: span 1;
+  }
+}

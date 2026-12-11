@@ -255,7 +255,7 @@ export function StoreProvider({ children }) {
         id: 'alert-pending',
         tone: 'warning',
         module: 'ERP',
-        title: `${pendingPay.length} pesanan belum dibayar (pantau batas waktu bayar)`,
+        title: `${pendingPay.length} pesanan belum dibayar`,
         description: `Kode: ${pendingPay.map((o) => o.orderCode).join(', ')}. Belum masuk jadwal produksi sampai lunas.`,
         targetPage: 'orders-admin',
       });
@@ -269,7 +269,7 @@ export function StoreProvider({ children }) {
         id: 'alert-sameday',
         tone: 'warning',
         module: 'ERP',
-        title: `${sameDayActive.length} pesanan Same-Day aktif hari ini`,
+        title: `${sameDayActive.length} pesanan Same-Day hari ini`,
         description: `Pastikan waktu pengerjaan minimal 3 jam sebelum jam antar (${sameDayActive
           .map((o) => `${o.orderCode} jam ${o.deliveryTime}`)
           .join(', ')}).`,
@@ -284,7 +284,7 @@ export function StoreProvider({ children }) {
           id: `alert-cap-${d}`,
           tone: load.isFull ? 'danger' : 'warning',
           module: 'ERP',
-          title: `Beban jadwal ${d === today ? 'Hari Ini' : 'Besok (H-1)'} ${load.isFull ? 'PENUH' : 'PADAT'}`,
+          title: `Jadwal ${d === today ? 'hari ini' : 'besok'} ${load.isFull ? 'penuh' : 'padat'}`,
           description: `Tercatat ${load.orderCount}/${load.maxOrders} pesanan dengan estimasi ${load.totalHours}/${load.maxHours} jam kerja.`,
           targetPage: 'orders-admin',
         });
@@ -309,7 +309,7 @@ export function StoreProvider({ children }) {
         id: 'alert-complaints',
         tone: 'danger',
         module: 'CRM',
-        title: `${openComplaints.length} komplain pelanggan menunggu tindak lanjut`,
+        title: `${openComplaints.length} komplain menunggu tindak lanjut`,
         description: `Pesanan: ${openComplaints.map((c) => c.orderCode || c.orderId).join(', ')}. Buka menu Pelanggan & Komplain untuk menindaklanjuti.`,
         targetPage: 'crm',
       });

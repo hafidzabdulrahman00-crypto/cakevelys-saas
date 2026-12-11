@@ -917,7 +917,7 @@ export default function StorefrontPage({ onOpenVendorPortal }) {
               {/* Terms & Conditions + FAQ */}
               <div className="cv-utility-grid" style={{ alignItems: 'start' }}>
                 <div className="cv-utility-card">
-                  <span className="cv-section-kicker">TERMS &amp; CONDITION</span>
+                  <span className="cv-section-kicker">KETENTUAN PEMESANAN</span>
                   <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 22, fontWeight: 600 }}>
                     8 Ketentuan Pemesanan Cakevelys
                   </h2>

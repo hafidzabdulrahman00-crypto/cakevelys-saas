@@ -84,7 +84,7 @@ const CAKEVELYS_PRICELIST_2026 = [
     maxGuests: 5,
     imageUrl: '/images/live/cake-12cm.jpeg',
     timeNote: 'Estimasi 3,5 sampai 5 jam',
-    description: 'Custom cake 12 cm dengan pilihan rasa Vanilla, Redvelvet, atau Chocolate Sponge Cake. Sudah termasuk pisau dan kartu ucapan.',
+    description: 'Custom cake 12 cm dengan pilihan rasa Vanilla, Red Velvet, atau Chocolate Sponge Cake. Sudah termasuk pisau dan kartu ucapan.',
   },
   {
     id: 'cake-14',

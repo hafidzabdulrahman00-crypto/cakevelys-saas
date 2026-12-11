@@ -213,9 +213,9 @@ export default function SettingsPage({ vendorSession = null }) {
                 value={settingsTab}
                 onChange={setSettingsTab}
                 options={[
-                  { id: 'general', label: 'Profil & Kuota' },
-                  { id: 'payment', label: 'QRIS & Ketentuan' },
-                  { id: 'accounts', label: `Akun Vendor (${vendorAccounts.length})` },
+                  { id: 'general', label: 'Profil' },
+                  { id: 'payment', label: 'QRIS' },
+                  { id: 'accounts', label: `Akun (${vendorAccounts.length})` },
                 ]}
               />
             ) : undefined

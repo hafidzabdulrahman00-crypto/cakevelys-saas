@@ -314,7 +314,7 @@ export default function Layout({
                       onChange={(event) => switchRole(event.target.value)}
                     >
                       <option value="owner">Pemilik ({currentTenant.ownerName})</option>
-                      <option value="admin">Admin operasional</option>
+                      <option value="admin">Admin Operasional</option>
                     </select>
                   </label>
                 )}
@@ -351,9 +351,11 @@ export default function Layout({
             </button>
             {isBentoAdmin ? (
               <div className="cb-admin-breadcrumb">
-                <span>Portal Vendor</span>
-                <span aria-hidden="true">/</span>
-                <strong>{activeNavLabel}</strong>
+                <span className="cb-breadcrumb-prefix">
+                  <span>Portal Vendor</span>
+                  <span aria-hidden="true">/</span>
+                </span>
+                <strong className="cb-breadcrumb-current">{activeNavLabel}</strong>
               </div>
             ) : (
               <div className="admin-topbar-title">{currentTenant.name}</div>
@@ -368,20 +370,22 @@ export default function Layout({
               type="button"
               className="topbar-store-btn"
               onClick={() => handleNav('storefront')}
+              aria-label="Buka Toko Pelanggan"
             >
               <Store size={14} aria-hidden="true" />
-              <span>{isBentoAdmin ? 'Toko Pelanggan' : 'Katalog Pelanggan'}</span>
+              <span className="topbar-label-full">{isBentoAdmin ? 'Toko Pelanggan' : 'Katalog Pelanggan'}</span>
+              <span className="topbar-label-short">Toko</span>
             </button>
             {onVendorLogout && (
               <button
                 type="button"
-                className="topbar-store-btn"
+                className="topbar-store-btn topbar-logout-btn"
                 style={{ color: 'var(--danger-text)' }}
                 onClick={onVendorLogout}
                 aria-label="Keluar dari Portal Vendor"
               >
                 <LogOut size={14} aria-hidden="true" />
-                <span>Keluar</span>
+                <span className="topbar-logout-label">Keluar</span>
               </button>
             )}
           </div>
@@ -400,10 +404,10 @@ export default function Layout({
       {/* Mobile Bottom Navigation Bar */}
       <nav className="cv-admin-bottom-nav" aria-label="Navigasi cepat admin">
         {[
-          { id: isOwner ? 'finance' : 'dashboard', label: isOwner ? 'Keuangan' : 'Ringkasan', icon: isOwner ? Wallet : LayoutDashboard },
-          { id: 'orders-admin', label: waitingVerifyCount > 0 ? `Pesanan (${waitingVerifyCount})` : 'Pesanan', icon: ClipboardList },
-          { id: 'crm', label: openComplaintsCount > 0 ? `Komplain (${openComplaintsCount})` : 'Pelanggan', icon: Users },
-          { id: 'scm', label: lowStockCount > 0 ? `Stok (${lowStockCount})` : 'Stok', icon: Package },
+          { id: isOwner ? 'finance' : 'dashboard', label: isOwner ? 'Keuangan' : 'Ringkasan', badge: 0, icon: isOwner ? Wallet : LayoutDashboard },
+          { id: 'orders-admin', label: 'Pesanan', badge: waitingVerifyCount, icon: ClipboardList },
+          { id: 'crm', label: 'Pelanggan', badge: openComplaintsCount, icon: Users },
+          { id: 'scm', label: 'Stok', badge: lowStockCount, icon: Package },
         ].map((tab) => {
           const Icon = tab.icon;
           const active = activePage === tab.id;
@@ -414,7 +418,14 @@ export default function Layout({
               className={`cv-admin-bottom-btn ${active ? 'is-active' : ''}`}
               onClick={() => handleNav(tab.id)}
             >
-              <Icon size={16} aria-hidden="true" />
+              <span className="cv-bottom-icon-wrap">
+                <Icon size={16} aria-hidden="true" />
+                {tab.badge > 0 && (
+                  <span className="cv-bottom-badge" aria-label={`${tab.badge} notifikasi`}>
+                    {tab.badge > 9 ? '9+' : tab.badge}
+                  </span>
+                )}
+              </span>
               <span>{tab.label}</span>
             </button>
           );

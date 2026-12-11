@@ -45,7 +45,7 @@ export const CAKEVELYS_LIVE_CATALOG = [
     maxGuests: 5,
     imageUrl: '/images/live/cake-12cm.jpeg',
     timeNote: 'Estimasi 3,5 sampai 5 jam',
-    description: 'Custom cake 12 cm dengan pilihan rasa Vanilla, Redvelvet, atau Chocolate Sponge Cake. Sudah termasuk pisau dan kartu ucapan.',
+    description: 'Custom cake 12 cm dengan pilihan rasa Vanilla, Red Velvet, atau Chocolate Sponge Cake. Sudah termasuk pisau dan kartu ucapan.',
   },
   {
     id: 'cake-14',
@@ -204,16 +204,16 @@ export const CAKE_SHAPES = [
 
 export const CAKE_FLAVORS = [
   { id: 'f-vanilla', name: 'Vanilla Sponge Cake', short: 'Vanilla', desc: 'Lembut & klasik', swatch: '#FAF0DC', extraFee: 0 },
-  { id: 'f-redvelvet', name: 'Redvelvet Sponge Cake', short: 'Redvelvet', desc: 'Velvety & creamy', swatch: '#B94A5A', extraFee: 0 },
+  { id: 'f-redvelvet', name: 'Red Velvet Sponge Cake', short: 'Red Velvet', desc: 'Velvety & creamy', swatch: '#B94A5A', extraFee: 0 },
   { id: 'f-choco', name: 'Chocolate Sponge Cake', short: 'Chocolate', desc: 'Cokelat kaya rasa', swatch: '#6B4433', extraFee: 0 },
 ];
 
 export const COOKIE_FLAVORS = [
   { id: 'cf-classic', name: 'Signature Classic', short: 'Signature Classic', desc: 'OG Brown Sugar Cookie', swatch: '#C99762', extraFee: 0 },
   { id: 'cf-seasalt', name: 'Sea Salt Monster', short: 'Sea Salt Monster', desc: 'Blue Cookie Dough + sea salt', swatch: '#7FA5C8', extraFee: 0 },
-  { id: 'cf-smores', name: 'Smores (+Rp 5.000)', short: 'Smores +5rb', desc: 'Brown Sugar + marshmallow', swatch: '#D9B182', extraFee: 5000 },
+  { id: 'cf-smores', name: "S'mores (+Rp 5.000)", short: "S'mores +5rb", desc: 'Brown Sugar + marshmallow', swatch: '#D9B182', extraFee: 5000 },
   { id: 'cf-cnc', name: 'Cookies & Cream (+Rp 5.000)', short: 'Cookies & Cream +5rb', desc: 'Brown Sugar + cookies & cream', swatch: '#B8ABA0', extraFee: 5000 },
-  { id: 'cf-redvelvet', name: 'Redvelvet (+Rp 10.000)', short: 'Redvelvet +10rb', desc: 'Redvelvet + cheese filling', swatch: '#A63A4B', extraFee: 10000 },
+  { id: 'cf-redvelvet', name: 'Red Velvet (+Rp 10.000)', short: 'Red Velvet +10rb', desc: 'Red Velvet + cheese filling', swatch: '#A63A4B', extraFee: 10000 },
   { id: 'cf-choco', name: 'Choco Paradise (+Rp 10.000)', short: 'Choco Paradise +10rb', desc: 'Choco cookie + choco filling', swatch: '#593629', extraFee: 10000 },
 ];
 
@@ -224,7 +224,7 @@ export const MENTAI_TOPPINGS = [
 
 export const DESIGN_COMPLEXITY_TIERS = [
   { id: 'polos', title: 'Polos / Tulisan Saja', desc: 'Base color + tulisan, tanpa gambar', fee: 0, feeLabel: 'Gratis', hours: 3.0 },
-  { id: 'minimalis', title: 'Minimalis', desc: 'Tulisan + hiasan simpel (bunga, pita, bintang)', fee: 10000, feeLabel: '+Rp 10.000', hours: 4.0 },
+  { id: 'minimalis', title: 'Minimalis', desc: 'Tulisan + hiasan sederhana (bunga, pita, bintang)', fee: 10000, feeLabel: '+Rp 10.000', hours: 4.0 },
   { id: 'karakter_2d', title: 'Karakter / Gambar 2D', desc: 'Gambar karakter atau ilustrasi 2D', fee: 25000, feeLabel: '+Rp 25.000', hours: 5.0 },
   { id: 'full_3d', title: 'Full Custom / 3D / Detail', desc: 'Karakter 3D, foto, atau desain sangat detail', fee: 50000, feeLabel: '+Rp 50.000', hours: 6.0 },
 ];
@@ -381,7 +381,7 @@ export const CUSTOMER_REVIEWS = [
     handle: '@dindaa',
     rating: 5,
     product: 'Custom Cake 14 cm',
-    quote: 'Desain karakternya rapi banget dan kuenya lembut tidak bikin eneg. Teman-teman langsung tanya beli di mana!',
+    quote: 'Desain karakternya rapi banget dan kuenya lembut tidak bikin enek. Teman-teman langsung tanya beli di mana!',
   },
   {
     id: 'rev-2',
@@ -421,6 +421,6 @@ export const CUSTOMER_REVIEWS = [
     handle: '@fikrih',
     rating: 4,
     product: 'Custom Cake 12 cm',
-    quote: 'Rasa redvelvet sponge cake-nya enak dan seimbang. Packing rapi, sudah dapat pisau kue dan kartu ucapan juga.',
+    quote: 'Rasa Red Velvet sponge cake-nya enak dan seimbang. Packing rapi, sudah dapat pisau kue dan kartu ucapan juga.',
   },
 ];

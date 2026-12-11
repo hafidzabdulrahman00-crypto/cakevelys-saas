@@ -131,7 +131,7 @@ export default function ScmPage() {
         <AlertBanner
           tone="warning"
           title="Aturan Stok Cakevelys"
-          description="Stok TIDAK dikurangi otomatis oleh resep kue (resep belum tervalidasi). Stok bertambah hanya saat nota pembelian ditandai Diterima. Bahan dengan stok ≤ batas minimum otomatis berpenanda Stok Menipis."
+          description="Stok tidak dikurangi otomatis oleh resep kue (resep belum tervalidasi). Stok bertambah hanya saat nota pembelian ditandai Diterima. Bahan dengan stok ≤ batas minimum otomatis berpenanda Stok Menipis."
         />
       )}
 
