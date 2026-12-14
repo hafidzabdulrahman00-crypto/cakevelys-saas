@@ -6,52 +6,10 @@
  *   terverifikasi di sisi server (bukan hanya dari parameter URL/header).
  */
 
-function serializeTlv(tag, value) {
-  const strVal = String(value);
-  return `${tag}${String(strVal.length).padStart(2, '0')}${strVal}`;
-}
+const CAKEVELYS_OFFICIAL_QRIS =
+  '00020101021126570011ID.DANA.WWW011893600915319109412102091910941210303UMI51440014ID.CO.QRIS.WWW0215ID10211172406010303UMI5204581353033605802ID5909Cakevelys6013Kota Semarang61055026663042E61';
 
-function calculateCrc16Ccitt(payload) {
-  let crc = 0xffff;
-  for (let i = 0; i < payload.length; i += 1) {
-    crc ^= payload.charCodeAt(i) << 8;
-    for (let bit = 0; bit < 8; bit += 1) {
-      if ((crc & 0x8000) !== 0) {
-        crc = ((crc << 1) ^ 0x1021) & 0xffff;
-      } else {
-        crc = (crc << 1) & 0xffff;
-      }
-    }
-  }
-  return crc.toString(16).toUpperCase().padStart(4, '0');
-}
-
-function buildDemoStaticQris() {
-  const merchant26 =
-    serializeTlv('00', 'ID.DEMO.SIM') +
-    serializeTlv('01', '936000000000000001') +
-    serializeTlv('02', 'DEMO000001') +
-    serializeTlv('03', 'UMI');
-  const merchant51 =
-    serializeTlv('00', 'ID.CO.QRIS.WWW') +
-    serializeTlv('02', 'ID1020000000001') +
-    serializeTlv('03', 'UMI');
-  const body =
-    serializeTlv('00', '01') +
-    serializeTlv('01', '11') +
-    serializeTlv('26', merchant26) +
-    serializeTlv('51', merchant51) +
-    serializeTlv('52', '5462') +
-    serializeTlv('53', '360') +
-    serializeTlv('58', 'ID') +
-    serializeTlv('59', 'CAKEVELYS STUDIO') +
-    serializeTlv('60', 'SEMARANG') +
-    serializeTlv('61', '50269') +
-    '6304';
-  return `${body}${calculateCrc16Ccitt(body)}`;
-}
-
-const DEMO_STATIC_QRIS = buildDemoStaticQris();
+const DEMO_STATIC_QRIS = CAKEVELYS_OFFICIAL_QRIS;
 
 const CAKEVELYS_PRICELIST_2026 = [
   {
@@ -899,7 +857,7 @@ async function seedDemoData(db, forceReset = false) {
           {
             category: 'Cake',
             name: 'Custom Cake 14 cm',
-            flavor: 'Redvelvet Sponge Cake',
+            flavor: 'Red Velvet Sponge Cake',
             size: '14 cm',
             inscription: 'Congrats Tim!',
             cakeText: 'Congrats Tim!',
@@ -1013,7 +971,7 @@ async function seedDemoData(db, forceReset = false) {
           {
             category: 'Cake',
             name: 'Custom Cake 18 cm',
-            flavor: 'Redvelvet Sponge Cake',
+            flavor: 'Red Velvet Sponge Cake',
             size: '18 cm',
             inscription: 'HBD Pak Budi',
             cakeText: 'HBD Pak Budi',
@@ -1156,7 +1114,14 @@ async function syncCakevelysPricelist2026(db) {
     Array.isArray(catalog) &&
     catalog.length === 11 &&
     String(catalog[0]?.imageUrl || '').startsWith('/images/live/');
-  const needsUpgrade = !has11LiveImages || !row.whatsapp_number || String(row.static_qris_string || '').includes('JAKARTA');
+  const qrisStr = String(row.static_qris_string || '').trim();
+  const needsUpgrade =
+    !has11LiveImages ||
+    !row.whatsapp_number ||
+    !qrisStr ||
+    qrisStr.includes('JAKARTA') ||
+    qrisStr.includes('ID.DEMO.SIM') ||
+    String(row.catalog_json || '').includes('Redvelvet');
   if (!needsUpgrade) return;
 
   await db

@@ -373,7 +373,7 @@ export default function StorefrontPage({ onOpenVendorPortal }) {
 
   useEffect(() => {
     if (isBentoEdition && typeof document !== 'undefined') {
-      document.title = 'Cakevelys · Bento Grid Edition · Custom Cake Studio Banyumanik, Semarang';
+      document.title = 'Cakevelys · Custom Cake Studio Banyumanik, Semarang';
     }
   }, [isBentoEdition]);
 

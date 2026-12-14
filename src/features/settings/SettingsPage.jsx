@@ -354,13 +354,13 @@ export default function SettingsPage({ vendorSession = null }) {
                     onChange={(e) => setForm({ ...form, staticQrisString: e.target.value })}
                   />
                   <div className="row-between">
-                    <span className="field-hint">String EMVCo merchant atau gunakan preset bawaan.</span>
+                    <span className="field-hint">String EMVCo QRIS resmi merchant Cakevelys (NMID: ID1021117240601).</span>
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={() => setForm({ ...form, staticQrisString: DEMO_STATIC_QRIS })}
                     >
-                      Muat QRIS Bawaan
+                      Muat QRIS Resmi Cakevelys
                     </Button>
                   </div>
                 </div>
@@ -660,6 +660,11 @@ export default function SettingsPage({ vendorSession = null }) {
                     <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
                       {qrisPreview.meta.merchantName} {qrisPreview.meta.merchantCity ? `· ${qrisPreview.meta.merchantCity}` : ''}
                     </div>
+                    {qrisPreview.meta.nmid && (
+                      <div style={{ fontSize: 11.5, color: 'var(--cocoa-soft)', fontWeight: 600, marginTop: 2 }}>
+                        NMID: {qrisPreview.meta.nmid}
+                      </div>
+                    )}
                     <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--primary)', fontVariantNumeric: 'tabular-nums' }}>
                       {formatRupiah(qrisPreview.meta.amount)}
                     </div>

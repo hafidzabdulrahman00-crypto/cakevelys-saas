@@ -144,7 +144,7 @@ export function createInitialSeedData() {
           {
             category: 'Cake',
             name: 'Custom Cake 14 cm',
-            flavor: 'Redvelvet Sponge Cake',
+            flavor: 'Red Velvet Sponge Cake',
             size: '14 cm',
             inscription: 'Congrats Tim!',
             complexity: 'sedang',
@@ -261,7 +261,7 @@ export function createInitialSeedData() {
           {
             category: 'Cake',
             name: 'Custom Cake 18 cm',
-            flavor: 'Redvelvet Sponge Cake',
+            flavor: 'Red Velvet Sponge Cake',
             size: '18 cm',
             inscription: 'HBD Pak Budi',
             complexity: 'sedang',

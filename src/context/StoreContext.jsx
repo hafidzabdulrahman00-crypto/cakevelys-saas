@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { CAKEVELYS_LOCATION, createInitialSeedData, PRODUCT_TIME_ESTIMATES } from '../data/seedData';
+import { CAKEVELYS_OFFICIAL_QRIS, isDemoQris } from '../utils/qris';
 import {
   clearVendorSession,
   createDefaultVendorAccounts,
@@ -18,7 +19,13 @@ const StoreContext = createContext(null);
 function stripRemovedTenants(rawState) {
   if (!rawState || typeof rawState !== 'object') return rawState;
   const tenants = Array.isArray(rawState.tenants)
-    ? rawState.tenants.filter((t) => t.id !== REMOVED_TENANT_ID && t.slug !== 'dapur-melati')
+    ? rawState.tenants
+        .filter((t) => t.id !== REMOVED_TENANT_ID && t.slug !== 'dapur-melati')
+        .map((t) =>
+          t.id === 'tenant-cakevelys-demo' && isDemoQris(t.staticQrisString)
+            ? { ...t, staticQrisString: CAKEVELYS_OFFICIAL_QRIS }
+            : t
+        )
     : [];
   const nextActive =
     tenants.some((t) => t.id === rawState.activeTenantId)

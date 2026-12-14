@@ -25,36 +25,15 @@ export function calculateCrc16Ccitt(payload) {
   return crc.toString(16).toUpperCase().padStart(4, '0');
 }
 
-function buildDemoStaticQris() {
-  const merchant26 =
-    serializeTlv('00', 'ID.DEMO.SIM') +
-    serializeTlv('01', '936000000000000001') +
-    serializeTlv('02', 'DEMO000001') +
-    serializeTlv('03', 'UMI');
-  const merchant51 =
-    serializeTlv('00', 'ID.CO.QRIS.WWW') +
-    serializeTlv('02', 'ID1020000000001') +
-    serializeTlv('03', 'UMI');
-  const body =
-    serializeTlv('00', '01') +
-    serializeTlv('01', '11') +
-    serializeTlv('26', merchant26) +
-    serializeTlv('51', merchant51) +
-    serializeTlv('52', '5462') +
-    serializeTlv('53', '360') +
-    serializeTlv('58', 'ID') +
-    serializeTlv('59', 'CAKEVELYS STUDIO') +
-    serializeTlv('60', 'SEMARANG') +
-    serializeTlv('61', '50269') +
-    '6304';
-  return `${body}${calculateCrc16Ccitt(body)}`;
-}
-
 /**
- * Payload QRIS Statis DEMO (100% FIKTIF untuk simulasi kuliah SIM).
- * TIDAK terhubung ke rekening atau dompet digital nyata mana pun.
+ * Payload QRIS Statis resmi merchant Cakevelys (NMID: ID1021117240601).
  */
-export const DEMO_STATIC_QRIS = buildDemoStaticQris();
+export const CAKEVELYS_OFFICIAL_QRIS =
+  '00020101021126570011ID.DANA.WWW011893600915319109412102091910941210303UMI51440014ID.CO.QRIS.WWW0215ID10211172406010303UMI5204581353033605802ID5909Cakevelys6013Kota Semarang61055026663042E61';
+
+export const CAKEVELYS_QRIS_POSTER_URL = '/images/live/qris-cakevelys-resmi.jpg';
+
+export const DEMO_STATIC_QRIS = CAKEVELYS_OFFICIAL_QRIS;
 
 export function isDemoQris(qrisString) {
   if (!qrisString) return true;
@@ -78,6 +57,13 @@ function parseEmvTlv(raw) {
     idx += 4 + len;
   }
   return idx === raw.length ? fields : null;
+}
+
+function extractNmid(fields) {
+  const tag51 = fields.find((f) => f.tag === '51')?.value;
+  if (!tag51) return '';
+  const nested = parseEmvTlv(tag51);
+  return nested?.find((f) => f.tag === '02')?.value || '';
 }
 
 /**
@@ -132,6 +118,7 @@ export function convertStaticToDynamicQris(staticQris, amountIdr) {
 
   const merchantName = updated.find((f) => f.tag === '59')?.value || 'Merchant QRIS';
   const merchantCity = updated.find((f) => f.tag === '60')?.value || '';
+  const nmid = extractNmid(updated);
 
   return {
     ok: true,
@@ -140,6 +127,7 @@ export function convertStaticToDynamicQris(staticQris, amountIdr) {
     amount: numericAmount,
     merchantName,
     merchantCity,
+    nmid,
     isDemo: isDemoQris(cleaned),
   };
 }

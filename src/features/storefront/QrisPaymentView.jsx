@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Check, Clock3, Copy, Download, Info, Loader2, MessageCircle, Upload } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { AlertBanner, Badge, Button, Card, PAYMENT_STATUS_META, formatDateId, formatRupiah } from '../../components/ui';
-import { convertStaticToDynamicQris, generateQrisDataUrl } from '../../utils/qris';
+import { CAKEVELYS_QRIS_POSTER_URL, convertStaticToDynamicQris, generateQrisDataUrl } from '../../utils/qris';
 import { buildOrderConfirmationWaMessage, buildWhatsAppUrl } from '../../utils/whatsapp';
 
 function formatIgDisplay(ig) {
@@ -23,6 +23,7 @@ export default function QrisPaymentView({ order, onTrackOrder, onOrderAnother })
   const [qrisDataUrl, setQrisDataUrl] = useState('');
   const [qrisError, setQrisError] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
+  const [qrisDisplayMode, setQrisDisplayMode] = useState('dynamic');
 
   const [timeLeftSeconds, setTimeLeftSeconds] = useState(15 * 60);
   const [proofPreviewUrl, setProofPreviewUrl] = useState('');
@@ -305,8 +306,42 @@ export default function QrisPaymentView({ order, onTrackOrder, onOrderAnother })
               </div>
             </div>
 
+            <div className="qris-mode-switch" role="tablist" aria-label="Mode tampilan QRIS">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={qrisDisplayMode === 'dynamic'}
+                className={`qris-mode-btn ${qrisDisplayMode === 'dynamic' ? 'is-active' : ''}`.trim()}
+                onClick={() => setQrisDisplayMode('dynamic')}
+              >
+                QRIS Nominal Pas
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={qrisDisplayMode === 'poster'}
+                className={`qris-mode-btn ${qrisDisplayMode === 'poster' ? 'is-active' : ''}`.trim()}
+                onClick={() => setQrisDisplayMode('poster')}
+              >
+                Poster QRIS Resmi
+              </button>
+            </div>
+
             <div className="qris-frame-card">
-              {isGenerating ? (
+              {qrisDisplayMode === 'poster' ? (
+                <div className="qris-ready-reveal">
+                  <img
+                    src={CAKEVELYS_QRIS_POSTER_URL}
+                    alt={`Poster QRIS Resmi ${currentTenant.name} NMID ${qrisResult?.nmid || 'ID1021117240601'}`}
+                    className="qris-poster-image"
+                    decoding="async"
+                  />
+                  <div style={{ marginTop: 8, fontSize: 11.5, color: 'var(--text-muted)' }}>
+                    NMID: <strong>{qrisResult?.nmid || 'ID1021117240601'}</strong> · Masukkan nominal pas{' '}
+                    <strong>{formatRupiah(currentOrder.pricing?.total)}</strong>
+                  </div>
+                </div>
+              ) : isGenerating ? (
                 <div className="qris-skeleton-wrap">
                   <div className="qris-skeleton-box" aria-hidden="true" />
                   <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>Menyiapkan QRIS nominal pas...</p>
@@ -329,10 +364,15 @@ export default function QrisPaymentView({ order, onTrackOrder, onOrderAnother })
                     height="220"
                     decoding="async"
                   />
-                  <div style={{ marginTop: 8, fontSize: 12, fontWeight: 700, color: 'var(--text-main)' }}>
+                  <div style={{ marginTop: 8, fontSize: 12.5, fontWeight: 700, color: 'var(--text-main)' }}>
                     {qrisResult?.merchantName || currentTenant.name}
                   </div>
-                  <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                  {qrisResult?.nmid && (
+                    <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--cocoa-soft)', marginTop: 2 }}>
+                      NMID: {qrisResult.nmid}
+                    </div>
+                  )}
+                  <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
                     Nominal terkunci otomatis via EMVCo Tag 54
                   </div>
                 </div>
@@ -353,22 +393,41 @@ export default function QrisPaymentView({ order, onTrackOrder, onOrderAnother })
               }}
             >
               <Info size={16} style={{ flexShrink: 0, marginTop: 2, color: 'var(--primary)' }} aria-hidden="true" />
-              <span>
-                Saat QRIS dipindai dari aplikasi m-banking atau e-wallet, nominal{' '}
-                <strong>{formatRupiah(currentOrder.pricing?.total)}</strong> langsung terisi otomatis tanpa mengetik ulang.
-              </span>
+              {qrisDisplayMode === 'poster' ? (
+                <span>
+                  Scan poster QRIS resmi <strong>{qrisResult?.merchantName || currentTenant.name}</strong> (NMID:{' '}
+                  <strong>{qrisResult?.nmid || 'ID1021117240601'}</strong>) dari m-banking atau e-wallet, lalu masukkan nominal pas{' '}
+                  <strong>{formatRupiah(currentOrder.pricing?.total)}</strong>.
+                </span>
+              ) : (
+                <span>
+                  Saat QRIS dipindai dari aplikasi m-banking atau e-wallet, nominal{' '}
+                  <strong>{formatRupiah(currentOrder.pricing?.total)}</strong> langsung terisi otomatis tanpa mengetik ulang.
+                </span>
+              )}
             </div>
 
-            {qrisDataUrl && (
-              <div style={{ display: 'flex', gap: 10, justifyContent: 'center' }}>
-                <a
-                  href={qrisDataUrl}
-                  download={`QRIS_${currentOrder.orderCode}.png`}
-                  className="btn btn-secondary"
-                >
-                  <Download size={15} aria-hidden="true" />
-                  <span>Unduh Gambar QRIS</span>
-                </a>
+            {(qrisDisplayMode === 'poster' || qrisDataUrl) && (
+              <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+                {qrisDisplayMode === 'poster' ? (
+                  <a
+                    href={CAKEVELYS_QRIS_POSTER_URL}
+                    download="QRIS_Resmi_Cakevelys.jpg"
+                    className="btn btn-secondary"
+                  >
+                    <Download size={15} aria-hidden="true" />
+                    <span>Unduh Poster QRIS Resmi</span>
+                  </a>
+                ) : (
+                  <a
+                    href={qrisDataUrl}
+                    download={`QRIS_${currentOrder.orderCode}.png`}
+                    className="btn btn-secondary"
+                  >
+                    <Download size={15} aria-hidden="true" />
+                    <span>Unduh QRIS Nominal Pas</span>
+                  </a>
+                )}
               </div>
             )}
           </div>
