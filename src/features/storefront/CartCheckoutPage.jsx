@@ -311,7 +311,7 @@ export default function CartCheckoutPage({
         <Card title="Belum ada menu di keranjang">
           <EmptyState
             title="Yuk pilih kue untuk momen spesialmu"
-            description="Kamu bisa menambahkan lebih dari satu menu ke keranjang dan memakai kode voucher CAKEVELYS10 untuk diskon 10%."
+            description="Kamu bisa menambahkan lebih dari satu menu ke keranjang, atur rasa dan tulisan kue, lalu selesaikan pembayaran lewat QRIS nominal pas."
             action={
               <Button variant="primary" onClick={onBrowseCatalog}>
                 <ShoppingCart size={16} aria-hidden="true" />
@@ -593,7 +593,7 @@ export default function CartCheckoutPage({
 
         {/* Right: Buyer Data, Voucher, Transparent Billing, Submit QRIS */}
         <div className="stack-md cv-cart-summary-col">
-          <Card title="Data Pemesan & Kode Voucher" subtitle="Digunakan untuk verifikasi QRIS dan pelacakan privat.">
+          <Card title="Data Pemesan & Pengiriman" subtitle="Digunakan untuk verifikasi QRIS dan pelacakan privat.">
             <div className="stack-sm">
               {customerAccount && (
                 <div className="cv-account-autofill-pill">
@@ -660,18 +660,14 @@ export default function CartCheckoutPage({
               {/* Promo Voucher */}
               <div style={{ borderTop: '1px solid var(--border-soft)', paddingTop: 12, marginTop: 4 }}>
                 <label htmlFor="cart-voucher-input" style={{ display: 'block', fontSize: 12.5, fontWeight: 700, marginBottom: 6 }}>
-                  <Tag size={13} style={{ verticalAlign: -2 }} aria-hidden="true" /> Kode Voucher Promo
+                  <Tag size={13} style={{ verticalAlign: -2 }} aria-hidden="true" /> Kode Voucher (Opsional)
                 </label>
                 <div className="row-gap">
                   <input
                     id="cart-voucher-input"
                     className="input"
                     style={{ flex: 1, textTransform: 'uppercase' }}
-                    placeholder={
-                      activeAvailableVouchers[0]
-                        ? `Contoh: ${activeAvailableVouchers[0].code}`
-                        : 'Masukkan kode voucher'
-                    }
+                    placeholder="Masukkan kode voucher jika ada"
                     value={voucherInput}
                     onChange={(e) => setVoucherInput(e.target.value)}
                   />

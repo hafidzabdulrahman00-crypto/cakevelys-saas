@@ -46,7 +46,7 @@ const STORY_VISUALS = [
   {
     imageUrl: '/images/live/hero-16cm-simple.jpeg',
     alt: 'Custom Cake 16 cm dengan pembayaran QRIS Nominal Pas',
-    badge: 'QRIS Nominal Pas · Voucher CAKEVELYS10',
+    badge: 'QRIS Nominal Pas · Fresh Made to Order',
     caption: 'Cek slot dapur 7 hari ke depan, hitung ongkir 16 kecamatan Semarang, lalu bayar QRIS otomatis.',
   },
   {
