@@ -21,6 +21,7 @@ import {
 import { useStore } from '../context/StoreContext';
 import { usePageScrollProgress, useSmoothScroll, useSpotlightDelegation } from '../hooks/useScrollMotion';
 import { isBentoVariant } from '../utils/uiVariant';
+import { todayLocalIso } from '../utils/date';
 
 export default function Layout({
   activePage,
@@ -71,7 +72,7 @@ export default function Layout({
     };
   }, [mobileOpen]);
 
-  const todayIso = useMemo(() => new Date().toISOString().split('T')[0], []);
+  const todayIso = useMemo(() => todayLocalIso(), []);
   const todayLoad = getDailyLoad(todayIso);
   const loadPct = Math.min(100, Math.round((todayLoad.orderCount / Math.max(1, todayLoad.maxOrders)) * 100));
   const waitingVerifyCount = orders.filter((o) => o.paymentStatus === 'waiting_verification').length;

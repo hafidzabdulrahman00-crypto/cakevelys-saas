@@ -6,6 +6,7 @@ import CashflowTable from './components/CashflowTable';
 import PriceBreakdownTable from './components/PriceBreakdownTable';
 import { buildCashflowRows } from './utils';
 import { isBentoVariant } from '../../utils/uiVariant';
+import { todayLocalIso } from '../../utils/date';
 import AnimatedNumber from '../../components/AnimatedNumber';
 import SegmentedControl from '../../components/SegmentedControl';
 
@@ -244,8 +245,8 @@ export default function FinancePage() {
   }, [categoryBreakdown, metrics]);
 
   const cashflowRows = useMemo(
-    () => buildCashflowRows({ orders, purchases, complaints }),
-    [orders, purchases, complaints]
+    () => buildCashflowRows({ orders: paidOrders, purchases: receivedPurchases, complaints: refundComplaints }),
+    [paidOrders, receivedPurchases, refundComplaints]
   );
 
   const waitingQrisOrders = useMemo(
@@ -256,7 +257,7 @@ export default function FinancePage() {
     () => inventory.filter((i) => Number(i.currentStock) <= Number(i.minThreshold)),
     [inventory]
   );
-  const todayLoad = getDailyLoad(new Date().toISOString().split('T')[0]);
+  const todayLoad = getDailyLoad(todayLocalIso());
 
   const handleDownloadCsv = () => {
     const header = ['Tanggal', 'Tipe', 'Keterangan', 'Nominal'];

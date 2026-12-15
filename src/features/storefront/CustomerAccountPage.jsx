@@ -13,6 +13,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
+import { parseOrderTimestamp } from '../../utils/date';
 import {
   AlertBanner,
   Badge,
@@ -64,7 +65,7 @@ export default function CustomerAccountPage({
   onPayOrder,
   onOpenComplaint,
 }) {
-  const { currentTenant, orders } = useStore();
+  const { currentTenant, orders, getOrderPhone } = useStore();
   const [isEditing, setIsEditing] = useState(!account);
   const [nameInput, setNameInput] = useState(account?.name || '');
   const [phoneInput, setPhoneInput] = useState(account?.phone || '');
@@ -87,10 +88,10 @@ export default function CustomerAccountPage({
     const targetNorm = normalizeWaDigits(account.phone);
     if (!targetNorm) return [];
     return orders
-      .filter((o) => normalizeWaDigits(o.customerPhone) === targetNorm)
+      .filter((o) => normalizeWaDigits(getOrderPhone(o)) === targetNorm)
       .slice()
-      .sort((a, b) => String(b.createdAt || b.deliveryDate || '').localeCompare(String(a.createdAt || a.deliveryDate || '')));
-  }, [orders, account]);
+      .sort((a, b) => parseOrderTimestamp(b) - parseOrderTimestamp(a));
+  }, [orders, account, getOrderPhone]);
 
   const totalSpent = useMemo(
     () => myOrders.reduce((sum, o) => sum + (Number(o.pricing?.total) || 0), 0),

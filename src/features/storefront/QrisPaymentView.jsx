@@ -392,17 +392,39 @@ export default function QrisPaymentView({ order, onTrackOrder, onOrderAnother })
                   {formatIgDisplay(currentOrder.customerInstagram)}
                 </span>
               </div>
-              <div className="row-between">
-                <span style={{ color: 'var(--text-muted)' }}>Produk:</span>
-                <span style={{ fontWeight: 600 }}>{currentOrder.items?.[0]?.name || 'Custom Cake'}</span>
-              </div>
-              <div className="row-between">
-                <span style={{ color: 'var(--text-muted)' }}>Varian & Ukuran:</span>
-                <span>
-                  {currentOrder.items?.[0]?.flavor || 'Standar'}
-                  {currentOrder.items?.[0]?.shape ? `, ${currentOrder.items[0].shape}` : ''} ({currentOrder.items?.[0]?.size || 'Standar'})
-                </span>
-              </div>
+              {Array.isArray(currentOrder.items) && currentOrder.items.length > 1 ? (
+                <div className="stack-xs">
+                  <span style={{ color: 'var(--text-muted)' }}>Daftar Produk ({currentOrder.items.length} menu):</span>
+                  <div className="stack-xs" style={{ paddingLeft: 10, borderLeft: '2px solid var(--border-soft)' }}>
+                    {currentOrder.items.map((item, idx) => (
+                      <div key={`${item.productId || item.name || 'item'}-${idx}`} style={{ fontSize: 12.5 }}>
+                        <strong>{Number(item.qty) || 1}x {item.name || 'Custom Cake'}</strong>
+                        <span style={{ color: 'var(--text-muted)' }}>
+                          {' · '}{item.flavor || 'Standar'}
+                          {item.shape ? `, ${item.shape}` : ''} ({item.size || 'Standar'})
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="row-between">
+                    <span style={{ color: 'var(--text-muted)' }}>Produk:</span>
+                    <span style={{ fontWeight: 600 }}>
+                      {Number(currentOrder.items?.[0]?.qty) > 1 ? `${currentOrder.items[0].qty}x ` : ''}
+                      {currentOrder.items?.[0]?.name || 'Custom Cake'}
+                    </span>
+                  </div>
+                  <div className="row-between">
+                    <span style={{ color: 'var(--text-muted)' }}>Varian & Ukuran:</span>
+                    <span>
+                      {currentOrder.items?.[0]?.flavor || 'Standar'}
+                      {currentOrder.items?.[0]?.shape ? `, ${currentOrder.items[0].shape}` : ''} ({currentOrder.items?.[0]?.size || 'Standar'})
+                    </span>
+                  </div>
+                </>
+              )}
               <div className="row-between">
                 <span style={{ color: 'var(--text-muted)' }}>Pengambilan / Kirim:</span>
                 <Badge tone="neutral">{currentOrder.deliveryMethod}</Badge>
@@ -411,11 +433,19 @@ export default function QrisPaymentView({ order, onTrackOrder, onOrderAnother })
               <div style={{ borderTop: '1px solid var(--border-soft)', margin: '6px 0' }} />
 
               <div className="row-between">
-                <span>Harga Dasar ({currentOrder.items?.[0]?.size || 'Standar'})</span>
+                <span>
+                  Harga Dasar ({Array.isArray(currentOrder.items) && currentOrder.items.length > 1
+                    ? `${currentOrder.items.reduce((sum, it) => sum + (Number(it.qty) || 1), 0)} item`
+                    : currentOrder.items?.[0]?.size || 'Standar'})
+                </span>
                 <span>{formatRupiah(currentOrder.pricing?.basePrice)}</span>
               </div>
               <div className="row-between">
-                <span>Biaya Desain ({currentOrder.items?.[0]?.complexity || 'Standar'})</span>
+                <span>
+                  Biaya Desain ({Array.isArray(currentOrder.items) && currentOrder.items.length > 1
+                    ? 'Semua item'
+                    : currentOrder.items?.[0]?.complexity || 'Standar'})
+                </span>
                 <span>{formatRupiah(currentOrder.pricing?.designFee)}</span>
               </div>
               <div className="row-between">
@@ -426,6 +456,14 @@ export default function QrisPaymentView({ order, onTrackOrder, onOrderAnother })
                 <span>Pengiriman ({currentOrder.deliveryMethod})</span>
                 <span>{formatRupiah(currentOrder.pricing?.deliveryFee)}</span>
               </div>
+              {Number(currentOrder.pricing?.discountAmount) > 0 && (
+                <div className="row-between" style={{ color: 'var(--success-text)', fontWeight: 600 }}>
+                  <span>
+                    Diskon Voucher{currentOrder.pricing?.voucherCode ? ` (${currentOrder.pricing.voucherCode})` : ''}
+                  </span>
+                  <span>-{formatRupiah(currentOrder.pricing.discountAmount)}</span>
+                </div>
+              )}
 
               <div
                 className="row-between"

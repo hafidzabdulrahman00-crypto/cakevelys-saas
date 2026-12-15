@@ -876,7 +876,7 @@ export function StoreProvider({ children }) {
       paymentProofName: '',
       orderStatus: 'unprocessed',
       rescheduleHistory: [],
-      createdAt: new Date().toLocaleString('id-ID'),
+      createdAt: new Date().toISOString(),
     };
 
     setState((prev) => ({
@@ -899,8 +899,8 @@ export function StoreProvider({ children }) {
       orders: [newOrder, ...prev.orders],
     }));
 
-    syncToD1(() =>
-      apiRequest(`/api/tenant/${encodeURIComponent(tenantId)}/orders`, {
+    syncToD1(async () => {
+      const data = await apiRequest(`/api/tenant/${encodeURIComponent(tenantId)}/orders`, {
         method: 'POST',
         body: JSON.stringify({
           ...payload,
@@ -910,8 +910,24 @@ export function StoreProvider({ children }) {
           pricing: newOrder.pricing,
           paymentDeadline: newOrder.paymentDeadline,
         }),
-      })
-    );
+      });
+      if (data?.order) {
+        setState((prev) => ({
+          ...prev,
+          tenants: Array.isArray(data.vouchers)
+            ? prev.tenants.map((t) => (t.id === tenantId ? { ...t, vouchers: data.vouchers } : t))
+            : prev.tenants,
+          customers:
+            data.customer && !prev.customers.some((c) => c.id === data.customer.id)
+              ? [
+                  data.customer,
+                  ...prev.customers.filter((c) => c.id !== resolvedCustomerId),
+                ]
+              : prev.customers,
+          orders: prev.orders.map((o) => (o.id === orderId ? data.order : o)),
+        }));
+      }
+    });
 
     return newOrder;
   };
@@ -964,7 +980,7 @@ export function StoreProvider({ children }) {
       ...prev,
       orders: prev.orders.map((o) =>
         o.id === orderId && o.businessId === tenantId
-          ? { ...o, paymentStatus: 'paid', verifiedAt: new Date().toLocaleString('id-ID') }
+          ? { ...o, paymentStatus: 'paid', verifiedAt: new Date().toISOString() }
           : o
       ),
     }));
@@ -1020,7 +1036,7 @@ export function StoreProvider({ children }) {
           isSameDay: newDate === todayIso(),
           rescheduleHistory: [
             ...(o.rescheduleHistory || []),
-            { fromDate: o.deliveryDate, toDate: newDate, reason, changedAt: new Date().toLocaleString('id-ID') },
+            { fromDate: o.deliveryDate, toDate: newDate, reason, changedAt: new Date().toISOString() },
           ],
         };
       }),

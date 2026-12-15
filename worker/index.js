@@ -206,11 +206,11 @@ const PRODUCT_TIME_ESTIMATES = {
 };
 
 function offsetDate(daysFromToday) {
-  const date = new Date();
-  date.setDate(date.getDate() + daysFromToday);
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
+  const wibMs = Date.now() + 7 * 60 * 60 * 1000 + Number(daysFromToday || 0) * 86400000;
+  const date = new Date(wibMs);
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(date.getUTCDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
 }
 
@@ -1940,13 +1940,32 @@ export default {
           const cleanDeliveryTime = sanitizeText(body.deliveryTime, 20) || '13:00';
           const cleanDeliveryMethod = sanitizeText(body.deliveryMethod, 120) || 'Kurir Instant';
 
-          const countRes = await db
-            .prepare('SELECT COUNT(*) AS cnt FROM orders WHERE business_id = ?')
+          const existingCodesRes = await db
+            .prepare('SELECT order_code FROM orders WHERE business_id = ?')
             .bind(businessId)
-            .first();
-          const orderNum = Number(countRes?.cnt || 0) + 1;
+            .all();
+          const existingCodeSet = new Set(
+            (existingCodesRes.results || []).map((r) => String(r.order_code || '').toUpperCase())
+          );
+          let maxOrderSeq = existingCodeSet.size;
+          for (const code of existingCodeSet) {
+            const m = code.match(/-(\d+)$/);
+            if (m) {
+              const num = Number.parseInt(m[1], 10);
+              if (!Number.isNaN(num) && num > maxOrderSeq) maxOrderSeq = num;
+            }
+          }
           const prefix = tenant.slug === 'cakevelys' ? 'CV' : 'TM';
-          const orderCode = sanitizeText(body.orderCode, 32) || `${prefix}-2026-${String(orderNum).padStart(3, '0')}`;
+          const requestedCode = sanitizeText(body.orderCode, 32).toUpperCase();
+          let orderCode =
+            requestedCode && !existingCodeSet.has(requestedCode)
+              ? requestedCode
+              : `${prefix}-2026-${String(maxOrderSeq + 1).padStart(3, '0')}`;
+          let seqCursor = maxOrderSeq + 1;
+          while (existingCodeSet.has(orderCode)) {
+            seqCursor += 1;
+            orderCode = `${prefix}-2026-${String(seqCursor).padStart(3, '0')}`;
+          }
           const orderId = sanitizeText(body.id, 48) || `ord-${crypto.randomUUID().slice(0, 8)}`;
 
           let customerId = body.customerId ? sanitizeText(body.customerId, 48) : '';
@@ -2055,6 +2074,7 @@ export default {
             )
             .run();
 
+          let updatedVouchers = null;
           if (voucherCode) {
             const bizRow = await db
               .prepare('SELECT slug, vouchers_json FROM businesses WHERE id = ?')
@@ -2069,6 +2089,7 @@ export default {
                 ? { ...v, usedCount: (Number(v.usedCount) || 0) + 1 }
                 : v
             );
+            updatedVouchers = nextVouchers;
             await db
               .prepare('UPDATE businesses SET vouchers_json = ? WHERE id = ?')
               .bind(JSON.stringify(nextVouchers), businessId)
@@ -2079,7 +2100,7 @@ export default {
             .prepare('SELECT * FROM orders WHERE id = ? AND business_id = ?')
             .bind(orderId, businessId)
             .first();
-          return json({ ok: true, order: mapOrderRow(inserted), customer: createdCustomer }, 201);
+          return json({ ok: true, order: mapOrderRow(inserted), customer: createdCustomer, vouchers: updatedVouchers }, 201);
         }
 
         // PATCH /api/tenant/:businessId/orders/:orderId/(payment-proof|verify|expire|status|reschedule)
@@ -2125,12 +2146,22 @@ export default {
                 .run();
             }
           } else if (action === 'status') {
-            if (!ALLOWED_ORDER_STATUSES.has(String(body.nextStatus || ''))) {
+            const nextStatus = String(body.nextStatus || '');
+            if (!ALLOWED_ORDER_STATUSES.has(nextStatus)) {
               return json({ ok: false, error: 'Status produksi pesanan tidak valid.' }, 400);
+            }
+            if (existing.payment_status !== 'paid') {
+              return json({ ok: false, error: 'Verifikasi pembayaran Lunas terlebih dahulu sebelum mengubah status dapur.' }, 400);
+            }
+            const KITCHEN_FLOW = ['unprocessed', 'in_progress', 'ready_to_deliver', 'completed'];
+            const curIdx = KITCHEN_FLOW.indexOf(String(existing.order_status || 'unprocessed'));
+            const nextIdx = KITCHEN_FLOW.indexOf(nextStatus);
+            if (curIdx >= 0 && nextIdx !== curIdx && nextIdx !== curIdx + 1) {
+              return json({ ok: false, error: 'Urutan status dapur harus berurutan.' }, 400);
             }
             await db
               .prepare('UPDATE orders SET order_status = ? WHERE id = ? AND business_id = ?')
-              .bind(body.nextStatus, orderId, businessId)
+              .bind(nextStatus, orderId, businessId)
               .run();
           } else if (action === 'reschedule') {
             const nextDate = String(body.newDate || '').trim();

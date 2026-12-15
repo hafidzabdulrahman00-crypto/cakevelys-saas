@@ -20,6 +20,7 @@ import {
   ORDER_STEPS,
 } from '../../data/cakevelysContent';
 import { buildWhatsAppUrl } from '../../utils/whatsapp';
+import { offsetLocalIso } from '../../utils/date';
 import { useHeroParallax, useHorizontalInertia } from '../../hooks/useScrollMotion';
 
 const GUEST_PRESETS = [
@@ -134,11 +135,7 @@ export default function HomePage({
     el.scrollBy({ left: delta, behavior: 'smooth' });
   };
 
-  const tomorrowIso = useMemo(() => {
-    const d = new Date();
-    d.setDate(d.getDate() + 1);
-    return d.toISOString().split('T')[0];
-  }, []);
+  const tomorrowIso = useMemo(() => offsetLocalIso(1), []);
 
   const tomorrowLoad = getDailyLoad(tomorrowIso);
   const catalog = currentTenant.catalog || [];

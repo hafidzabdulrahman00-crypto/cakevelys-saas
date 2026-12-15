@@ -6,12 +6,11 @@ import {
   formatDateId, formatRupiah, ORDER_STATUS_META, PAYMENT_STATUS_META,
 } from '../../components/ui';
 import { isBentoVariant } from '../../utils/uiVariant';
+import { offsetLocalIso, parseOrderTimestamp } from '../../utils/date';
 import AnimatedNumber from '../../components/AnimatedNumber';
 
 function getOffsetIso(days) {
-  const date = new Date();
-  date.setDate(date.getDate() + days);
-  return date.toISOString().slice(0, 10);
+  return offsetLocalIso(days);
 }
 
 export default function DashboardPage({ onNavigate }) {
@@ -25,7 +24,7 @@ export default function DashboardPage({ onNavigate }) {
   const lowStock = inventory.filter((item) => Number(item.currentStock) <= Number(item.minThreshold));
   const otherAlerts = alerts.filter((alert) => alert.id !== 'alert-verify' && alert.id !== 'alert-stock');
   const latestOrders = [...orders]
-    .sort((a, b) => new Date(b.createdAt || b.created_at || 0) - new Date(a.createdAt || a.created_at || 0))
+    .sort((a, b) => parseOrderTimestamp(b) - parseOrderTimestamp(a))
     .slice(0, 4);
   const attentionCount = waitingPayment.length + lowStock.length + otherAlerts.length;
   const isBentoAdmin = isBentoVariant();
