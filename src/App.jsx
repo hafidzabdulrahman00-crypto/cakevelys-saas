@@ -13,7 +13,7 @@ import VendorAuthGate from './features/auth/VendorAuthGate';
 import { clearVendorSession, loadVendorSession, saveVendorSession } from './utils/vendorAuth';
 
 const ADMIN_PAGE_ORDER = ['dashboard', 'orders-admin', 'crm', 'vouchers', 'scm', 'finance', 'settings'];
-const OWNER_ONLY_PAGES = new Set(['finance', 'settings']);
+const OWNER_ONLY_PAGES = new Set(['settings']);
 
 function AppRouter() {
   const {

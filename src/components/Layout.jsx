@@ -92,7 +92,7 @@ export default function Layout({
   ];
 
   const bizItems = [
-    ...(isOwner ? [{ id: 'finance', label: isBentoAdmin ? 'Keuangan' : 'Keuangan & Arus Kas', badge: 0, icon: Wallet }] : []),
+    { id: 'finance', label: isBentoAdmin ? 'Keuangan' : 'Keuangan & Arus Kas', badge: 0, icon: Wallet },
     { id: 'vouchers', label: isBentoAdmin ? 'Voucher' : 'Voucher & Promo', badge: activeVouchersCount, icon: Tag },
     { id: 'scm', label: isBentoAdmin ? 'Stok Bahan' : 'Stok Bahan & Nota', badge: lowStockCount, icon: Package },
     ...(isOwner ? [{ id: 'settings', label: isBentoAdmin ? 'Pengaturan' : 'Pengaturan Toko & QRIS', badge: 0, icon: Settings }] : []),
@@ -405,7 +405,7 @@ export default function Layout({
       {/* Mobile Bottom Navigation Bar */}
       <nav className="cv-admin-bottom-nav" aria-label="Navigasi cepat admin">
         {[
-          { id: isOwner ? 'finance' : 'dashboard', label: isOwner ? 'Keuangan' : 'Ringkasan', badge: 0, icon: isOwner ? Wallet : LayoutDashboard },
+          { id: 'finance', label: 'Keuangan', badge: 0, icon: Wallet },
           { id: 'orders-admin', label: 'Pesanan', badge: waitingVerifyCount, icon: ClipboardList },
           { id: 'crm', label: 'Pelanggan', badge: openComplaintsCount, icon: Users },
           { id: 'scm', label: 'Stok', badge: lowStockCount, icon: Package },
